@@ -158,6 +158,10 @@ Open the coupled simulation and select **LiDAR**, **Use level virtual mount for 
 
 The level virtual LiDAR follows simulated root XY and IMU yaw at a fixed 13.5 cm world height. This is an ideal scanner with stabilization and height control assumed. Replay also accepts compatible horizontal mounted LiDAR observations. It uses one scan configuration and a consistent height slice within 5 mm of the first fused scan. The first scan anchors the map to simulation truth. Successive scans supply range-only local odometry. Recorded pose measures drift, and tracking loss freezes the map. Replay operates on the saved observations and has no loop closure or relocalization.
 
+### Preview a route on the replay map
+
+After replaying a trace, use **Route preview** to choose the first or last estimated scanner position as the start. Set a goal in the replay map's XY coordinates and choose a circular footprint radius from 0.10 to 0.50 m. A valid preview appears in gold on the zoomed map. **Export replay report** includes the requested start and goal, start timestamp, footprint, distance and grid-cell waypoints. The planner uses 5 cm cells and blocks occupied and unknown cells across the entire footprint. A preview requires at least two mapped scans with tracking intact. The path represents clearance in the simulated horizontal slice.
+
 ### Stress test a LiDAR trace
 
 With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.

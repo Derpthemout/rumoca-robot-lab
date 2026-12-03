@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- Added clearance-checked route previews on replayed LiDAR maps, with a zoomed overlay, a configurable footprint, start selection from the estimated trajectory, and waypoint export.
+
 - Distinguished missing LiDAR measurements from valid no-hit rays. Replay and stress tests now leave missing rays out of occupancy updates, and stress exports report their effect on map coverage and agreement with the recorded baseline.
 
 - Added a seeded LiDAR replay stress test with five range-noise and missed-return conditions, side-by-side tracking results, and JSON export. The benchmark reuses the recorded anchor and reports when tracking stopped.

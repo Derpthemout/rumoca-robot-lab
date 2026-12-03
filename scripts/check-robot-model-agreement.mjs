@@ -82,11 +82,14 @@ try {
   assert.ok(walk.sensors.every(scan => scan.placement === 'level-root' && scan.frame.position[2] === .135));
   await page.locator('#lidarReplay summary').click();
   await page.locator('#replayFile').setInputFiles({name:'microduck-walk.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(walk))});
-  const replayWalk = async () => {
-    await page.locator('#replayLidar').click();
+  const exportReplay = async () => {
     const download = page.waitForEvent('download');
     await page.locator('#exportLidarReplay').click();
     return JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  };
+  const replayWalk = async () => {
+    await page.locator('#replayLidar').click();
+    return exportReplay();
   };
   const report = await replayWalk();
   assert.deepEqual(await replayWalk(), report);
@@ -96,6 +99,30 @@ try {
   const [firstPose,lastPose] = [report.map.history[0],report.map.history.at(-1)];
   assert.ok(Math.hypot(lastPose.estimate.x-firstPose.estimate.x,lastPose.estimate.y-firstPose.estimate.y) > .1);
   assert.ok(lastPose.positionError < .02);
+  await page.locator('#planReplayRoute').click();
+  assert.match(await page.locator('#replayRouteStatus').innerText(), /waypoints/);
+  const planned = await exportReplay();
+  const route = planned.route;
+  assert.equal(route.startTimeSeconds, 0);
+  assert.equal(route.footprintRadiusMetres, .1);
+  assert.deepEqual(route.requestedGoal, [.128, -.126]);
+  assert.ok(route.points.length > 2);
+  assert.deepEqual(planned.map, report.map);
+  const goldPixels = () => page.locator('#replayMap').evaluate(canvas => {
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let total = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 255 && pixels[i + 1] === 204 && pixels[i + 2] === 105) total++;
+    }
+    return total;
+  });
+  assert.ok(await goldPixels() > 0);
+  await page.locator('#replayGX').fill('2.5');
+  await page.locator('#replayGY').fill('2.5');
+  assert.equal(await goldPixels(), 0);
+  await page.locator('#planReplayRoute').click();
+  assert.match(await page.locator('#replayRouteStatus').innerText(), /lacks observed clearance/);
+  assert.equal((await exportReplay()).route, undefined);
   const stressWalk = async () => {
     await page.locator('#stressLidarReplay').click();
     const download = page.waitForEvent('download');
@@ -125,9 +152,10 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'seeded LiDAR stress test', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview and unknown goal rejection', 'seeded LiDAR stress test', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
+    replayRoute: route,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

@@ -1,5 +1,5 @@
 import {stressLidarReplay} from '../src/robotics/lidar-replay-stress';
-import {replayLidarTrace} from '../src/robotics/lidar-replay';
+import {planReplayRoute, replayLidarTrace} from '../src/robotics/lidar-replay';
 import {it,expect} from 'vitest';
 import {LidarOdometry,type Pose2} from '../src/robotics/odometry';
 // Analytic intersections with an asymmetric room and internal wall segment.
@@ -56,6 +56,7 @@ it('replays only usable LiDAR scans, anchors once and stops after tracking loss'
   expect(report.skipped.map(scan=>scan.reason)).toEqual([expect.stringMatching(/tilted/),expect.stringMatching(/height/),expect.stringMatching(/stopped/)]);
   expect(report.loss?.time).toBe(.4);
   expect(report.map.trackingStatus).toBe('lost');
+  expect(()=>planReplayRoute(report,'first',[.2,0],.1)).toThrow(/tracking intact/);
   const changed = structuredClone(trace);
   changed.sensors[2].frame.position[0] += .2;
   const changedReport = replayLidarTrace(changed);
@@ -104,4 +105,25 @@ it('replays imported missing ray indices and rejects a mask that overlaps a hit'
  expect(replay.skipped).toEqual([{index:0,time:0,reason:'Missing rays must be unique indices of null ranges'}]);
  expect(replay.map.scans).toBe(1);
  expect(replay.map.missingRaysIgnored).toBe(1);
+});
+
+
+it('plans with clearance on the replay map from either estimated endpoint',()=>{
+ const trace={format:'microduck-coupled-trace',version:1,source:'simulation',
+  samples:Array.from({length:3},(_,i)=>({time:i/5})),
+  sensors:Array.from({length:3},(_,i)=>({...planar({x:i*.03,y:0,yaw:0}),
+   simulationTime:i/5,rangeConvention:'radial-metres',width:128,height:1,
+   mount:{name:'test',offset:[0,0,0],rpyDegrees:[0,0,0]}}))};
+ const replay=replayLidarTrace(trace);
+ const baseline=structuredClone(replay);
+ const first=planReplayRoute(replay,'first',[.27,-.23],.1);
+ const last=planReplayRoute(replay,'last',[.27,-.23],.1);
+ expect(first.startTimeSeconds).toBe(0);
+ expect(last.startTimeSeconds).toBe(.4);
+ expect(last.requestedStart).toEqual([replay.map.history[2].estimate.x,replay.map.history[2].estimate.y]);
+ expect(first.distanceMetres).toBeGreaterThan(last.distanceMetres);
+ expect(first.points.at(-1)).toEqual(last.points.at(-1));
+ expect(()=>planReplayRoute(replay,'first',[2.5,2.5],.1)).toThrow(/observed clearance/);
+ expect(()=>planReplayRoute(replay,'first',[.27,-.23],.05)).toThrow(/footprint radius/);
+ expect(replay).toEqual(baseline);
 });

@@ -1,5 +1,6 @@
 import {MappingSession} from './localization';
-import {OccupancyMap, type PlanarScan} from './mapping';
+import {OccupancyMap, type PlanarScan, type Point2} from './mapping';
+import {routeMap} from './route';
 import type {Vec3} from './model';
 
 function object(value: unknown): Record<string, unknown> | undefined {
@@ -92,3 +93,22 @@ export function replayLidarTrace(value: unknown,
 }
 
 export type LidarReplayReport = ReturnType<typeof replayLidarTrace>;
+
+
+export function planReplayRoute(report: LidarReplayReport, startAt: 'first'|'last', goal: Point2, radius: number) {
+  if (report.loss || report.map.trackingStatus !== 'tracking' || report.map.history.length < 2) {
+    throw Error('Replay at least two scans with tracking intact before planning a route.');
+  }
+  if (startAt !== 'first' && startAt !== 'last') throw Error('Choose a replay start position.');
+  if (!Number.isFinite(radius) || radius < .1 || radius > .5) throw Error('Use a footprint radius from 0.10 to 0.50 m.');
+  const record = startAt === 'first' ? report.map.history[0] : report.map.history.at(-1)!;
+  const start: Point2 = [record.estimate.x, record.estimate.y];
+  const points = routeMap(report.map.evidence).plan(start, goal, radius);
+  if (points.length < 2) throw Error('Start and goal are in the same map cell.');
+  return {
+    startAt, startTimeSeconds: record.time, requestedStart: start, requestedGoal: goal,
+    footprintRadiusMetres: radius, distanceMetres: (points.length - 1) * report.map.resolution, points,
+  };
+}
+
+export type ReplayRoute = ReturnType<typeof planReplayRoute>;

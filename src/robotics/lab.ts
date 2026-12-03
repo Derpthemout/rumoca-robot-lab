@@ -1,6 +1,6 @@
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
-import type {LidarReplayReport} from './lidar-replay';
+import {planReplayRoute,type LidarReplayReport,type ReplayRoute} from './lidar-replay';
 import {initTraceComparison} from './trace-panel';
 import type {NavigationSnapshot,NavigationStatus} from './navigation';
 import type {TrialKind,WalkStatus,WalkingSnapshot} from './walking';
@@ -61,6 +61,7 @@ let navigationReport:NavigationBenchmarkReport|undefined;
 let coupledInfo:CoupledModelInfo|undefined;
 let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
+let replayRoute:ReplayRoute|undefined;
 let lidarStress:LidarReplayStressReport|undefined;
 type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'>;
 let coupledTrace:CoupledTraceSample[]=[];
@@ -115,6 +116,10 @@ function controls(){
   $<HTMLInputElement>('replayFile').disabled=busy||running||steppingPreview||!ready;
   $<HTMLButtonElement>('replayLidar').disabled=$<HTMLInputElement>('replayFile').disabled||!$<HTMLInputElement>('replayFile').files?.length;
   $<HTMLButtonElement>('exportLidarReplay').disabled=busy||!lidarReplay;
+  const replayPlanDisabled=busy||running||steppingPreview||!lidarReplay||lidarReplay.loss!==null||lidarReplay.map.history.length<2;
+  for(const id of ['replayStart','replayGX','replayGY','replayRadius','planReplayRoute']){
+    $<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>(id).disabled=replayPlanDisabled;
+  }
   $<HTMLButtonElement>('stressLidarReplay').disabled=$<HTMLButtonElement>('replayLidar').disabled;
   $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
   $<HTMLButtonElement>('exportLidarStress').disabled=busy||!lidarStress;
@@ -538,14 +543,60 @@ $('sweep').onclick=()=>action(async()=>{
 });
 function drawMap(){drawOccupancy('map-view',occupancy,mapping.history,plannedRoute);}
 function drawOccupancy(canvasId:string,occupancy:Pick<OccupancyMap,'size'|'origin'|'resolution'|'evidence'>|LidarReplayReport['map'],
-    history:MappingSession['history'],plannedRoute:Point2[]=[]){
-  const canvas=$<HTMLCanvasElement>(canvasId),ctx=canvas.getContext('2d')!,scale=canvas.width/occupancy.size;
-  for(let y=0;y<occupancy.size;y++)for(let x=0;x<occupancy.size;x++){const v=occupancy.evidence[y*occupancy.size+x];ctx.fillStyle=v>0?'#111923':v<0?'#bcd9d4':'#53616e';ctx.fillRect(x*scale,(occupancy.size-1-y)*scale,Math.ceil(scale),Math.ceil(scale));}
-  const pixel=(p:Point2)=>[(p[0]-occupancy.origin[0])/occupancy.resolution*scale,canvas.height-(p[1]-occupancy.origin[1])/occupancy.resolution*scale];
-  if(plannedRoute.length){ctx.strokeStyle='#ffcc69';ctx.lineWidth=2;ctx.beginPath();plannedRoute.forEach((p,i)=>{const [x,y]=pixel(p);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
-  for(const [key,color] of [['truth','#49e3d1'],['estimate','#f17fca']] as const){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();history.forEach((record,i)=>{const p=record[key],v=pixel([p.x,p.y]);if(i)ctx.lineTo(v[0],v[1]);else ctx.moveTo(v[0],v[1]);});ctx.stroke();}
-  ctx.fillStyle='#49e3d1';const [x,y]=pixel([0,0]);ctx.fillRect(x-2,y-2,4,4);
+    history:MappingSession['history'],plannedRoute:Point2[]=[],zoomToMap=false){
+  const canvas=$<HTMLCanvasElement>(canvasId),ctx=canvas.getContext('2d')!;
+  const {size,origin,resolution,evidence}=occupancy;
+  let left=0,bottom=0,span=size;
+  if(zoomToMap){
+    let minX=size,minY=size,maxX=-1,maxY=-1;
+    evidence.forEach((value,i)=>{
+      if(!value)return;
+      const x=i%size,y=Math.floor(i/size);
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+      minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+    });
+    if(maxX>=0){
+      span=Math.min(size,Math.max(maxX-minX,maxY-minY)+7);
+      left=Math.max(0,Math.min(size-span,Math.floor((minX+maxX+1-span)/2)));
+      bottom=Math.max(0,Math.min(size-span,Math.floor((minY+maxY+1-span)/2)));
+    }
+  }
+  const scale=canvas.width/span;
+  for(let y=bottom;y<bottom+span;y++)for(let x=left;x<left+span;x++){
+    const value=evidence[y*size+x];
+    ctx.fillStyle=value>0?'#111923':value<0?'#bcd9d4':'#53616e';
+    ctx.fillRect((x-left)*scale,(bottom+span-1-y)*scale,Math.ceil(scale),Math.ceil(scale));
+  }
+  const pixel=(p:Point2)=>[((p[0]-origin[0])/resolution-left)*scale,
+    canvas.height-((p[1]-origin[1])/resolution-bottom)*scale];
+  const drawPath=(points:Point2[],color:string,width:number)=>{
+    if(!points.length)return;
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+    points.forEach((p,i)=>{const [x,y]=pixel(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    ctx.stroke();
+  };
+  for(const [key,color] of [['truth','#49e3d1'],['estimate','#f17fca']] as const){
+    drawPath(history.map(record=>[record[key].x,record[key].y]),color,2);
+  }
+  if(plannedRoute.length){
+    drawPath(plannedRoute,'#7f5412',4);
+    drawPath(plannedRoute,'#ffcc69',2);
+    ctx.fillStyle='#ffcc69';
+    for(const point of [plannedRoute[0],plannedRoute.at(-1)!]){
+      const [x,y]=pixel(point);ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill();
+    }
+  }else if(!zoomToMap){
+    ctx.fillStyle='#49e3d1';const [x,y]=pixel([0,0]);ctx.fillRect(x-2,y-2,4,4);
+  }
 }
+function drawReplayMap(){
+  if(lidarReplay)drawOccupancy('replayMap',lidarReplay.map,lidarReplay.map.history,replayRoute?.points,true);
+}
+function clearReplayRoute(){
+  replayRoute=undefined;
+  $('replayRouteStatus').textContent='';
+}
+
 async function readReplayFile(){
   const file=$<HTMLInputElement>('replayFile').files?.[0];
   if(!file)throw Error('Choose a coupled simulation trace.');
@@ -559,6 +610,7 @@ function clearLidarStress(){
 }
 $<HTMLInputElement>('replayFile').onchange=()=>{
   lidarReplay=undefined;
+  clearReplayRoute();
   clearLidarStress();
   $('replayStatus').textContent='';
   $('replayMap').hidden=true;
@@ -566,6 +618,7 @@ $<HTMLInputElement>('replayFile').onchange=()=>{
 };
 $('replayLidar').onclick=()=>action(async()=>{
   lidarReplay=undefined;
+  clearReplayRoute();
   $('replayMap').hidden=true;
   $('replayStatus').textContent='Replaying LiDAR scans…';
   try {
@@ -578,12 +631,32 @@ $('replayLidar').onclick=()=>action(async()=>{
     else summary.push('No usable level LiDAR scans');
     $('replayStatus').textContent=summary.join(' · ');
     $('replayMap').hidden=false;
-    drawOccupancy('replayMap',result.map,result.map.history);
+    drawReplayMap();
+    if(result.loss||result.map.history.length<2){
+      $('replayRouteStatus').textContent='Route preview requires two mapped scans with tracking intact.';
+    }
   } catch(error) {$('replayStatus').textContent=String(error);}
 });
 $('exportLidarReplay').onclick=()=>{
-  if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify(lidarReplay,null,2));
+  if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify({...lidarReplay,route:replayRoute},null,2));
 };
+for(const id of ['replayStart','replayGX','replayGY','replayRadius']){
+  $(id).oninput=()=>{clearReplayRoute();drawReplayMap();};
+}
+$('planReplayRoute').onclick=()=>action(async()=>{
+  if(!lidarReplay)return;
+  clearReplayRoute();
+  const goal:Point2=[$<HTMLInputElement>('replayGX').valueAsNumber,$<HTMLInputElement>('replayGY').valueAsNumber];
+  const start=$<HTMLSelectElement>('replayStart').value==='last'?'last':'first';
+  const radius=$<HTMLInputElement>('replayRadius').valueAsNumber;
+  try {
+    replayRoute=planReplayRoute(lidarReplay,start,goal,radius);
+    $('replayRouteStatus').textContent=`${replayRoute.points.length} waypoints · ${replayRoute.distanceMetres.toFixed(2)} m · ${Math.round(radius*100)} cm footprint radius`;
+  } catch(error) {
+    $('replayRouteStatus').textContent=error instanceof Error?error.message:String(error);
+  }
+  drawReplayMap();
+});
 $<HTMLInputElement>('lidarStressSeed').onchange=()=>{clearLidarStress();controls();};
 $('stressLidarReplay').onclick=()=>action(async()=>{
   clearLidarStress();
