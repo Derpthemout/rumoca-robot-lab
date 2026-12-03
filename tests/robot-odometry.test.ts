@@ -1,3 +1,4 @@
+import {replayLidarTrace} from '../src/robotics/lidar-replay';
 import {it,expect} from 'vitest';
 import {LidarOdometry,type Pose2} from '../src/robotics/odometry';
 // Analytic intersections with an asymmetric room and internal wall segment.
@@ -35,4 +36,29 @@ it('stops fusion on tracking failure until explicitly reset',()=>{
  const session=new MappingSession(new OccupancyMap());session.reset('estimated');const s=planar({x:0,y:0,yaw:0});session.integrate(s);const before=Array.from(session.map.evidence);
  expect(()=>session.integrate({...s,ranges:Array(128).fill(null)})).toThrow();expect(session.map.scans).toBe(1);expect(Array.from(session.map.evidence)).toEqual(before);
  expect(()=>session.integrate(s)).toThrow(/stopped/);expect(session.export().trackingStatus).toBe('lost');session.reset('estimated');session.integrate(s);expect(session.map.scans).toBe(1);
+});
+
+
+it('replays only usable LiDAR scans, anchors once and stops after tracking loss', () => {
+  const observation = (x: number, time: number) => ({...planar({x,y:0,yaw:0}),simulationTime:time,
+    rangeConvention:'radial-metres',width:128,height:1,mount:{name:'test',offset:[0,0,0],rpyDegrees:[0,0,0]}});
+  const tilted = observation(.005,.1);
+  tilted.frame.rotation[6] = .1;
+  const trace = {format:'microduck-coupled-trace',version:1,source:'simulation',
+    samples:[0,.1,.2,.3,.4,.5].map(time=>({time})),
+    sensors:[observation(0,0),tilted,observation(.01,.2),observation(.015,.3),observation(.02,.4),observation(.025,.5)]};
+  trace.sensors[3].frame.position[2] += .02;
+  trace.sensors[4].ranges.fill(null);
+  const report = replayLidarTrace(trace);
+  expect(replayLidarTrace(trace)).toEqual(report);
+  expect(report.map.scans).toBe(2);
+  expect(report.skipped.map(scan=>scan.reason)).toEqual([expect.stringMatching(/tilted/),expect.stringMatching(/height/),expect.stringMatching(/stopped/)]);
+  expect(report.loss?.time).toBe(.4);
+  expect(report.map.trackingStatus).toBe('lost');
+  const changed = structuredClone(trace);
+  changed.sensors[2].frame.position[0] += .2;
+  const changedReport = replayLidarTrace(changed);
+  expect(changedReport.map.evidence).toEqual(report.map.evidence);
+  expect(changedReport.map.history[1].estimate).toEqual(report.map.history[1].estimate);
+  expect(changedReport.map.history[1].positionError).toBeGreaterThan(.15);
 });

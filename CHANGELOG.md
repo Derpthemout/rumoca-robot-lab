@@ -1,0 +1,11 @@
+# Changelog
+
+## 2026-12-03
+
+- Added free-root Microduck simulation in MuJoCo WASM with rigid-body coupling, gravity and contacts. Added a standing controller, Pollen Robotics' reference walking and turning policy, and a LiDAR-guided corner route.
+- Expanded the Rumoca experiments with free body orientation, contact feedback and short straight route execution. Added a coupled startup check that compares 22 link and site frames against the Rumoca kinematics at three poses.
+- Added timestamped simulation trace export, trace comparison and mounted depth and LiDAR recording. The recorder supports manual captures and 5 Hz sampling while stepping or playing.
+- Added offline LiDAR replay with an occupancy map, estimated and recorded trajectories, per-scan drift and rejection reasons. Two replays of the same walk produced identical results across 33 scans with 0.23 mm final position error in the ideal lab scene.
+- Fixed seeded navigation timeouts by approaching within 2.5 cm before the two-second hold. Preserved the 3.8 cm goal tolerance and 22-second deadline. Seeds 42 and 90210 each finished 20/20 trials.
+
+See [Robot Lab](ROBOT-LAB.md) for reproduction steps and [validation notes](docs/evidence/robot-lab-validation.md) for measurements and simulation assumptions.

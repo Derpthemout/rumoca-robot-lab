@@ -9,13 +9,17 @@ export class OccupancyMap {
   cell(p:Point2){return p.map((v,i)=>Math.floor((v-this.origin[i])/this.resolution)) as Point2;}
   inside(x:number,y:number){return x>=0&&y>=0&&x<this.size&&y<this.size;}
   center(x:number,y:number):Point2{return [this.origin[0]+(x+.5)*this.resolution,this.origin[1]+(y+.5)*this.resolution];}
-  integrate(scan:PlanarScan){
+  validateScan(scan:PlanarScan){
     const {frame,ranges,maxRange}=scan,r=frame.rotation;
     if(scan.kind!=='lidar'||ranges.length!==128||!Number.isFinite(maxRange)||maxRange<=0||maxRange>10||frame.position.length!==3||!frame.position.every(Number.isFinite)||r.length!==9||!r.every(Number.isFinite)||ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>maxRange)))throw Error('Invalid planar LiDAR scan');
     // Tilted rays cannot establish free space in a horizontal navigation slice.
     if(Math.abs(r[6])>1e-4||Math.abs(r[7])>1e-4||Math.abs(r[8]-1)>1e-4)throw Error('Mapping requires level LiDAR. Use the root frame with zero roll/pitch.');
-    const [ox,oy]=frame.position,[cx,cy]=this.cell([ox,oy]);if(!this.inside(cx,cy))throw Error('Sensor lies outside the map');
+    if(!this.inside(...this.cell([frame.position[0],frame.position[1]])))throw Error('Sensor lies outside the map');
     if(this.height!==undefined&&Math.abs(frame.position[2]-this.height)>.005)throw Error('Scan height changed. Clear map before changing the navigation slice.');
+  }
+  integrate(scan:PlanarScan){
+    this.validateScan(scan);
+    const {frame,ranges,maxRange}=scan,r=frame.rotation,[ox,oy]=frame.position;
     this.height??=frame.position[2];
     const free=new Set<number>(),hits=new Set<number>();
     ranges.forEach((range,i)=>{

@@ -10,7 +10,7 @@ export class MappingSession {
   if(this.lost)throw Error('Tracking stopped. Clear map to reinitialize; rejected scans are not fused.');
   if(this.history.length>=3000)throw Error('Tracking history full. Export and clear map.');
   // Validate horizontal scan geometry before changing the estimator or map.
-  new OccupancyMap().integrate(scan);
+  new OccupancyMap().validateScan(scan);
   if(this.height!==undefined&&Math.abs(scan.frame.position[2]-this.height)>.005)throw Error('Scan height changed. Clear map first.');
   const truth={x:scan.frame.position[0],y:scan.frame.position[1],yaw:Math.atan2(scan.frame.rotation[3],scan.frame.rotation[0])};
   if(this.mode==='truth'){this.map.integrate(scan);this.height??=scan.frame.position[2];return undefined;}

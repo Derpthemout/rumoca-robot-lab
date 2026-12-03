@@ -48,3 +48,96 @@ The checked compiler remains the repository's pinned Rumoca 0.10.3 package. No c
 - Stepping test observed 4 steps / 10.5 simulated seconds, both feet lifted about 11.7 mm, each advanced about 30 mm, maximum commanded IK residual below 0.5 mm, and final total contact force about 5.885 N for the assumed 0.6 kg body.
 - Headless Edge passed Run, Stop, Return to joint lab, full four-step completion, export, and return after completion, without page errors. Export contained 525 contact states and matching joint records plus both generated Modelica sources (~1.33 MB). Screenshot saved at outputs/rumoca-stepping-preview.png outside the checkout.
 - This does not validate tipping, sole orientation/contact meshes, articulated momentum, slipping, terrain, route execution or real hardware.
+
+## Short route execution — 2026-11-22
+
+- Connected occupancy-grid planning to the Rumoca stepping experiment. Route compilation and worker-side revalidation reject unsupported turns/backward motion, paths over 10 cm, radius below 10 cm, stale blocked routes and invalid grids.
+- Route initialization aligns the measured initial foot-midpoint with the first cell center. The controller subdivides the route into alternating strides no longer than 15 mm and checks the measured goal error after final touchdown.
+- Fixed route initialization so settling holds horizontal body position instead of drifting off the path before joint compensation begins.
+- Route tests passed for accepted/rejected paths and stale/malformed grids. Real Rumoca route test completed a 5 cm path in 8 steps / 20.12 simulated seconds, with 0.2515 mm final measured foot-midpoint error. Existing contact and four-step tests also passed during development.
+- The experiment retains the upright orientation constraint, independent servo/contact models and static horizontal-slice map. It does not establish free balancing, yaw turns, dynamic obstacle handling or full-body clearance.
+- Headless Edge workflow passed: mapping, planning, route execution, export (1,006 states with route metadata), return to joint controls, and backward-route rejection. No page errors; measured goal error matched the native test.
+- Full-project TypeScript check and production Vite build passed; existing large-bundle warnings remain.
+
+## Free body orientation — 2026-11-22
+
+- Replaced the upright-constrained stepping body with Rumoca quaternion/angular-velocity dynamics and eight finite compliant contact corners. Every applied torque is the sum of contact r×F; no direct upright torque or airborne stabilizer.
+- Optional active pressure allocation conserves measured total normal force, applies nonnegative forces only through penetrating corners, and remains bounded by support geometry and friction. It is an approximate foot-wrench controller, not coupled joint-actuator validation.
+- Seven real-WASM contact tests passed: free-flight angular motion and zero torque/traction, centered support, unsupported tipping, invalid-input isolation, passive tilt recovery, enabled stabilization, and bounded contact allocation.
+- The integrated four-step test passed without an upright constraint: 4 steps / 10.54 simulated seconds, both feet lifted about 11.8 mm, maximum foot IK residual below 0.5 mm. A tilted standing integration also passed before enabling the active controller.
+- Added full-body/world-frame rotation, inverse-frame IK targets, contact-corner support visualization, initial-roll input, controller toggle, standing test and explicit fallen/controller-stop outcomes.
+- Final checks: unconstrained 8-step route passed with 0.1002 mm measured goal error; active tilted-standing test passed; 11 contact/frame/route tests passed; TypeScript and production build passed. Existing large-bundle warnings remain.
+
+## Coupled Microduck physics
+
+- The bundled MJCF compiled in MuJoCo 4.0.1 with 15 bodies, 14 actuators, a free root and total mass of 0.737 kg.
+- Real WASM tests passed for a tilted drop with scene contacts and for a head actuator that changes the free root's angular velocity in flight. Reset reproduced the same actuated state.
+- The TypeScript check and production build passed. The shell collision additions use the published visual surfaces as scene-only convex collision meshes. The actuator settings are the bundled MJCF position servos. No hardware calibration data was used.
+- The final production build passed the Edge browser smoke test for opening the coupled model, stepping, playing, pausing, resetting, capturing a sensor frame, and returning to Rumoca. No browser errors were reported.
+
+## Standing controller
+
+- Added a 50 Hz hip-and-ankle position-target controller for the coupled MuJoCo model. It reads simulated IMU orientation, gyro and floor contact at the named sole meshes.
+- All six coupled tests passed. The model held the stance for five seconds from 0° and ±5° initial roll. Starting at 30° triggered fall detection and stopped the episode.
+- TypeScript and the production build passed.
+- The production browser trial passed at +5° with 100% two-foot support and 1.7° final tilt. Pause/resume, fall detection at 30°, and return to manual drop controls worked without browser errors.
+
+## Coupled reference locomotion
+
+- Open-loop and IMU-assisted hand-tuned gait experiments produced some foot lifts but failed the four-step stable-stop target.
+- Pollen Robotics' pinned VelStand v8 passed the coupled MuJoCo tests and the production browser smoke test. The browser measured four alternating supported landings, 23.8 cm of forward travel, and a two-second stop. The turn finished at 86.6°, with 2.0 cm peak drift and a two-second stop.
+- All seven coupled tests, TypeScript, and production Vite build passed. The gait policy is evaluated locally and the simulator continues to use the MJCF position servo model.
+
+## Coupled LiDAR route and trace export
+
+- Real-WASM test and production browser workflow passed for the two-waypoint L-shaped route. The browser reported 3.3 cm final estimated goal error and a two-second stable hold. The end-to-end test also checked true goal error within 4 cm and estimated position error below 1 cm.
+- A separate ideal, fixed-height scanner samples the shared scene. Navigation uses scan matching after the known initial anchor. The test covers the fixed lab route and the runtime stops on lost tracking.
+- Browser export contained 359 timestamped simulation samples and all fourteen ordered actuator names. The three production browser trials, TypeScript and Vite build completed without browser errors.
+
+## Trace comparison without hardware
+
+- Four tests passed for joint-name reordering, different sample rates and clock origins, quaternion sign and angle handling, explicit clock offset, contact timing, optional channels, gaps and malformed input.
+- Full-project TypeScript and production Vite build passed. Headless Edge compared two actual simulation trace exports (15° vs 0° release roll) with all 11 overlapping samples and 14 named joints. IMU RMS was 14.52° and the JSON report downloaded successfully.
+- This verifies the comparison workflow with simulation data. Hardware parameter fitting requires real traces.
+
+## Seeded navigation benchmark
+
+- Added a reproducible 20-case batch varying starting root pose, sole-to-floor sliding friction and ideal LiDAR range noise. The batch owns a separate MuJoCo model and resets controller, localizer and range randomness per case.
+- Seed 42 in the production Edge browser yielded 12/20 completed passes (60%), eight timeouts, and zero falls, tracking losses, plan failures or goal misses. Mean true end error across planned cases was 3.55 cm.
+- Browser verification covered the full JSON export, stop with partial export, identical same-seed replay, and unchanged interactive simulator state. Twelve coupled/trace tests, TypeScript and the production build passed.
+
+## Navigation timeout fix
+
+- Baseline seed 42 reproduced 12/20 passes. All eight timeouts visited both waypoints and stalled in the final hold after the robot drifted outside the estimated goal tolerance.
+- The final approach now waits until within 2.5 cm before stopping. The 3.8 cm acceptance radius, two-second hold and 22-second deadline still apply. The controller now accounts for simulation clock rounding at the deadline.
+- With the change, seed 42 passed 20/20 with zero falls, tracking losses, or timeouts. Mean true end error decreased from 3.55 cm to 1.87 cm.
+- Benchmark exports include the last active phase and time spent in each phase.
+
+
+## Second navigation seed and Rumoca model agreement — 2026-12-03
+
+- Recovered the already-completed seed 90210 report from the previous task's temporary storage; did not rerun the batch. Preserved it as [nav-approach25-90210.json](nav-approach25-90210.json). All 20 cases passed, with no falls, tracking losses, timeouts, planning failures or true-goal misses. Recomputed mean true final error: 0.01886569308752878 m (1.887 cm). Each recorded true final error is within 3.8 cm.
+- Compared the prior temporary build with the current checkout: navigation-benchmark.ts is text-identical; navigation.ts differs only by the explanatory final-approach comment. This is recovered evidence, not a newly run benchmark on the geometry-gate build.
+- Restored missing declared dependencies in the original checkout. The offline npm cache lacked a package, so npm fetched the missing packages. No dependency versions were intentionally changed.
+- Added a startup geometry gate for every newly created coupled MuJoCo instance, including isolated benchmark instances. The existing Rumoca session evaluates the generated Modelica tree at three synthetic joint configurations (35%, 50%, 65% of each joint's limits). The comparison removes each model's root placement and checks every link and site, including the camera, feet and IMU. MuJoCo probes use translated, yawed and rolled root placement. A mismatch above 1 micrometre in position or 1e-6 in any rotation-matrix element prevents startup and frees the candidate instance.
+- The joint-lab episode remains unchanged by these checks. New coupled instances are reset by their requested drop, standing or navigation trial after validation. Model metadata in simulation trace and benchmark exports includes the agreement report; the coupled UI shows the completed check.
+- All 23 tests passed across robot-coupled, robotics, robot-motion and robot-body-frames. They use actual Rumoca 0.10.3 and MuJoCo 4.0.1 WASM, exercise existing ONNX walking/turning/navigation and same-seed replay, and verify rejection of a deliberately shifted 1 mm sensor mount and nonfinite frame input.
+- Final TypeScript check and production Vite build passed. Existing bundle-size and MuJoCo Node-module externalization warnings remain. Production headless Edge passed startup, step, trace export, reset, sensor capture and return to Rumoca with zero browser errors. All 22 frames at all three poses agreed within 2.13e-16 m in position and 2.45e-15 per rotation element. See [browser receipt](rumoca-model-agreement-browser.json).
+- Reproduce the browser check after building to a temporary output directory: `node scripts/check-robot-model-agreement.mjs <production-output-directory>`. The check requires Microsoft Edge and uses localhost port 5213.
+- Scope: this establishes consistency of the two bundled geometry descriptions at the sampled poses. It does not establish inertial/contact/actuator calibration, full-range equivalence, dynamics equivalence, realistic sensor noise, or sim-to-real transfer. The coupled navigation scanner still uses its ideal fixed-height root-following model.
+
+
+## Coupled mounted sensor recording
+
+- The coupled simulation now records manual depth and LiDAR observations and optional automatic captures at 5 Hz in simulation time. Exported observations carry a matching physics timestamp, the mount and world pose, and the radial ranges. Reset and new trials clear the recording. The export holds up to 200 observations and stores ranges without their derived point cloud to limit file size.
+- Headless Edge on the production build recorded three head-camera depth frames at 0.00, 0.20 and 0.40 seconds. Every timestamp matched a physics sample, and both the world position and ranges changed as the robot moved. After reset, a manual trunk-mounted LiDAR capture returned 128 ranges at time zero. The exported pose matched the expected transform for a 3 cm local Y offset and 20-degree local yaw on a root rolled 15 degrees. The browser reported no errors.
+- All 17 targeted tests passed across robot-coupled, robotics and robot-trace. TypeScript, the production Vite build and `git diff --check` passed. Existing bundle warnings remain. The browser test is `node scripts/check-robot-model-agreement.mjs <production-output-directory>`.
+- MuJoCo supplies the moving frames, Rumoca checks the model geometry at startup, and the existing ideal ray model samples the lab scene. The navigation controller still uses its separate fixed-height LiDAR. The production check covers a short recording, and the sensor data has no hardware calibration.
+
+
+## Walking LiDAR trace replay
+
+- The coupled simulation can record the ideal level scanner during a walk at 5 Hz. Its frame follows simulated root XY and IMU yaw at a fixed 13.5 cm world height, using the same transform as the navigation scanner. Replay uses the stored ranges after the first known anchor, and simulation truth supplies drift measurements.
+- The production Edge smoke test ran the reference walk, downloaded its coupled trace, loaded the trace in Replay recorded LiDAR, and exported the result twice. Both replay exports were identical. Each contained 33 mapped scans, zero skips and no tracking loss. The final scanner position error relative to simulation truth was 0.0002256447238514483 m (0.23 mm). The estimated trajectory moved more than 10 cm and the browser reported zero errors.
+- All 20 targeted tests passed across robot-odometry, robot-mapping and robot-coupled. A replay fixture rejected tilt and a changed scan height, stopped fusion at tracking loss, and preserved the estimated map and trajectory when later recorded truth XY was perturbed. The TypeScript and production Vite build passed, with existing bundle warnings.
+- Reproduce with `node scripts/check-robot-model-agreement.mjs <production-output-directory>`. The check includes the walking trace round trip and prior mounted sensor validations. The reported error is for one ideal simulated walk in a static room with a known initial anchor.

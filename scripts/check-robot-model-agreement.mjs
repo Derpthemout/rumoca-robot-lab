@@ -1,0 +1,111 @@
+// Run after building: node scripts/check-robot-model-agreement.mjs <production-output-directory>
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {readFile} from 'node:fs/promises';
+import {chromium} from '@playwright/test';
+import {preview} from 'vite';
+
+if (!process.argv[2]) throw Error('Provide the production build output directory');
+const server = await preview({build: {outDir: resolve(process.argv[2])},
+  preview: {host: '127.0.0.1', port: 5213, strictPort: true}});
+let browser;
+try {
+  browser = await chromium.launch({channel: 'msedge', headless: true});
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {if (message.type() === 'error') errors.push(message.text());});
+  await page.goto('http://127.0.0.1:5213/robot.html');
+  await page.locator('#liveSensor').check({timeout: 60000});
+  await page.locator('#coupledOpen').click({timeout: 60000});
+  await page.waitForFunction(() =>
+    document.querySelector('#coupledModel').textContent.includes('Rumoca geometry checked') ||
+    document.querySelector('#coupledState').textContent.includes('Error'), {}, {timeout: 60000});
+  assert.match(await page.locator('#coupledModel').innerText(), /Rumoca geometry checked \(3 poses\)/);
+  await page.locator('#coupledStep').click();
+  await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('0.02 s'));
+  await page.locator('#coupledRun').click();
+  await page.waitForFunction(() => parseFloat(document.querySelector('#coupledState').textContent) >= .42);
+  await page.locator('#coupledPause').click();
+  const exportTrace = async () => {
+    const download = page.waitForEvent('download');
+    await page.locator('#coupledExport').click();
+    return JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  };
+  const trace = await exportTrace();
+  assert.equal(trace.model.modelAgreement.poses, 3);
+  assert.ok(trace.model.modelAgreement.maxPositionErrorMetres <= 1e-6);
+  assert.ok(trace.model.modelAgreement.maxRotationElementError <= 1e-6);
+  assert.ok(trace.sensors.length >= 3);
+  assert.equal(trace.sensorCapped, false);
+  for (const [index, capture] of trace.sensors.entries()) {
+    assert.equal(capture.kind, 'depth');
+    assert.equal(capture.mount.name, 'head_camera');
+    assert.equal(capture.ranges.length, 48 * 32);
+    assert.ok(Math.abs(capture.simulationTime - index * .2) < 1e-9);
+    assert.ok(trace.samples.some(sample => sample.time === capture.simulationTime));
+  }
+  const [first, second] = trace.sensors;
+  assert.ok(Math.hypot(...first.frame.position.map((v, i) => v - second.frame.position[i])) > .01);
+  assert.notDeepEqual(first.ranges, second.ranges);
+
+  await page.locator('#liveSensor').uncheck();
+  await page.locator('#coupledReset').click();
+  await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('0.00 s'));
+  await page.locator('#mount').selectOption({label: 'trunk_base'});
+  await page.locator('#sensor').selectOption('lidar');
+  await page.locator('#sy').fill('0.03');
+  await page.locator('#sw').fill('20');
+  await page.locator('#capture').click();
+  await page.waitForFunction(() => document.querySelector('#sensor-status').textContent.includes('returns'));
+  const resetTrace = await exportTrace();
+  assert.equal(resetTrace.samples.length, 1);
+  assert.equal(resetTrace.sensors.length, 1);
+  const [lidar] = resetTrace.sensors;
+  assert.equal(lidar.simulationTime, 0);
+  assert.equal(lidar.kind, 'lidar');
+  assert.equal(lidar.ranges.length, 128);
+  assert.deepEqual(lidar.mount, {name: 'trunk_base', offset: [0, .03, 0], rpyDegrees: [0, 0, 20]});
+  const [x, y, z] = resetTrace.samples[0].root.position;
+  const roll = 15 * Math.PI / 180;
+  const yaw = 20 * Math.PI / 180;
+  assert.ok(Math.hypot(lidar.frame.position[0] - x, lidar.frame.position[1] - y - .03 * Math.cos(roll),
+    lidar.frame.position[2] - z - .03 * Math.sin(roll)) < 1e-9);
+  assert.ok(Math.abs(lidar.frame.rotation[0] - Math.cos(yaw)) < 1e-9);
+  assert.ok(lidar.ranges.some(range => range !== null));
+  await page.locator('#levelLidar').check();
+  await page.locator('#liveSensor').check();
+  await page.locator('#coupledWalk').click();
+  await page.waitForFunction(() => document.querySelector('#walkStatus').textContent.startsWith('Passed'), {}, {timeout: 45000});
+  const walk = await exportTrace();
+  assert.ok(walk.sensors.length > 10);
+  assert.ok(walk.sensors.every(scan => scan.placement === 'level-root' && scan.frame.position[2] === .135));
+  await page.locator('#lidarReplay summary').click();
+  await page.locator('#replayFile').setInputFiles({name:'microduck-walk.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(walk))});
+  const replayWalk = async () => {
+    await page.locator('#replayLidar').click();
+    const download = page.waitForEvent('download');
+    await page.locator('#exportLidarReplay').click();
+    return JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  };
+  const report = await replayWalk();
+  assert.deepEqual(await replayWalk(), report);
+  assert.equal(report.loss, null);
+  assert.deepEqual(report.skipped, []);
+  assert.equal(report.map.scans, walk.sensors.length);
+  const [firstPose,lastPose] = [report.map.history[0],report.map.history.at(-1)];
+  assert.ok(Math.hypot(lastPose.estimate.x-firstPose.estimate.x,lastPose.estimate.y-firstPose.estimate.y) > .1);
+  assert.ok(lastPose.positionError < .02);
+  await page.locator('#coupledExit').click();
+  await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
+    checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'return to Rumoca'],
+    depthTimes: trace.sensors.map(capture => capture.simulationTime),
+    replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
+    lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
+} finally {
+  await browser?.close();
+  await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()));
+}

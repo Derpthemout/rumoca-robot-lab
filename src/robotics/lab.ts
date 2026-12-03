@@ -1,3 +1,13 @@
+import type {NavigationBenchmarkReport} from './navigation-benchmark';
+import type {LidarReplayReport} from './lidar-replay';
+import {initTraceComparison} from './trace-panel';
+import type {NavigationSnapshot,NavigationStatus} from './navigation';
+import type {TrialKind,WalkStatus,WalkingSnapshot} from './walking';
+import type {StandingSnapshot,StandStatus} from './standing';
+import {labBoxes} from './lab-scene';
+import type {CoupledInitial,CoupledModelInfo,CoupledSnapshot} from './coupled';
+import {compileStraightRoute,type StraightRoute} from './route';
+import {FREE_BODY_PARAMETERS} from './free-body';
 import type {SteppingState} from './stepping';
 import {MappingSession} from './localization';
 import {OccupancyMap,type Point2} from './mapping';
@@ -5,7 +15,7 @@ import * as THREE from 'three';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {validateProfile,type RobotProfile,type Frame,type Vec3} from './model';
-import {mountFrame,sampleSensor} from './sensors';
+import {levelLidarFrame,mountFrame,sampleSensor} from './sensors';
 import {DEFAULT_SERVO,homePose,validatePose,validateServo,type RobotSnapshot,type ServoParameters} from './motion';
 import type {runReachBaseline} from './reach-environment';
 import './lab.css';
@@ -23,8 +33,7 @@ scene.add(new THREE.HemisphereLight(0xe5f7ff,0x4d6171,2));const light=new THREE.
 const grid=new THREE.GridHelper(2,40,0x4b6676,0x263948);grid.rotation.x=Math.PI/2;scene.add(grid);
 const obstacles:THREE.Object3D[]=[];
 function box(size:Vec3,position:Vec3,color:number){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color}));mesh.position.set(...position);scene.add(mesh);obstacles.push(mesh);}
-box([2,2,.02],[0,0,-.01],0x1e2c36);box([.15,.2,.24],[.4,0,.12],0x3e6675);box([.1,.15,.16],[.25,.35,.08],0x6d7765);box([1.5,.04,.4],[0,.65,.2],0x314958);
-box([.04,1.5,.4],[-.8,0,.2],0x314958);box([.04,1.5,.4],[.8,0,.2],0x314958);box([1.6,.04,.4],[0,-.75,.2],0x314958);
+labBoxes.forEach(({size,center,color})=>box(size,center,color));
 const robot=new THREE.Group();scene.add(robot);
 const visuals=new THREE.Group();scene.add(visuals);
 const meshCache=new Map<string,THREE.BufferGeometry>();
@@ -42,17 +51,34 @@ const cloud=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial
 const linkMaterial=new THREE.LineBasicMaterial({color:0x58cfc0});const jointMaterial=new THREE.MeshStandardMaterial({color:0xf4c87b});
 
 let profile:RobotProfile,q:number[]=[],commands:number[]=[],frames:Frame[]=[],source='',motionSource='',compilerVersion='';
+let coupledActive=false,coupledRunning=false,bundledProfile=false;
+let coupledStanding:StandStatus|undefined;
+let coupledWalking:WalkStatus|undefined;
+let coupledNavigation:NavigationStatus|undefined;
+let benchmarkRunning=false;
+let navigationReport:NavigationBenchmarkReport|undefined;
+let coupledInfo:CoupledModelInfo|undefined;
+let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
+let lidarReplay:LidarReplayReport|undefined;
+type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'>;
+let coupledTrace:CoupledTraceSample[]=[];
+let coupledSensors:Omit<Capture,'points'>[]=[];
+let lastCoupledAutoCapture=-Infinity;
 let steppingRunning=false,steppingPreview=false;
-let steppingRecords:Omit<SteppingState,'robot'>[]=[];let steppingJoints:{q:number[];velocity:number[];torque:number[]}[]=[];let contactModel='',steppingServo='';
+let steppingRecords:Omit<SteppingState,'robot'>[]=[];let steppingJoints:{q:number[];velocity:number[];torque:number[]}[]=[];let contactModel='',steppingServo='';let executedRoute:StraightRoute|undefined;let steppingSetup={initialRoll:0,balanceEnabled:true,standing:false};
 const footprints=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.06,.036,.001),new THREE.MeshBasicMaterial({color:0x4ee0c5,transparent:true,opacity:.55}));m.visible=false;scene.add(m);return m;});
 let busy=false,running=false,ready=false,simulationTime=0,lastSensorTime=-Infinity;
 let servoParameters:ServoParameters={...DEFAULT_SERVO};
-type Capture=ReturnType<typeof sampleSensor>&{simulationTime:number};
+type MountSettings={name:string;offset:Vec3;rpyDegrees:Vec3};
+type Capture=ReturnType<typeof sampleSensor>&{simulationTime:number;mount:MountSettings;placement?:'level-root'};
 let lastCapture:Capture|undefined,lastRollout:ReturnType<typeof runReachBaseline>|undefined;
 type RecordedState=Omit<RobotSnapshot,'frames'>;
 let recording:RecordedState[]=[],recordedSensors:Capture[]=[];
 const occupancy=new OccupancyMap();const mapping=new MappingSession(occupancy);let sweepSource='';let plannedRoute:Point2[]=[];
 const MAX_RECORDING=3000;
+// Keep dense depth traces within the comparison tool's 16 MB file limit.
+const MAX_COUPLED_SENSOR_CAPTURES=200;
+const SENSOR_INTERVAL=.2;
 const parameterFields=['inertia','kp','kd','damping','maxTorque'] as const;
 const axes=['tx','ty','tz','sx','sy','sz','sr','sp','sw'];
 const simulated=()=>$<HTMLInputElement>('animate').checked;
@@ -61,15 +87,37 @@ function numbers(ids:string[]):Vec3 {
   if(values.some(v=>!Number.isFinite(v)))throw Error('Enter finite coordinates');return values as Vec3;
 }
 function controls(){
-  document.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>{e.disabled=busy||running||!ready||steppingPreview;});
+  document.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>{if(e.closest('#traceCompare'))return;e.disabled=busy||running||!ready||steppingPreview||coupledActive;});
   $<HTMLButtonElement>('pause').disabled=!running;
-  $<HTMLButtonElement>('rollout').disabled=busy||running||!lastRollout;
-  $<HTMLButtonElement>('recording').disabled=busy||running||recording.length===0;
-  $<HTMLButtonElement>('startStepping').disabled=busy||running||!ready;
+  $<HTMLButtonElement>('rollout').disabled=busy||running||coupledActive||!lastRollout;
+  $<HTMLButtonElement>('recording').disabled=busy||running||coupledActive||recording.length===0;
+  $<HTMLButtonElement>('standTest').disabled=busy||running||!ready||coupledActive;
+  $<HTMLButtonElement>('startStepping').disabled=busy||running||!ready||coupledActive;
   $<HTMLButtonElement>('stopStepping').disabled=!steppingRunning;
   $<HTMLButtonElement>('exitStepping').disabled=busy||running||!steppingPreview;
-  $<HTMLButtonElement>('exportStepping').disabled=busy||running||!steppingRecords.length;
+  $<HTMLButtonElement>('exportStepping').disabled=busy||running||coupledActive||!steppingRecords.length;
+  $<HTMLButtonElement>('followRoute').disabled=busy||running||!ready||steppingPreview||coupledActive||plannedRoute.length<2;
   if(steppingPreview){$<HTMLButtonElement>('rollout').disabled=true;$<HTMLButtonElement>('recording').disabled=true;}
+  const coupledIdle=coupledActive&&!busy;
+  $<HTMLButtonElement>('coupledOpen').disabled=busy||running||!ready||!bundledProfile||steppingPreview||coupledActive;
+  for(const id of ['coupledRun','coupledStep']) $<HTMLButtonElement>(id).disabled=!coupledIdle||coupledStanding?.done===true||coupledWalking?.done===true||coupledNavigation?.done===true;
+  for(const id of ['coupledReset','coupledExit','coupledStand','standRoll','coupledWalk','coupledTurn','coupledRoute']) $<HTMLInputElement>(id).disabled=!coupledIdle;
+  $<HTMLButtonElement>('coupledExport').disabled=!coupledIdle||!coupledTrace.length;
+  $<HTMLButtonElement>('coupledPause').disabled=!coupledRunning;
+  for(const id of ['coupledHeight','coupledRoll']) $<HTMLInputElement>(id).disabled=busy||running||steppingPreview;
+  if(coupledIdle){
+    document.querySelectorAll<HTMLInputElement>('#joints input').forEach(input=>{input.disabled=coupledStanding!==undefined||coupledWalking!==undefined||coupledNavigation!==undefined;});
+    for(const id of ['capture','mount','sensor','sx','sy','sz','sr','sp','sw','liveSensor']) $<HTMLInputElement>(id).disabled=false;
+  }
+  $<HTMLInputElement>('levelLidar').disabled=!coupledIdle||$<HTMLSelectElement>('sensor').value!=='lidar';
+  $<HTMLInputElement>('replayFile').disabled=busy||running||steppingPreview||!ready;
+  $<HTMLButtonElement>('replayLidar').disabled=$<HTMLInputElement>('replayFile').disabled||!$<HTMLInputElement>('replayFile').files?.length;
+  $<HTMLButtonElement>('exportLidarReplay').disabled=busy||!lidarReplay;
+  const benchmarkIdle=ready&&bundledProfile&&!busy&&!running&&!steppingPreview;
+  $<HTMLButtonElement>('navBenchmarkRun').disabled=!benchmarkIdle;
+  $<HTMLInputElement>('navBenchmarkSeed').disabled=!benchmarkIdle;
+  $<HTMLButtonElement>('navBenchmarkStop').disabled=!benchmarkRunning;
+  $<HTMLButtonElement>('navBenchmarkExport').disabled=!benchmarkIdle||!navigationReport?.casesCompleted;
   if(!ready&&!busy)$<HTMLButtonElement>('import').disabled=false;
 }
 async function action(fn:()=>Promise<void>){
@@ -90,9 +138,9 @@ function createSkeleton(){
     if(parent>=0){const geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const line=new THREE.Line(geometry,linkMaterial);line.userData={from:parent,to:i};robot.add(line);}
   });
 }
-function update(result:RobotSnapshot&{motionSource?:string}){
+function update(result:(RobotSnapshot&{motionSource?:string})|CoupledSnapshot){
   q=result.q;commands=result.command??q;frames=result.frames;simulationTime=result.time??0;
-  if(result.motionSource)motionSource=result.motionSource;
+  if('motionSource' in result&&result.motionSource)motionSource=result.motionSource;
   visuals.children.forEach(body=>{const f=frames[body.userData.link],r=f.rotation;body.matrix.set(r[0],r[1],r[2],f.position[0],r[3],r[4],r[5],f.position[1],r[6],r[7],r[8],f.position[2],0,0,0,1);body.matrixWorldNeedsUpdate=true;});
   if(robot.visible)robot.children.forEach(o=>{
     if(o instanceof THREE.Mesh)o.position.set(...frames[o.userData.frame].position);
@@ -104,7 +152,9 @@ function update(result:RobotSnapshot&{motionSource?:string}){
   $('time').textContent=`${simulationTime.toFixed(2)} s`;
   $('tracking').textContent=`${(Math.max(0,...q.map((v,i)=>Math.abs(commands[i]-v)))*180/Math.PI).toFixed(2)}°`;
   $('torque').textContent=`${Math.max(0,...result.torque.map(Math.abs)).toFixed(3)} Nm`;
-  if(result.mode!=='servo'||!$<HTMLInputElement>('liveSensor').checked)invalidateCapture();updateMount();
+  const keepCapture=(result.mode==='servo'||result.mode==='coupled')&&$<HTMLInputElement>('liveSensor').checked;
+  if(!keepCapture)invalidateCapture();
+  updateMount();
 }
 function setTarget(position?:Vec3){
   const index=profile.sites.findIndex(s=>s.name===$<HTMLSelectElement>('effector').value);if(index<0)return;
@@ -112,13 +162,30 @@ function setTarget(position?:Vec3){
   ['tx','ty','tz'].forEach((id,i)=>{$<HTMLInputElement>(id).value=p[i].toFixed(5);});target.position.set(...p);
 }
 function updateMount(){
-  if(!frames.length)return;const index=Number($<HTMLSelectElement>('mount').value);if(!frames[index])return;
-  const f=mountFrame({frame:frames[index],offset:numbers(['sx','sy','sz']),rpy:numbers(['sr','sp','sw']).map(v=>v*Math.PI/180) as Vec3});
-  const r=f.rotation;sensorAxes.matrixAutoUpdate=false;sensorAxes.matrix.set(r[0],r[1],r[2],f.position[0],r[3],r[4],r[5],f.position[1],r[6],r[7],r[8],f.position[2],0,0,0,1);sensorAxes.matrixWorldNeedsUpdate=true;return f;
+  const index=Number($<HTMLSelectElement>('mount').value);
+  if(!frames[index])return;
+  const level=coupledPose&&$<HTMLSelectElement>('sensor').value==='lidar'&&$<HTMLInputElement>('levelLidar').checked;
+  try {
+    const mount:MountSettings=level
+      ? {name:'virtual_level_lidar',offset:[0,0,0],rpyDegrees:[0,0,0]}
+      : {name:profile.links[index]?.name??profile.sites[index-profile.links.length].name,
+        offset:numbers(['sx','sy','sz']),rpyDegrees:numbers(['sr','sp','sw'])};
+    const frame=level&&coupledPose
+      ? levelLidarFrame(coupledPose.root.position,coupledPose.imu.orientation)
+      : mountFrame({frame:frames[index],offset:mount.offset,rpy:mount.rpyDegrees.map(v=>v*Math.PI/180) as Vec3});
+    const r=frame.rotation,p=frame.position;
+    sensorAxes.matrixAutoUpdate=false;
+    sensorAxes.matrix.set(r[0],r[1],r[2],p[0],r[3],r[4],r[5],p[1],r[6],r[7],r[8],p[2],0,0,0,1);
+    sensorAxes.matrixWorldNeedsUpdate=true;
+    sensorAxes.visible=true;
+    return {frame,mount,placement:level?'level-root' as const:undefined};
+  } catch {
+    sensorAxes.visible=false;
+  }
 }
-async function load(value:unknown){
+async function load(value:unknown,bundled=false){
   const next=validateProfile(value),result=await call('init',{profile:next,base:new URL(import.meta.env.BASE_URL,location.href).href});
-  mapping.reset();sweepSource='';plannedRoute=[];drawMap();profile=next;source=result.source;motionSource='';compilerVersion=result.compiler;servoParameters={...DEFAULT_SERVO};
+  mapping.reset();sweepSource='';plannedRoute=[];drawMap();profile=next;bundledProfile=bundled;source=result.source;motionSource='';compilerVersion=result.compiler;servoParameters={...DEFAULT_SERVO};
   parameterFields.forEach(id=>{$<HTMLInputElement>(id).value=String(servoParameters[id]);});
   ['sx','sy','sz','sr','sp','sw'].forEach(id=>{$<HTMLInputElement>(id).value='0';});
   let visualWarning='';
@@ -127,7 +194,7 @@ async function load(value:unknown){
   $('description').textContent=profile.description;$('engine').textContent=`Rumoca ${compilerVersion} · Modelica → WASM`;
   $('joints').replaceChildren();profile.joints.forEach((j,i)=>{
     const label=document.createElement('label'),name=document.createElement('span'),input=document.createElement('input');input.type='range';input.min=String(j.limits[0]);input.max=String(j.limits[1]);input.step='.002';
-    input.onchange=()=>action(async()=>{const next=commands.slice();next[i]=Number(input.value);const result=await call(simulated()?'target':'pose',{q:next});if(!simulated()){clearRecords();motionSource='';}update(result);$('status').textContent=simulated()?'Joint target set. Press Run or Step to move.':'Pose updated instantly.';});
+    input.onchange=()=>action(async()=>{const next=commands.slice();next[i]=Number(input.value);if(coupledActive){displayCoupled(await call('commandCoupled',{q:next}));return;}const result=await call(simulated()?'target':'pose',{q:next});if(!simulated()){clearRecords();motionSource='';}update(result);$('status').textContent=simulated()?'Joint target set. Press Run or Step to move.':'Pose updated instantly.';});
     label.append(name,input);$('joints').append(label);
   });
   const options=(select:HTMLSelectElement,items:{name:string;value:string}[])=>select.replaceChildren(...items.map(item=>{const o=document.createElement('option');o.textContent=item.name;o.value=item.value;return o;}));
@@ -138,9 +205,29 @@ async function load(value:unknown){
   clearRecords();update(result);setTarget();ready=true;$('status').textContent='Ready. Set a joint or IK target, then press Run.'+visualWarning;
 }
 function captureSensor(){
-  const frame=updateMount();if(!frame)return;scene.updateMatrixWorld(true);
-  lastCapture={...sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',obstacles),simulationTime};lastSensorTime=simulationTime;
-  if(lastCapture.kind==='lidar'&&$<HTMLInputElement>('mapEnabled').checked){
+  const placement=updateMount();
+  if(!placement){
+    invalidateCapture();
+    $('sensor-status').textContent='Enter finite mount offsets and angles to capture.';
+    return;
+  }
+  const {frame,mount,placement:placementMode}=placement;
+  scene.updateMatrixWorld(true);
+  const capture:Capture={...sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',obstacles),simulationTime,mount,placement:placementMode};
+  lastCapture=capture;
+  if(coupledActive){
+    if(coupledSensors.length<MAX_COUPLED_SENSOR_CAPTURES&&coupledTrace.at(-1)?.time===simulationTime){
+      const {points:unusedPoints,...observation}=capture;
+      coupledSensors.push(observation);
+      const count=coupledSensors.length;
+      $('coupledSensorStatus').textContent=count===MAX_COUPLED_SENSOR_CAPTURES
+        ? 'Sensor recording limit reached. Export the trace, then reset to record again.'
+        : count+' sensor captures recorded in the simulation trace.';
+    }
+  }else{
+    lastSensorTime=simulationTime;
+  }
+  if(!coupledActive&&lastCapture.kind==='lidar'&&$<HTMLInputElement>('mapEnabled').checked){
     try{if(sweepSource)throw Error('Clear map before using the mounted sensor after a sweep.');const record=mapping.integrate(lastCapture,lastCapture.simulationTime);showTracking(record);plannedRoute=[];drawMap();$('map-status').textContent=`${occupancy.scans} scans · 5 cm cells · ${mapping.mode} poses · gray = unknown`;}catch(error){$('map-status').textContent=String(error);}
   }
   cloud.geometry.dispose();cloud.geometry=new THREE.BufferGeometry().setFromPoints(lastCapture.points.map(p=>new THREE.Vector3(...p)));
@@ -149,11 +236,149 @@ function captureSensor(){
   else{ctx.fillStyle='#4de1cf';lastCapture.ranges.forEach((distance,i)=>{if(distance===null)return;const a=2*Math.PI*i/128,scale=85/lastCapture!.maxRange;ctx.fillRect(144+Math.cos(a)*distance*scale,96-Math.sin(a)*distance*scale,3,3);});}
   $('sensor-status').textContent=`t=${simulationTime.toFixed(2)} s · ${lastCapture.points.length} returns · ideal radial range, max 3 m · +X forward; no self-occlusion.`;
 }
+
+function coupledInitial():CoupledInitial {
+  return {
+    height:$<HTMLInputElement>('coupledHeight').valueAsNumber,
+    roll:$<HTMLInputElement>('coupledRoll').valueAsNumber*Math.PI/180,
+  };
+}
+function clearCoupledRecording(){
+  coupledTrace=[];
+  coupledSensors=[];
+  lastCoupledAutoCapture=-Infinity;
+  $('coupledSensorStatus').textContent='';
+  invalidateCapture();
+}
+function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|NavigationSnapshot,newEpisode=false){
+  if(newEpisode)clearCoupledRecording();
+  coupledPose=state;
+  update(state);
+  if(coupledTrace.length<MAX_RECORDING && state.time>(coupledTrace.at(-1)?.time??-1)){
+    const {time,q,velocity,torque,command,root,support,imu}=state;
+    coupledTrace.push({time,q,velocity,torque,command,root,support,imu});
+    if(coupledSensors.length<MAX_COUPLED_SENSOR_CAPTURES&&$<HTMLInputElement>('liveSensor').checked&&
+        state.time-lastCoupledAutoCapture>=SENSOR_INTERVAL-1e-9){
+      lastCoupledAutoCapture=state.time;
+      captureSensor();
+    }
+  }
+  coupledStanding='standing' in state?state.standing:undefined;
+  coupledWalking='walking' in state?state.walking:undefined;
+  coupledNavigation='navigation' in state?state.navigation:undefined;
+  if(coupledNavigation){
+    const nav=coupledNavigation;
+    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out'}[nav.phase];
+    $('walkStatus').textContent=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
+  }else if(coupledWalking){
+    const walk=coupledWalking;
+    const phase={settling:'Settling',walking:walk.kind==='turn'?'Turning':'Walking',stopping:'Holding the stop',passed:'Passed',fallen:'Fall detected','timed-out':'Goal not met'}[walk.phase];
+    const progress=walk.kind==='turn'?(walk.heading*180/Math.PI).toFixed(1)+'° heading · '+(walk.peakDrift*100).toFixed(1)+' cm peak drift'
+      :walk.landings.length+' contacts · '+(walk.forward*100).toFixed(1)+' cm forward';
+    $('walkStatus').textContent=phase+' · '+progress+' · '+walk.holdTime.toFixed(2)+' s hold';
+  }else{
+    $('walkStatus').textContent='';
+  }
+  const stand=coupledStanding;
+  if(stand){
+    const phase={settling:'Settling',holding:'Holding stance',passed:'Passed',fallen:'Fall detected',unstable:'Hold criteria missed'}[stand.phase];
+    $('standStatus').textContent=phase+' · '+stand.holdTime.toFixed(2)+' / '+stand.holdDuration+' s hold · '+(100*stand.twoFootSupport).toFixed(0)+'% two-foot support';
+  }else{
+    $('standStatus').textContent='';
+  }
+  const [,x,y]=state.root.quaternion;
+  const tilt=Math.acos(Math.max(-1,Math.min(1,1-2*(x*x+y*y))))*180/Math.PI;
+  $('coupledState').textContent=[state.time.toFixed(2)+' s', 'root '+state.root.position[2].toFixed(3)+' m',
+    'tilt '+tilt.toFixed(1)+'°', state.sceneContacts+' scene contacts', 'soles '+state.support.map(on=>on?'on':'off').join(' / ')].join(' · ');
+  $('coupledTorque').textContent=Math.max(0,...state.torque.map(Math.abs)).toFixed(3)+' Nm peak actuator torque';
+}
+$('coupledOpen').onclick=()=>action(async()=>{
+  $('coupledState').textContent='Loading the Microduck model and MuJoCo…';
+  try{
+    const result:CoupledSnapshot&{info:CoupledModelInfo}=await call('startCoupled',{initial:coupledInitial()});
+    coupledActive=true;
+    coupledInfo=result.info;
+    target.visible=false;
+    $('legend-name').textContent='Microduck · coupled full-body physics';
+    $('engine').textContent='MuJoCo '+result.info.engine+' · coupled physics';
+    $('coupledModel').textContent=result.info.bodies+' bodies · '+result.info.joints+' actuators · '+result.info.massKg.toFixed(3)+' kg'+(result.info.modelAgreement?' · Rumoca geometry checked ('+result.info.modelAgreement.poses+' poses)':'');
+    displayCoupled(result,true);
+  }catch(error){
+    $('coupledState').textContent=String(error);
+  }
+});
+$('coupledStep').onclick=()=>action(async()=>displayCoupled(await call('stepCoupled')));
+$('coupledReset').onclick=()=>action(async()=>displayCoupled(await call('resetCoupled',{initial:coupledInitial()}),true));
+async function playCoupled(){
+  coupledRunning=true;
+  controls();
+  try{
+    while(coupledRunning){
+      const start=performance.now();
+      displayCoupled(await call('stepCoupled'));
+      if(coupledStanding?.done||coupledWalking?.done||coupledNavigation?.done)break;
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,20-(performance.now()-start))));
+    }
+  }finally{
+    coupledRunning=false;
+  }
+}
+$('coupledRun').onclick=()=>action(playCoupled);
+$('coupledStand').onclick=()=>action(async()=>{
+  const roll=$<HTMLInputElement>('standRoll').valueAsNumber*Math.PI/180;
+  displayCoupled(await call('standCoupled',{roll}),true);
+  await playCoupled();
+});
+async function startReferenceTrial(kind:TrialKind|'route'){
+  $('walkStatus').textContent='Loading the reference gait…';
+  try{
+    displayCoupled(await call('walkCoupled',{kind}),true);
+    await playCoupled();
+  }catch(error){
+    $('walkStatus').textContent=String(error);
+  }
+}
+$('coupledWalk').onclick=()=>action(()=>startReferenceTrial('walk'));
+$('coupledTurn').onclick=()=>action(()=>startReferenceTrial('turn'));
+$('coupledRoute').onclick=()=>action(()=>startReferenceTrial('route'));
+$('coupledExport').onclick=()=>{
+  if(!coupledInfo||!coupledTrace.length)return;
+  download('microduck-coupled-trace.json',JSON.stringify({
+    format:'microduck-coupled-trace',version:1,source:'simulation',model:coupledInfo,
+    jointNames:profile.joints.map(joint=>joint.name),
+    units:{time:'s',q:'rad',command:'rad',velocity:'rad/s',torque:'N m',position:'m'},
+    quaternionOrder:'w,x,y,z',supportOrder:['left','right'],samples:coupledTrace,
+    capped:coupledTrace.length===MAX_RECORDING,
+    sensors:coupledSensors,sensorCapped:coupledSensors.length===MAX_COUPLED_SENSOR_CAPTURES,
+  },null,coupledSensors.length?undefined:2));
+};
+$('coupledPause').onclick=()=>{coupledRunning=false;controls();};
+$('coupledExit').onclick=()=>action(async()=>{
+  const result=await call('exitCoupled');
+  coupledActive=false;
+  coupledInfo=undefined;
+  coupledPose=undefined;
+  clearCoupledRecording();
+  coupledStanding=undefined;
+  coupledWalking=undefined;
+  coupledNavigation=undefined;
+  $('standStatus').textContent='';
+  $('walkStatus').textContent='';
+  target.visible=true;
+  $('engine').textContent='Rumoca '+compilerVersion+' · Modelica → WASM';
+  $('legend-name').textContent=profile.name+' · motion prototype';
+  $('coupledState').textContent='Simulation closed.';
+  $('coupledModel').textContent='';
+  $('coupledTorque').textContent='';
+  update(result);
+  setTarget();
+});
+
 async function stepOnce(){
   if(recording.length>=MAX_RECORDING)throw Error('Recording limit reached (3,000 steps). Export it, then reset the episode.');
   const result:RobotSnapshot&{motionSource:string}=await call('step',{dt:.02});update(result);
   const {frames:unused,motionSource:unusedSource,...sample}=result;recording.push(sample);
-  if($<HTMLInputElement>('liveSensor').checked&&simulationTime-lastSensorTime>=.2-1e-9){captureSensor();if(lastCapture)recordedSensors.push(lastCapture);}
+  if($<HTMLInputElement>('liveSensor').checked&&simulationTime-lastSensorTime>=SENSOR_INTERVAL-1e-9){captureSensor();if(lastCapture)recordedSensors.push(lastCapture);}
   $('recording-status').textContent=`${recording.length} steps · ${recordedSensors.length} sensor captures · dt=20 ms`;
   return result;
 }
@@ -174,7 +399,7 @@ $('configureMotion').onclick=()=>action(async()=>{
 $<HTMLSelectElement>('effector').onchange=()=>setTarget();
 axes.forEach(id=>{$<HTMLInputElement>(id).onchange=()=>{try{target.position.set(...numbers(['tx','ty','tz']));updateMount();invalidateCapture();}catch(error){$('status').textContent=String(error);}};});
 $<HTMLSelectElement>('mount').onchange=()=>{updateMount();invalidateCapture();};
-$<HTMLSelectElement>('sensor').onchange=invalidateCapture;
+for(const id of ['sensor','levelLidar']) $(id).onchange=()=>{updateMount();invalidateCapture();controls();};
 $('solve').onclick=()=>action(async()=>{
   $('status').textContent='Solving bounded IK using Rumoca evaluations…';
   const result=await call('solve',{site:$<HTMLSelectElement>('effector').value,target:numbers(['tx','ty','tz']),animate:simulated()});
@@ -192,6 +417,63 @@ $('benchmark').onclick=()=>action(async()=>{
 function download(name:string,data:string,type='application/json'){
   const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+initTraceComparison(download);
+function renderNavigationReport(report:NavigationBenchmarkReport){
+  const {casesCompleted,casesRequested,summary}=report;
+  const counts=summary.counts;
+  $('navBenchmarkSummary').textContent=casesCompleted+'/'+casesRequested+' tested · '+counts.passed+' passed'+
+    (summary.completionRate===null?'':' ('+(100*summary.completionRate).toFixed(0)+'%)')+
+    ' · '+counts.fallen+' falls · '+counts['tracking-lost']+' tracking losses · '+counts['timed-out']+' timeouts · '+
+    counts['plan-failed']+' plan failures · '+counts['goal-miss']+' goal misses'+
+    (summary.meanTrueGoalErrorMetres===null?'':' · '+(100*summary.meanTrueGoalErrorMetres).toFixed(1)+' cm mean end error');
+  const labels={passed:'Passed',fallen:'Fell','tracking-lost':'Tracking lost','timed-out':'Timeout','plan-failed':'Plan failed','goal-miss':'Goal miss'};
+  $('navBenchmarkRows').replaceChildren(...report.results.map(result=>{
+    const row=document.createElement('tr');
+    const error=result.trueGoalErrorMetres===null?'—':(100*result.trueGoalErrorMetres).toFixed(1)+' cm';
+    for(const value of [String(result.scenario.seed),labels[result.outcome],error]){
+      const cell=document.createElement('td');
+      cell.textContent=value;
+      row.append(cell);
+    }
+    return row;
+  }));
+  $('navBenchmarkResults').hidden=casesCompleted===0;
+}
+$('navBenchmarkRun').onclick=()=>action(async()=>{
+  navigationReport=undefined;
+  $('navBenchmarkResults').hidden=true;
+  $('navBenchmarkSummary').textContent='';
+  $('navBenchmarkStatus').textContent='Loading benchmark…';
+  benchmarkRunning=true;
+  controls();
+  let opened=false;
+  try{
+    const seed=$<HTMLInputElement>('navBenchmarkSeed').valueAsNumber;
+    let report:NavigationBenchmarkReport=await call('beginNavigationBenchmark',{seed});
+    opened=true;
+    while(benchmarkRunning&&report.casesCompleted<report.casesRequested){
+      $('navBenchmarkStatus').textContent='Running trial '+(report.casesCompleted+1)+' of '+report.casesRequested+'…';
+      report=await call('nextNavigationCase');
+      navigationReport=report;
+      renderNavigationReport(report);
+    }
+    $('navBenchmarkStatus').textContent=report.casesCompleted===report.casesRequested?'Benchmark complete.':'Benchmark stopped. Partial results are available.';
+  }catch(error){
+    $('navBenchmarkStatus').textContent=String(error);
+  }finally{
+    benchmarkRunning=false;
+    if(opened)await call('endNavigationBenchmark');
+  }
+});
+$('navBenchmarkStop').onclick=()=>{
+  benchmarkRunning=false;
+  controls();
+  $('navBenchmarkStatus').textContent='Stopping after the current trial…';
+};
+$('navBenchmarkExport').onclick=()=>{
+  if(navigationReport)download('microduck-navigation-benchmark.json',JSON.stringify(navigationReport,null,2));
+};
+
 $('model').onclick=()=>download(motionSource?'RobotServos.mo':'RobotKinematics.mo',motionSource||source,'text/plain');
 $('rollout').onclick=()=>{if(lastRollout)download('rumoca-reach-rollout.json',JSON.stringify({...lastRollout,profile,compilerVersion,servoParameters,modelicaSource:motionSource},null,2));};
 $('recording').onclick=()=>download('rumoca-motion-recording.json',JSON.stringify({format:'rumoca-motion-recording',version:1,profile,compilerVersion,servoParameters,modelicaSource:motionSource,units:{time:'s',q:'rad',velocity:'rad/s',torque:'Nm'},dt:.02,states:recording,sensors:recordedSensors},null,2));
@@ -214,23 +496,30 @@ $<HTMLInputElement>('file').onchange=()=>action(async()=>{
   }
   setTarget();$<HTMLInputElement>('file').value='';$('status').textContent='Restored pose and settings at time zero. Transient velocities are not resumed.';
 });
-$('startStepping').onclick=()=>action(async()=>{
-  const initial:SteppingState&{contactSource:string}=await call('startStepping');contactModel=initial.contactSource;steppingServo='';steppingRecords=[];steppingJoints=[];steppingPreview=true;steppingRunning=true;clearRecords();mapping.reset();sweepSource='';plannedRoute=[];drawMap();controls();
-  const display=(s:SteppingState)=>{update(s.robot);footprints.forEach((m,i)=>{m.visible=true;m.position.set(s.feet[i][0],s.feet[i][1],.001);(m.material as THREE.MeshBasicMaterial).color.setHex((i===0?s.base.leftN:s.base.rightN)>.3?0x4ee0c5:0xffcc69);});
-    $('stepping-status').textContent=`${s.phase} · ${s.steps}/4 steps · t=${s.base.time.toFixed(2)} s · contact ${s.base.leftN.toFixed(1)} / ${s.base.rightN.toFixed(1)} N · support-box margin ${(s.supportMargin*1000).toFixed(1)} mm · IK ${(s.ikError*1000).toFixed(1)} mm`;
+async function runStepping(routeRequest?:{points:Point2[];radius:number;evidence:number[]},standing=false){
+  steppingSetup={initialRoll:Number($<HTMLInputElement>('initialRoll').value)*Math.PI/180,balanceEnabled:$<HTMLInputElement>('balanceFeedback').checked,standing};
+  const initial:SteppingState&{contactSource:string;route?:StraightRoute}=await call('startStepping',{route:routeRequest,...steppingSetup});executedRoute=initial.route;contactModel=initial.contactSource;steppingServo='';steppingRecords=[];steppingJoints=[];steppingPreview=true;steppingRunning=true;clearRecords();if(!routeRequest){mapping.reset();sweepSource='';plannedRoute=[];}drawMap();controls();
+  const display=(s:SteppingState)=>{update(s.robot);footprints.forEach((m,i)=>{m.visible=true;m.position.set(...s.feet[i]);const [w,x,y,z]=s.base.quaternion;m.quaternion.set(x,y,z,w);(m.material as THREE.MeshBasicMaterial).color.setHex((i===0?s.base.leftN:s.base.rightN)>.3?0x4ee0c5:0xffcc69);});
+    $('stepping-status').textContent=`${s.phase} · ${s.steps}/${s.totalSteps} steps · t=${s.base.time.toFixed(2)} s · tilt ${(Math.acos(Math.max(-1,Math.min(1,s.base.rotation[8])))*180/Math.PI).toFixed(1)}° · contact ${s.base.leftN.toFixed(1)} / ${s.base.rightN.toFixed(1)} N · support-box margin ${(s.supportMargin*1000).toFixed(1)} mm · IK ${(s.ikError*1000).toFixed(1)} mm${s.routeError===null?'':' · goal '+(s.routeError*1000).toFixed(1)+' mm'}`;
   };
   display(initial);
   try{while(steppingRunning){const started=performance.now(),s:SteppingState&{servoSource:string}=await call('stepGait');steppingServo=s.servoSource;display(s);
     const {robot,servoSource:unusedServo,...state}=s;steppingRecords.push(state);steppingJoints.push({q:robot.q,velocity:robot.velocity,torque:robot.torque});
-    if(s.done){$('status').textContent='Four reduced-order steps completed. Return to joint lab to resume normal controls.';break;}
-    if(steppingRecords.length>=1000)throw Error('Stepping time limit reached');
+    if(s.done){$('status').textContent=s.phase!=='complete'?`Experiment stopped: ${s.phase}. The body was not forced upright. Return to joint lab to reset.`:standing?'Two-second free-body balance test completed.':executedRoute?'Route completed within 5 mm of the goal. Return to joint lab to resume normal controls.':'Four reduced-order steps completed. Return to joint lab to resume normal controls.';break;}
+    if(steppingRecords.length>=2200)throw Error('Stepping time limit reached');
     await new Promise(resolve=>setTimeout(resolve,Math.max(0,20-(performance.now()-started))));
   }}catch(error){$('stepping-status').textContent=`Stopped: ${String(error)}`;throw error;}
   finally{steppingRunning=false;controls();}
+}
+$('standTest').onclick=()=>action(()=>runStepping(undefined,true));
+$('startStepping').onclick=()=>action(()=>runStepping());
+$('followRoute').onclick=()=>action(async()=>{
+ const radius=Number($<HTMLInputElement>('routeRadius').value);compileStraightRoute(plannedRoute,radius,occupancy);
+ await runStepping({points:plannedRoute.map(p=>[...p]),radius,evidence:Array.from(occupancy.evidence)});
 });
 $('stopStepping').onclick=()=>{steppingRunning=false;$('status').textContent='Stopping after the current contact step.';};
 $('exitStepping').onclick=()=>action(async()=>{const result=await call('exitStepping');steppingPreview=false;footprints.forEach(m=>m.visible=false);update(result);setTarget();$('status').textContent='Returned to the saved joint-lab state.';});
-$('exportStepping').onclick=()=>download('rumoca-stepping.json',JSON.stringify({format:'rumoca-reduced-order-stepping',version:1,profile,compilerVersion,dt:.02,assumptions:{massKg:.6,stiffnessNPerM:1500,dampingNsM:20,friction:.6,orientation:'constrained upright',supportHalfSizeMetres:[.03,.018],model:'separate joint servos and centroidal contact body; uncalibrated; no route execution'},contactModel,servoModel:steppingServo,states:steppingRecords,joints:steppingJoints},null,2));
+$('exportStepping').onclick=()=>download('rumoca-stepping.json',JSON.stringify({format:'rumoca-reduced-order-stepping',version:3,profile,compilerVersion,dt:.02,physicsDt:.005,route:executedRoute,setup:steppingSetup,assumptions:{...FREE_BODY_PARAMETERS,orientation:'free quaternion rigid-body rotation; contact torques only',supportHalfSizeMetres:[.03,.018],model:'separate joint servos and floating rigid body; uncalibrated; only short straight +X route execution'},contactModel,servoModel:steppingServo,states:steppingRecords,joints:steppingJoints},null,2));
 function showTracking(record:MappingSession['history'][number]|undefined){
   $('tracking-status').textContent=record?`Position drift ${(record.positionError*1000).toFixed(1)} mm · yaw drift ${(record.yawError*180/Math.PI).toFixed(2)}° · residual ${(record.rmse*1000).toFixed(1)} mm · ${(record.overlap*100).toFixed(0)}% overlap`:'Ground-truth mapping. Select LiDAR odometry to estimate motion.';
 }
@@ -242,14 +531,45 @@ $('sweep').onclick=()=>action(async()=>{
     $('map-status').textContent=`${occupancy.scans} scans from a Rumoca virtual sensor sweep. Export map includes drift history and Modelica. Clear map before switching back to the mounted sensor.`;
   }catch(error){$('map-status').textContent=String(error);throw error;}
 });
-function drawMap(){
-  const canvas=$<HTMLCanvasElement>('map-view'),ctx=canvas.getContext('2d')!,scale=canvas.width/occupancy.size;
+function drawMap(){drawOccupancy('map-view',occupancy,mapping.history,plannedRoute);}
+function drawOccupancy(canvasId:string,occupancy:Pick<OccupancyMap,'size'|'origin'|'resolution'|'evidence'>|LidarReplayReport['map'],
+    history:MappingSession['history'],plannedRoute:Point2[]=[]){
+  const canvas=$<HTMLCanvasElement>(canvasId),ctx=canvas.getContext('2d')!,scale=canvas.width/occupancy.size;
   for(let y=0;y<occupancy.size;y++)for(let x=0;x<occupancy.size;x++){const v=occupancy.evidence[y*occupancy.size+x];ctx.fillStyle=v>0?'#111923':v<0?'#bcd9d4':'#53616e';ctx.fillRect(x*scale,(occupancy.size-1-y)*scale,Math.ceil(scale),Math.ceil(scale));}
   const pixel=(p:Point2)=>[(p[0]-occupancy.origin[0])/occupancy.resolution*scale,canvas.height-(p[1]-occupancy.origin[1])/occupancy.resolution*scale];
   if(plannedRoute.length){ctx.strokeStyle='#ffcc69';ctx.lineWidth=2;ctx.beginPath();plannedRoute.forEach((p,i)=>{const [x,y]=pixel(p);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
-  for(const [key,color] of [['truth','#49e3d1'],['estimate','#f17fca']] as const){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();mapping.history.forEach((record,i)=>{const p=record[key],v=pixel([p.x,p.y]);if(i)ctx.lineTo(v[0],v[1]);else ctx.moveTo(v[0],v[1]);});ctx.stroke();}
+  for(const [key,color] of [['truth','#49e3d1'],['estimate','#f17fca']] as const){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();history.forEach((record,i)=>{const p=record[key],v=pixel([p.x,p.y]);if(i)ctx.lineTo(v[0],v[1]);else ctx.moveTo(v[0],v[1]);});ctx.stroke();}
   ctx.fillStyle='#49e3d1';const [x,y]=pixel([0,0]);ctx.fillRect(x-2,y-2,4,4);
 }
+$<HTMLInputElement>('replayFile').onchange=()=>{
+  lidarReplay=undefined;
+  $('replayStatus').textContent='';
+  $('replayMap').hidden=true;
+  controls();
+};
+$('replayLidar').onclick=()=>action(async()=>{
+  const file=$<HTMLInputElement>('replayFile').files?.[0];
+  if(!file)return;
+  lidarReplay=undefined;
+  $('replayMap').hidden=true;
+  $('replayStatus').textContent='Replaying LiDAR scans…';
+  try {
+    if(file.size>16*1024*1024)throw Error('Use a simulation trace under 16 MB.');
+    const result:LidarReplayReport=await call('replayLidar',{trace:JSON.parse(await file.text())});
+    lidarReplay=result;
+    const last=result.map.history.at(-1);
+    const summary=[`${result.map.scans} scans mapped`,`${result.skipped.length} skipped`];
+    if(result.loss)summary.push(`Tracking failed at ${result.loss.time.toFixed(2)} s (${result.loss.detail})`);
+    if(last)summary.push(`${(last.positionError*100).toFixed(2)} cm position error at ${last.time?.toFixed(2)} s`);
+    else summary.push('No usable level LiDAR scans');
+    $('replayStatus').textContent=summary.join(' · ');
+    $('replayMap').hidden=false;
+    drawOccupancy('replayMap',result.map,result.map.history);
+  } catch(error) {$('replayStatus').textContent=String(error);}
+});
+$('exportLidarReplay').onclick=()=>{
+  if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify(lidarReplay,null,2));
+};
 $('mapSensor').onclick=()=>action(async()=>{
   $<HTMLSelectElement>('sensor').value='lidar';$<HTMLSelectElement>('mount').value=String(profile.links.findIndex(l=>l.parent===null));
   ['sx','sy','sr','sp','sw'].forEach(id=>{$<HTMLInputElement>(id).value='0';});$<HTMLInputElement>('sz').value='.1';
@@ -259,11 +579,11 @@ $('clearMap').onclick=()=>action(async()=>{mapping.reset();sweepSource='';planne
 $('planRoute').onclick=()=>action(async()=>{
   plannedRoute=[];drawMap();
   const read=(id:string)=>{const v=$<HTMLInputElement>(id).value;if(!v.trim()||!Number.isFinite(Number(v)))throw Error('Enter finite route settings');return Number(v);};
-  try{plannedRoute=occupancy.plan([read('routeSX'),read('routeSY')],[read('routeGX'),read('routeGY')],read('routeRadius'));drawMap();$('map-status').textContent=`Route preview: ${plannedRoute.length} cell centers; unknown cells blocked. No walking execution.`;}catch(error){$('map-status').textContent=String(error);}
+  try{plannedRoute=occupancy.plan([read('routeSX'),read('routeSY')],[read('routeGX'),read('routeGY')],read('routeRadius'));drawMap();$('map-status').textContent=`Route preview: ${plannedRoute.length} cell centers; unknown cells blocked. Follow short route supports +X only, up to 10 cm.`;}catch(error){$('map-status').textContent=String(error);}
 });
 ['routeSX','routeSY','routeGX','routeGY','routeRadius'].forEach(id=>{$<HTMLInputElement>(id).onchange=()=>{plannedRoute=[];drawMap();$('map-status').textContent='Route settings changed. Plan again.';};});
-$('exportMap').onclick=()=>download('robot-occupancy-map.json',JSON.stringify({...mapping.export(),sweepModelica:sweepSource||undefined,route:plannedRoute,footprintRadius:plannedRoute.length?Number($<HTMLInputElement>('routeRadius').value):null,routeSemantics:'cell-center path on a horizontal sensor slice; no locomotion execution'},null,2));
+$('exportMap').onclick=()=>download('robot-occupancy-map.json',JSON.stringify({...mapping.export(),sweepModelica:sweepSource||undefined,route:plannedRoute,footprintRadius:plannedRoute.length?Number($<HTMLInputElement>('routeRadius').value):null,routeSemantics:'cell-center path on a horizontal sensor slice; limited upright route experiment available'},null,2));
 new ResizeObserver(()=>{renderer.setSize(view.clientWidth,view.clientHeight);camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();}).observe(view);
 renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera);});
-window.addEventListener('pagehide',()=>{running=false;worker.terminate();renderer.dispose();});
-void action(async()=>{const response=await fetch(new URL('robots/microduck.json',new URL(import.meta.env.BASE_URL,location.href)));if(!response.ok)throw Error('Microduck model unavailable');await load(await response.json());});
+window.addEventListener('pagehide',()=>{running=false;coupledRunning=false;worker.terminate();renderer.dispose();});
+void action(async()=>{const response=await fetch(new URL('robots/microduck.json',new URL(import.meta.env.BASE_URL,location.href)));if(!response.ok)throw Error('Microduck model unavailable');await load(await response.json(),true);});

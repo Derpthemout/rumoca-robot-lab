@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "status": "passed",
+  "runtime": "production Vite build, headless Microsoft Edge",
+  "modelAgreement": {
+    "poses": 3,
+    "framesPerPose": 22,
+    "maxPositionErrorMetres": 2.1254433480578376e-16,
+    "maxRotationElementError": 2.4424906541753444e-15
+  },
+  "checks": [
+    "startup geometry gate",
+    "step",
+    "trace metadata export",
+    "reset",
+    "sensor capture",
+    "return to Rumoca"
+  ],
+  "browserErrors": [],
+  "scope": "Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence."
+}

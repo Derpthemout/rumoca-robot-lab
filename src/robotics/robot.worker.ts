@@ -1,20 +1,130 @@
+import {replayLidarTrace} from './lidar-replay';
+import {verifyCoupledModel} from './model-agreement';
 /// <reference lib="webworker" />
+import {NavigationBenchmark,navigationCases} from './navigation-benchmark';
+import {NavigationTrial} from './navigation';
+import {WalkingTrial,type GaitInference} from './walking';
+import {StandingTrial} from './standing';
+import {CoupledMicroduck,loadCoupledAssets} from './coupled';
 import {compilerAsset} from '../compiler-assets';
+import {compileStraightRoute,routeMap} from './route';
 import {SteppingExperiment} from './stepping';
 import {sensorSweep} from './sensor-sweep';
 import {RobotRuntime} from './motion';
 import {runReachBaseline} from './reach-environment';
+let navBenchmark:NavigationBenchmark|undefined;
+let navigation:NavigationTrial|undefined;
+let walking:WalkingTrial|undefined;
+let referencePolicy:GaitInference|undefined;
+let standing:StandingTrial|undefined;
+let coupled:CoupledMicroduck|undefined;
+let coupledEngine:Awaited<ReturnType<typeof import('./coupled-browser').loadMuJoCo>>|undefined;
+let assetBase:URL;
 let stepping:SteppingExperiment|undefined;
 let compiler:typeof import('@cognipilot/rumoca'),runtime:RobotRuntime|undefined;
+async function createCoupled(profile:RobotRuntime['profile']){
+  const {loadMuJoCo}=await import('./coupled-browser');
+  const [engine,assets]=await Promise.all([coupledEngine ?? loadMuJoCo(),loadCoupledAssets(assetBase)]);
+  coupledEngine=engine;
+  const sim=CoupledMicroduck.create(engine,profile,assets.xml,assets.meshes);
+  try {
+    sim.info.modelAgreement=verifyCoupledModel(runtime!,sim);
+    return sim;
+  } catch(error) {sim.free();throw error;}
+}
+async function getReferencePolicy(){
+  const {loadReferencePolicy}=await import('./reference-policy');
+  referencePolicy??=await loadReferencePolicy(assetBase);
+  return referencePolicy;
+}
 async function execute(data:any){
   if(data.type==='init'){
     compiler??=await import(/* @vite-ignore */ compilerAsset(data.base,'js'));
     await compiler.default({module_or_path:compilerAsset(data.base,'wasm')});
-    const next=new RobotRuntime(compiler,data.profile);runtime?.free();runtime=next;stepping?.free();stepping=undefined;
+    navBenchmark?.free();navBenchmark=undefined;
+    const next=new RobotRuntime(compiler,data.profile);runtime?.free();runtime=next;assetBase=new URL(data.base);coupled?.free();coupled=undefined;standing=undefined;walking=undefined;navigation=undefined;stepping?.free();stepping=undefined;
     return {...runtime.snapshot(),source:runtime.kinematicSource,compiler:compiler.get_version()};
   }
+  if(data.type==='replayLidar')return replayLidarTrace(data.trace);
   if(!runtime)throw Error('Load a robot first');
-  if(data.type==='startStepping'){const next=new SteppingExperiment(compiler,runtime.profile);stepping?.free();stepping=next;return {...stepping.snapshot(),contactSource:stepping.contact.source};}
+  if(data.type==='beginNavigationBenchmark'){
+    if(navBenchmark)throw Error('A benchmark is already open');
+    navigationCases(data.seed);
+    const infer=await getReferencePolicy();
+    const sim=await createCoupled(runtime.profile);
+    try {
+      navBenchmark=new NavigationBenchmark(sim,runtime.profile,infer,data.seed);
+      return navBenchmark.report();
+    } catch(error) {
+      sim.free();
+      throw error;
+    }
+  }
+  if(data.type==='nextNavigationCase'){
+    if(!navBenchmark)throw Error('Start a benchmark first');
+    return navBenchmark.next();
+  }
+  if(data.type==='endNavigationBenchmark'){
+    navBenchmark?.free();
+    navBenchmark=undefined;
+    return null;
+  }
+  if(data.type==='startCoupled'){
+    if (coupled) throw Error('Coupled session is already open');
+    const candidate=await createCoupled(runtime.profile);
+    try {
+      const snapshot=candidate.reset(data.initial);
+      coupled=candidate;
+      return {...snapshot,info:candidate.info};
+    } catch(error) {
+      candidate.free();
+      throw error;
+    }
+  }
+  if(data.type==='exitCoupled'){
+    const snapshot=runtime.snapshot();
+    coupled?.free();
+    coupled=undefined;
+    standing=undefined;
+    walking=undefined;
+    navigation=undefined;
+    return snapshot;
+  }
+  if(data.type==='walkCoupled'||data.type==='standCoupled'||data.type==='resetCoupled'||data.type==='stepCoupled'||data.type==='commandCoupled'){
+    if(!coupled)throw Error('Open the coupled simulation first');
+    if(data.type==='walkCoupled'){
+      if(data.kind!=='walk'&&data.kind!=='turn'&&data.kind!=='route')throw Error('Unknown locomotion trial');
+      const infer=await getReferencePolicy();
+      if(data.kind==='route'){
+        navigation=new NavigationTrial(coupled,runtime.profile,infer);
+        standing=undefined;
+        walking=undefined;
+        return navigation.snapshot();
+      }
+      walking=new WalkingTrial(coupled,runtime.profile,infer,data.kind);
+      navigation=undefined;
+      standing=undefined;
+      return walking.snapshot();
+    }
+    if(data.type==='standCoupled'){
+      standing=new StandingTrial(coupled,runtime.profile,data.roll);
+      walking=undefined;
+      navigation=undefined;
+      return standing.snapshot();
+    }
+    if(data.type==='resetCoupled'){
+      const snapshot=coupled.reset(data.initial);
+      standing=undefined;
+      walking=undefined;
+      navigation=undefined;
+      return snapshot;
+    }
+    if(data.type==='stepCoupled')return navigation?.step()??walking?.step()??standing?.step()??coupled.step();
+    if(standing||walking||navigation)throw Error('Reset the drop to resume manual joint control');
+    coupled.setCommand(data.q);
+    return coupled.snapshot();
+  }
+  if(data.type==='startStepping'){const route=data.route?compileStraightRoute(data.route.points,data.route.radius,routeMap(data.route.evidence)):undefined;const next=new SteppingExperiment(compiler,runtime.profile,route,data.initialRoll??0,data.standing===true,data.balanceEnabled!==false);stepping?.free();stepping=next;return {...stepping.snapshot(),contactSource:stepping.contact.source,route:stepping.route};}
   if(data.type==='stepGait'){if(!stepping)throw Error('Start stepping first');return {...stepping.step(),servoSource:stepping.runtime.motionSource};}
   if(data.type==='exitStepping'){stepping?.free();stepping=undefined;return runtime.snapshot();}
   if(data.type==='sensorSweep')return sensorSweep(compiler);

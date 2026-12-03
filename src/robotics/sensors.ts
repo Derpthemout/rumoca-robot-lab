@@ -20,3 +20,10 @@ export function sampleSensor(frame:Frame,kind:'depth'|'lidar',obstacles:Object3D
  }
  return {kind,width,height,maxRange,rangeConvention:'radial-metres',frame,points,ranges};
 }
+
+/** Ideal level rig at a fixed world Z, following simulated root XY and IMU yaw. */
+export function levelLidarFrame(position:Vec3, [w,x,y,z]:[number,number,number,number]):Frame {
+ const yaw=Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ return {position:[position[0],position[1],.135],rotation:[c,-s,0,s,c,0,0,0,1]};
+}

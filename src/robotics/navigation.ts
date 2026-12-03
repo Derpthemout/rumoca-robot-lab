@@ -1,0 +1,159 @@
+import {BoxGeometry, Mesh, MeshBasicMaterial} from 'three';
+import {COUPLED_STEP, type CoupledMicroduck, type CoupledSnapshot, type StandingPlacement} from './coupled';
+import {labBoxes} from './lab-scene';
+import {MappingSession} from './localization';
+import {OccupancyMap, type Point2} from './mapping';
+import type {Pose2} from './odometry';
+import type {RobotProfile} from './model';
+import {levelLidarFrame, sampleSensor} from './sensors';
+import {readOrientation} from './standing';
+import {ReferenceGait, type GaitInference} from './walking';
+
+const GOAL: Point2 = [.128, -.126];
+export const WAYPOINT_TOLERANCE = .038;
+const CLEARANCE = .1;
+// Leave room for settling drift inside the unchanged final goal tolerance.
+const FINAL_APPROACH_RADIUS = .025;
+const HOLD_SECONDS = 2;
+const TRIAL_TIMEOUT = 22;
+const STOP_DWELL = .47;
+const SCAN_TICKS = 5;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Shared scene geometry. The ideal horizontal scanner has fixed height and follows root XY/yaw.
+const scanScene = labBoxes.map(box => {
+  const mesh = new Mesh(new BoxGeometry(...box.size), new MeshBasicMaterial());
+  mesh.position.set(...box.center);
+  mesh.updateMatrixWorld(true);
+  return mesh;
+});
+
+function scanAt(state: CoupledSnapshot, rangeError?: () => number) {
+  const scan = sampleSensor(levelLidarFrame(state.root.position, state.imu.orientation), 'lidar', scanScene);
+  if (rangeError) scan.ranges = scan.ranges.map(range => range === null ? null : Math.max(.005, Math.min(scan.maxRange, range + rangeError())));
+  return scan;
+}
+
+function corners(path: Point2[]) {
+  return path.filter((point, i) => {
+    if (i === 0) return false;
+    if (i === path.length - 1) return true;
+    const before = path[i - 1], after = path[i + 1];
+    return Math.abs((point[0] - before[0]) * (after[1] - point[1]) -
+      (point[1] - before[1]) * (after[0] - point[0])) > 1e-6;
+  });
+}
+
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out';
+export interface NavigationStatus {
+  phase: RoutePhase;
+  done: boolean;
+  waypoints: Point2[];
+  visited: number;
+  estimate: Pose2;
+  goalError: number;
+  localizationError: number;
+  holdTime: number;
+  detail?: string;
+}
+export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
+
+export class NavigationPlanError extends Error {}
+interface NavigationOptions {
+  initial?: StandingPlacement & {roll: number};
+  rangeError?: () => number;
+}
+
+export class NavigationTrial {
+  private readonly gait: ReferenceGait;
+  private readonly mapping = new MappingSession(new OccupancyMap());
+  private readonly waypoints: Point2[];
+  private current: NavigationSnapshot;
+  private scanTick = 0;
+  private visited = 0;
+  private stopUntil = .45;
+  private turning = false;
+  private holdTicks = 0;
+  private estimate: Pose2;
+  private localizationError = 0;
+
+  constructor(sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
+    this.gait = new ReferenceGait(sim, profile, infer, options.initial);
+    this.mapping.reset('estimated');
+    const initial = this.gait.snapshot();
+    try {
+      const anchor = this.mapping.integrate(scanAt(initial, options.rangeError), initial.time)!;
+      this.estimate = anchor.estimate;
+      this.waypoints = corners(this.mapping.map.plan([this.estimate.x, this.estimate.y], GOAL, CLEARANCE));
+      if (this.waypoints.length < 2) throw Error('The lab scene did not yield a corner route');
+    } catch (error) {
+      throw new NavigationPlanError(error instanceof Error ? error.message : String(error));
+    }
+    this.current = this.makeSnapshot(initial, 'settling');
+  }
+
+  snapshot() { return this.current; }
+
+  async step(): Promise<NavigationSnapshot> {
+    if (this.current.navigation.done) return this.current;
+    const state = this.gait.snapshot();
+    if (this.scanTick++ % SCAN_TICKS === 0) {
+      try {
+        const scan = this.mapping.integrate(scanAt(state, this.options.rangeError), state.time)!;
+        this.estimate = scan.estimate;
+        this.localizationError = scan.positionError;
+      } catch (error) {
+        return this.finish(state, 'tracking-lost', String(error));
+      }
+    }
+
+    const {tilt} = readOrientation(state);
+    if (tilt > .78 || state.root.position[2] < .06) return this.finish(state, 'fallen');
+    if (state.time >= TRIAL_TIMEOUT - 1e-9) return this.finish(state, 'timed-out');
+
+    let forward = 0, yaw = 0;
+    let phase: RoutePhase = 'settling';
+    const waypoint = this.waypoints[this.visited];
+    if (waypoint && state.time > this.stopUntil) {
+      const dx = waypoint[0] - this.estimate.x, dy = waypoint[1] - this.estimate.y;
+      if (Math.hypot(dx, dy) < (this.visited === this.waypoints.length - 1 ? FINAL_APPROACH_RADIUS : WAYPOINT_TOLERANCE)) {
+        this.visited++;
+        this.stopUntil = state.time + STOP_DWELL;
+        this.turning = false;
+      } else {
+        const error = wrap(Math.atan2(dy, dx) - this.estimate.yaw);
+        if (Math.abs(error) > .32) this.turning = true;
+        if (Math.abs(error) < .19) this.turning = false;
+        yaw = this.turning ? .85 * Math.sign(error) : .5 * error;
+        forward = this.turning ? 0 : .35;
+        phase = this.turning ? 'turning' : 'walking';
+      }
+    }
+    if (this.visited === this.waypoints.length && state.time > this.stopUntil) {
+      phase = 'holding';
+      const stable = this.goalError() <= WAYPOINT_TOLERANCE && state.support.every(Boolean) &&
+        tilt < .15 && Math.hypot(...state.root.linearVelocity) < .04;
+      this.holdTicks = stable ? this.holdTicks + 1 : 0;
+      if (this.holdTicks * COUPLED_STEP >= HOLD_SECONDS) return this.finish(state, 'passed');
+    }
+    return this.finish(await this.gait.step(forward, yaw), phase);
+  }
+
+  private goalError() {
+    const [x, y] = this.waypoints.at(-1)!;
+    return Math.hypot(x - this.estimate.x, y - this.estimate.y);
+  }
+
+  private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out';
+    return {...state, navigation: {
+      phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
+      goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
+    }};
+  }
+
+  private finish(state: CoupledSnapshot, phase: RoutePhase, detail?: string) {
+    this.current = this.makeSnapshot(state, phase, detail);
+    return this.current;
+  }
+}

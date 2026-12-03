@@ -125,6 +125,8 @@ export class RobotRuntime {
     const frames=[...this.profile.links,...this.profile.sites].map((_,i)=>({position:[1,2,3].map(k=>read(`p${i}[${k}]`)) as Vec3,rotation:[1,2,3].flatMap(r=>[1,2,3].map(c=>read(`r${i}[${r},${c}]`)))}));
     return {time,q,velocity:q.map((_,i)=>read(`velocity${i}`)),torque:q.map((_,i)=>read(`torque${i}`)),command:this.command.slice(),frames,mode:'servo',limitPenetration:Math.max(0,...q.map((v,i)=>Math.max(this.profile.joints[i].limits[0]-v,v-this.profile.joints[i].limits[1])))};
   }
+  /** Evaluate the shared Modelica tree without changing the joint-lab episode. */
+  framesFor(q:number[]):Frame[] { return evaluate(this.fk,this.profile,q); }
   positionFor(q:number[],site:string):Vec3 {
     validatePose(this.profile,q);const index=this.profile.sites.findIndex(s=>s.name===site);if(index<0)throw Error('Unknown site');
     return evaluate(this.fk,this.profile,q)[this.profile.links.length+index].position;

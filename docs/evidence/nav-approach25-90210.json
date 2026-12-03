@@ -1,0 +1,572 @@
+{
+  "format": "microduck-navigation-benchmark",
+  "version": 1,
+  "seed": 90210,
+  "model": {
+    "engine": "4.0.1",
+    "massKg": 0.7372431800000001,
+    "joints": 14,
+    "bodies": 15,
+    "timestep": 0.002
+  },
+  "policy": {
+    "asset": "robots/velstand-v8.onnx",
+    "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+  },
+  "casesRequested": 20,
+  "casesCompleted": 20,
+  "summary": {
+    "counts": {
+      "passed": 20,
+      "fallen": 0,
+      "tracking-lost": 0,
+      "timed-out": 0,
+      "plan-failed": 0,
+      "goal-miss": 0
+    },
+    "completionRate": 1,
+    "meanTrueGoalErrorMetres": 0.01886569308752878
+  },
+  "results": [
+    {
+      "scenario": {
+        "seed": 90210,
+        "initial": {
+          "x": -0.006548101650550961,
+          "y": 0.00708534705452621,
+          "yaw": 0.05885675754222886,
+          "roll": -0.03437654118721036
+        },
+        "slidingFriction": 1.1068797937594355,
+        "rangeNoiseHalfWidthMetres": 0.0018116623625392095,
+        "rangeNoiseSeed": 2654345691
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.4599999999994,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999389,
+        "walking": 1.6399999999999353,
+        "turning": 2.4199999999997446,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.015893058146154257,
+      "trueGoalErrorMetres": 0.01698023655730637,
+      "finalLocalizationErrorMetres": 0.001268119958077509
+    },
+    {
+      "scenario": {
+        "seed": 90211,
+        "initial": {
+          "x": 0.00009282303974032402,
+          "y": -0.004009235808625817,
+          "yaw": -0.027683477217849754,
+          "roll": -0.03863670360921798
+        },
+        "slidingFriction": 1.0806558796670287,
+        "rangeNoiseHalfWidthMetres": 0.0029697390410583467,
+        "rangeNoiseSeed": 2654345690
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.6599999999994886,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999389,
+        "walking": 1.4399999999999458,
+        "turning": 1.8199999999998222,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.024421221838167896,
+      "trueGoalErrorMetres": 0.02154320794890421,
+      "finalLocalizationErrorMetres": 0.002967952708400379
+    },
+    {
+      "scenario": {
+        "seed": 90212,
+        "initial": {
+          "x": -0.014066090807318687,
+          "y": -0.00067544125020504,
+          "yaw": -0.024546697049793585,
+          "roll": 0.03522205044187414
+        },
+        "slidingFriction": 0.8387342929374426,
+        "rangeNoiseHalfWidthMetres": 0.002759449637960643,
+        "rangeNoiseSeed": 2654345693
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.8599999999994665,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999278,
+        "walking": 1.5399999999999463,
+        "turning": 1.9199999999998107,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.02093772235396098,
+      "trueGoalErrorMetres": 0.02091408009022374,
+      "finalLocalizationErrorMetres": 0.002486558452660594
+    },
+    {
+      "scenario": {
+        "seed": 90213,
+        "initial": {
+          "x": 0.011796555714681745,
+          "y": 0.0069180978555232284,
+          "yaw": -0.05967934184654786,
+          "roll": 0.017337033111684986
+        },
+        "slidingFriction": 1.0125771388411522,
+        "rangeNoiseHalfWidthMetres": 0.0011151434835046528,
+        "rangeNoiseSeed": 2654345692
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.3599999999994115,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.539999999999924,
+        "turning": 2.4199999999997575,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.01333600829912394,
+      "trueGoalErrorMetres": 0.010695893627043129,
+      "finalLocalizationErrorMetres": 0.002683051573699398
+    },
+    {
+      "scenario": {
+        "seed": 90214,
+        "initial": {
+          "x": 0.011949111430440097,
+          "y": -0.0063759606122039255,
+          "yaw": -0.06006630285899551,
+          "roll": 0.04215187219543249
+        },
+        "slidingFriction": 0.8226070289965719,
+        "rangeNoiseHalfWidthMetres": 0.003743424726300873,
+        "rangeNoiseSeed": 2654345695
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.059999999999555,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999484,
+        "walking": 1.3399999999999346,
+        "turning": 1.31999999999989,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.017713681739069658,
+      "trueGoalErrorMetres": 0.020592761939155123,
+      "finalLocalizationErrorMetres": 0.003358545805447424
+    },
+    {
+      "scenario": {
+        "seed": 90215,
+        "initial": {
+          "x": 0.009216757791582495,
+          "y": -0.0031906847935169935,
+          "yaw": -0.023208294462620276,
+          "roll": 0.037026018491051006
+        },
+        "slidingFriction": 0.8594239389523863,
+        "rangeNoiseHalfWidthMetres": 0.0013849564186530188,
+        "rangeNoiseSeed": 2654345694
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.159999999999544,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999484,
+        "walking": 1.4399999999999236,
+        "turning": 1.31999999999989,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.017655397817981627,
+      "trueGoalErrorMetres": 0.01916257395166936,
+      "finalLocalizationErrorMetres": 0.0018726832213979275
+    },
+    {
+      "scenario": {
+        "seed": 90216,
+        "initial": {
+          "x": 0.012498508205171673,
+          "y": -0.0030492795445024967,
+          "yaw": -0.03531106803984614,
+          "roll": 0.020246122247305248
+        },
+        "slidingFriction": 1.0636382973752916,
+        "rangeNoiseHalfWidthMetres": 0.0017626966026145965,
+        "rangeNoiseSeed": 2654345681
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.259999999999533,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999484,
+        "walking": 1.7399999999999016,
+        "turning": 1.1199999999999009,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.024264584079839994,
+      "trueGoalErrorMetres": 0.0243472854934599,
+      "finalLocalizationErrorMetres": 0.0003084052187600154
+    },
+    {
+      "scenario": {
+        "seed": 90217,
+        "initial": {
+          "x": 0.006172353678848594,
+          "y": 0.010098774454090744,
+          "yaw": -0.007740942948773803,
+          "roll": 0.05212637959598817
+        },
+        "slidingFriction": 0.9286205788142979,
+        "rangeNoiseHalfWidthMetres": 0.000664793805917725,
+        "rangeNoiseSeed": 2654345680
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.7599999999994775,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.8399999999999022,
+        "turning": 1.5199999999998457,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.028232094815173723,
+      "trueGoalErrorMetres": 0.028316831604673583,
+      "finalLocalizationErrorMetres": 0.0008797781135599782
+    },
+    {
+      "scenario": {
+        "seed": 90218,
+        "initial": {
+          "x": 0.008914879176300019,
+          "y": 0.007359526678919792,
+          "yaw": -0.06282332737378378,
+          "roll": 0.008184435049428503
+        },
+        "slidingFriction": 0.819705452863127,
+        "rangeNoiseHalfWidthMetres": 0.0037541654508095237,
+        "rangeNoiseSeed": 2654345683
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.4599999999994,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999389,
+        "walking": 1.539999999999924,
+        "turning": 2.5199999999997558,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.022456556362046774,
+      "trueGoalErrorMetres": 0.019592279799155597,
+      "finalLocalizationErrorMetres": 0.005199922516790906
+    },
+    {
+      "scenario": {
+        "seed": 90219,
+        "initial": {
+          "x": 0.006451280422043055,
+          "y": 0.009373953470494597,
+          "yaw": 0.034651423356140174,
+          "roll": 0.028596955938381276
+        },
+        "slidingFriction": 0.8129986974876374,
+        "rangeNoiseHalfWidthMetres": 0.0011284821070730686,
+        "rangeNoiseSeed": 2654345682
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.9599999999994555,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.8399999999999022,
+        "turning": 1.7199999999998237,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.017870818471129455,
+      "trueGoalErrorMetres": 0.017618974167192974,
+      "finalLocalizationErrorMetres": 0.00029231089822914503
+    },
+    {
+      "scenario": {
+        "seed": 90220,
+        "initial": {
+          "x": 0.0060245618736371395,
+          "y": 0.009352825032547116,
+          "yaw": 0.06550766995720486,
+          "roll": 0.005008524358476609
+        },
+        "slidingFriction": 1.1413560322485865,
+        "rangeNoiseHalfWidthMetres": 0.0027209177345503123,
+        "rangeNoiseSeed": 2654345685
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.0599999999994445,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.8399999999999017,
+        "turning": 1.819999999999813,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.026400958888470438,
+      "trueGoalErrorMetres": 0.021278651603459632,
+      "finalLocalizationErrorMetres": 0.005124043222212619
+    },
+    {
+      "scenario": {
+        "seed": 90221,
+        "initial": {
+          "x": 0.003054069683421403,
+          "y": -0.013761072589550167,
+          "yaw": 0.0370854534716454,
+          "roll": 0.037727129441422
+        },
+        "slidingFriction": 1.2246207646559923,
+        "rangeNoiseHalfWidthMetres": 0.002144645046675578,
+        "rangeNoiseSeed": 2654345684
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.259999999999533,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999484,
+        "walking": 1.1399999999999566,
+        "turning": 1.7199999999998459,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.019693911564865472,
+      "trueGoalErrorMetres": 0.018989934840039295,
+      "finalLocalizationErrorMetres": 0.001784287577005854
+    },
+    {
+      "scenario": {
+        "seed": 90222,
+        "initial": {
+          "x": 0.002143810309935361,
+          "y": 0.00009888866683468222,
+          "yaw": 0.035100130369635975,
+          "roll": 0.03197175507231133
+        },
+        "slidingFriction": 1.2392781367059797,
+        "rangeNoiseHalfWidthMetres": 0.001732270959764719,
+        "rangeNoiseSeed": 2654345687
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.0599999999994445,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.8399999999999017,
+        "turning": 1.819999999999813,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.020359550388187757,
+      "trueGoalErrorMetres": 0.020108709149134235,
+      "finalLocalizationErrorMetres": 0.0038319050207542473
+    },
+    {
+      "scenario": {
+        "seed": 90223,
+        "initial": {
+          "x": -0.0021252927859313786,
+          "y": 0.012034535687416791,
+          "yaw": -0.06281230555391884,
+          "roll": 0.010802941402252346
+        },
+        "slidingFriction": 0.9998744450509549,
+        "rangeNoiseHalfWidthMetres": 0.002170558215584606,
+        "rangeNoiseSeed": 2654345686
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.2599999999994225,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999389,
+        "walking": 1.4399999999999462,
+        "turning": 2.4199999999997557,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.02028304368920764,
+      "trueGoalErrorMetres": 0.019317237692672923,
+      "finalLocalizationErrorMetres": 0.0016137080247240387
+    },
+    {
+      "scenario": {
+        "seed": 90224,
+        "initial": {
+          "x": 0.013794000854250043,
+          "y": 0.005024479231797159,
+          "yaw": 0.04578630123630776,
+          "roll": -0.03862592919318222
+        },
+        "slidingFriction": 0.991750574298203,
+        "rangeNoiseHalfWidthMetres": 0.003530423547374085,
+        "rangeNoiseSeed": 2654345673
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.1599999999994335,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.4399999999999347,
+        "turning": 2.3199999999997694,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.01864970172838164,
+      "trueGoalErrorMetres": 0.01423532932770405,
+      "finalLocalizationErrorMetres": 0.004445891476404199
+    },
+    {
+      "scenario": {
+        "seed": 90225,
+        "initial": {
+          "x": 0.0022441518469713626,
+          "y": 0.014601671663112938,
+          "yaw": 0.014845627227201057,
+          "roll": 0.021589700760552846
+        },
+        "slidingFriction": 0.7506563435774297,
+        "rangeNoiseHalfWidthMetres": 0.0034567412519827486,
+        "rangeNoiseSeed": 2654345672
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.0599999999994445,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.8399999999999022,
+        "turning": 1.8199999999998127,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.01274550007048298,
+      "trueGoalErrorMetres": 0.012662510914491963,
+      "finalLocalizationErrorMetres": 0.0010370206404570642
+    },
+    {
+      "scenario": {
+        "seed": 90226,
+        "initial": {
+          "x": -0.004993586896453053,
+          "y": -0.0007983808382414281,
+          "yaw": 0.008716227227373944,
+          "roll": -0.04268643160483471
+        },
+        "slidingFriction": 1.2368142581079156,
+        "rangeNoiseHalfWidthMetres": 0.0008625435058493168,
+        "rangeNoiseSeed": 2654345675
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.7599999999994775,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999389,
+        "walking": 1.7399999999999132,
+        "turning": 1.6199999999998438,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.018825266797815515,
+      "trueGoalErrorMetres": 0.020092291776156873,
+      "finalLocalizationErrorMetres": 0.0017677670802078611
+    },
+    {
+      "scenario": {
+        "seed": 90227,
+        "initial": {
+          "x": 0.01150808227714151,
+          "y": 0.004481442798860371,
+          "yaw": -0.006042493595826552,
+          "roll": -0.03396299138672503
+        },
+        "slidingFriction": 1.1669914885424078,
+        "rangeNoiseHalfWidthMetres": 0.0026160892830230298,
+        "rangeNoiseSeed": 2654345674
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 7.3599999999994115,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.439999999999935,
+        "turning": 2.5199999999997464,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.012855470536995933,
+      "trueGoalErrorMetres": 0.007654775484510417,
+      "finalLocalizationErrorMetres": 0.005219887831796469
+    },
+    {
+      "scenario": {
+        "seed": 90228,
+        "initial": {
+          "x": 0.004607198371086269,
+          "y": -0.006083836778998375,
+          "yaw": 0.053676966438376286,
+          "roll": -0.04450490926563324
+        },
+        "slidingFriction": 1.1074794992338866,
+        "rangeNoiseHalfWidthMetres": 0.0031708591338247064,
+        "rangeNoiseSeed": 2654345677
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.259999999999533,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.4199999999999484,
+        "walking": 1.1399999999999566,
+        "turning": 1.7199999999998459,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.026014230334856205,
+      "trueGoalErrorMetres": 0.022590952648667232,
+      "finalLocalizationErrorMetres": 0.0037401004425176737
+    },
+    {
+      "scenario": {
+        "seed": 90229,
+        "initial": {
+          "x": 0.004379340866580606,
+          "y": 0.014526681632269174,
+          "yaw": 0.007040288542626062,
+          "roll": -0.03236264232119137
+        },
+        "slidingFriction": 1.1888678952585905,
+        "rangeNoiseHalfWidthMetres": 0.003018531013047323,
+        "rangeNoiseSeed": 2654345676
+      },
+      "outcome": "passed",
+      "simulatedSeconds": 6.9599999999994555,
+      "visitedWaypoints": 2,
+      "lastActivePhase": "holding",
+      "secondsByPhase": {
+        "settling": 1.419999999999948,
+        "walking": 1.9399999999998911,
+        "turning": 1.6199999999998347,
+        "holding": 1.979999999999782
+      },
+      "estimatedGoalErrorMetres": 0.01903190959905915,
+      "trueGoalErrorMetres": 0.02061934313495501,
+      "finalLocalizationErrorMetres": 0.0024750980664027733
+    }
+  ]
+}

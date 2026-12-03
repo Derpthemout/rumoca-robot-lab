@@ -27,14 +27,16 @@
     "test:office-ci": "node --test --test-concurrency=1 scripts/office-ci-contract.test.mjs scripts/office-native-observation.test.mjs scripts/office-consensus-orchestration.test.mjs scripts/office-ci-worker-boot.test.mjs scripts/office-ci-preparation.test.mjs",
     "test:office-ci-kernels": "node --test --test-concurrency=1 scripts/loop-consensus-probe.test.mjs scripts/loop-consensus-probe-numerics.test.mjs scripts/loop-catalog-snapshot.test.mjs scripts/office-pair-adapter.test.mjs scripts/loop-pair-reconstruction.test.mjs",
     "dev:robot": "vite --host 127.0.0.1 --open /robot.html",
-    "test:robot": "vitest run tests/robotics.test.ts tests/robot-motion.test.ts tests/robot-mapping.test.ts tests/robot-odometry.test.ts tests/robot-stepping.test.ts"
+    "test:robot": "vitest run tests/robotics.test.ts tests/robot-motion.test.ts tests/robot-mapping.test.ts tests/robot-odometry.test.ts tests/robot-stepping.test.ts tests/robot-route.test.ts tests/robot-free-body.test.ts tests/robot-body-frames.test.ts tests/robot-coupled.test.ts tests/robot-trace.test.ts"
   },
   "dependencies": {
     "@cognipilot/rumoca": "0.10.3",
     "@cognipilot/synapse-fbs": "0.10.0",
     "@mlc-ai/web-llm": "0.2.86",
+    "@mujoco/mujoco": "4.0.1",
     "flatbuffers": "^25.9.23",
     "monaco-editor": "0.55.1",
+    "onnxruntime-web": "1.31.1",
     "three": "0.180.0"
   },
   "devDependencies": {
