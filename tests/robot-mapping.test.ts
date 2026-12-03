@@ -30,3 +30,30 @@ it('keeps scans at one height and can start a new slice after clear',()=>{
  const map=new OccupancyMap(),s=scan();map.integrate(s);const before=map.export();s.frame.position[2]+=.02;
  expect(()=>map.integrate(s)).toThrow(/height/);expect(map.export()).toEqual(before);map.clear();map.integrate(s);expect(map.scans).toBe(1);
 });
+
+
+it('preserves unseen cells and prior obstacles when measurements are missing',()=>{
+ const known=new OccupancyMap(),missing=new OccupancyMap(),validMiss=new OccupancyMap();
+ const initial=scan();initial.ranges[0]=1;
+ initial.missingRays=Array.from({length:127},(_,i)=>i+1);
+ for(const map of [known,missing,validMiss])map.integrate(initial);
+ const dropped=scan();dropped.missingRays=Array.from({length:128},(_,i)=>i);
+ const trusted=scan();trusted.missingRays=initial.missingRays;
+ for(let i=0;i<4;i++){
+  missing.integrate(dropped);
+  validMiss.integrate(trusted);
+ }
+ const [x,y]=known.cell([1,0]),[behindX,behindY]=known.cell([1.5,0]);
+ expect(missing.evidence).toEqual(known.evidence);
+ expect(missing.evidence[y*known.size+x]).toBeGreaterThan(0);
+ expect(missing.evidence[behindY*known.size+behindX]).toBe(0);
+ expect(validMiss.evidence[y*known.size+x]).toBeLessThan(0);
+ expect(validMiss.evidence[behindY*known.size+behindX]).toBeLessThan(0);
+ expect(missing.missingRaysIgnored).toBe(127+4*128);
+ const before=missing.export();
+ for(const invalid of [[0],[1,1],[128],[-1],[.5]]){
+  expect(()=>missing.integrate({...initial,missingRays:invalid})).toThrow(/Missing rays/);
+ }
+ expect(missing.export()).toEqual(before);
+ missing.clear();expect(missing.missingRaysIgnored).toBe(0);
+});

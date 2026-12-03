@@ -158,3 +158,10 @@ Production headless Edge recorded a 33-scan reference walk and ran the five repl
 The paired 20% cases removed the same 836 of 4,096 recorded hits. The severe case removed 124 of 128 hits at 0.20 seconds and stopped on insufficient geometry. These are sensitivity measurements for one synthetic scan sequence. Replacing a hit with a miss can incorrectly mark free space beyond the original hit, and the test measures pose tracking rather than map accuracy.
 
 All 21 odometry, mapping and coupled tests passed, along with TypeScript, the production Vite build and `node scripts/check-robot-model-agreement.mjs <production-output-directory>`. The browser reported no errors.
+
+
+## Missing LiDAR measurements
+
+- A regression fixture isolated one ray through an obstacle. Four valid no-hit observations made its previously occupied cell free in the fixture. Marking those same measurements missing preserved the occupied cell and kept the space behind it unknown. Invalid masks were rejected without changing the map. Imported traces can carry an optional `missingRays` array; older traces retain their valid no-hit semantics.
+- Production Edge replayed the same 33-scan walk and ran seed 42 twice. The two 20% dropout cases each ignored all 836 dropped measurements during map fusion, mapped all 33 scans and ended at the same tracked time as the baseline. Each had 836 cells with nonzero occupancy evidence versus 837 in the baseline. Each marked two cells free that the baseline marked occupied. This is agreement with the recorded replay and includes differences from scan matching and reduced evidence. The 95% dropout case still stopped at 0.20 s before fusing the degraded scan.
+- All 23 mapping, odometry and coupled tests passed. TypeScript, the production Vite build and the Edge smoke test passed with no browser errors. Run `node scripts/check-robot-model-agreement.mjs <production-output-directory>` to reproduce the browser measurements.

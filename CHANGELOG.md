@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- Distinguished missing LiDAR measurements from valid no-hit rays. Replay and stress tests now leave missing rays out of occupancy updates, and stress exports report their effect on map coverage and agreement with the recorded baseline.
+
 - Added a seeded LiDAR replay stress test with five range-noise and missed-return conditions, side-by-side tracking results, and JSON export. The benchmark reuses the recorded anchor and reports when tracking stopped.
 
 - Added free-root Microduck simulation in MuJoCo WASM with rigid-body coupling, gravity and contacts. Added a standing controller, Pollen Robotics' reference walking and turning policy, and a LiDAR-guided corner route.

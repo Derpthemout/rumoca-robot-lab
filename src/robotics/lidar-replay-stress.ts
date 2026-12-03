@@ -9,9 +9,16 @@ const conditions = [
   {name: 'Severe return loss', noiseHalfWidthMetres: 0, missedReturnProbability: .95},
 ] as const;
 
-function summarize(report: LidarReplayReport) {
+function summarize(report: LidarReplayReport, baseline: LidarReplayReport) {
   const last = report.map.history.at(-1);
+  const evidence = report.map.evidence;
+  const sameEndTime = last?.time === baseline.map.history.at(-1)?.time;
   return {
+    missingRaysIgnored: report.map.missingRaysIgnored,
+    observedCells: evidence.filter(value => value !== 0).length,
+    freeWhereBaselineOccupied: sameEndTime
+      ? evidence.filter((value, index) => value < 0 && baseline.map.evidence[index] > 0).length
+      : null,
     scansMapped: report.map.scans,
     scansSkipped: report.skipped.length,
     trackingLoss: report.loss,
@@ -29,26 +36,31 @@ export function stressLidarReplay(trace: unknown, seed: number) {
   const trials = conditions.map(condition => {
     const {noiseHalfWidthMetres, missedReturnProbability} = condition;
     if (noiseHalfWidthMetres === 0 && missedReturnProbability === 0) {
-      return {...condition, returnsTested: 0, returnsRemoved: 0, ...summarize(baseline)};
+      return {...condition, returnsTested: 0, returnsRemoved: 0, ...summarize(baseline, baseline)};
     }
     let returnsTested = 0, returnsRemoved = 0;
     const draw = seededRandom(seed);
-    const result = replayLidarTrace(trace, (ranges, maxRange) => ranges.map(range => {
-      if (range === null) return null;
-      returnsTested++;
-      const dropout = draw();
-      const error = (2 * draw() - 1) * noiseHalfWidthMetres;
-      if (dropout < missedReturnProbability) {
-        returnsRemoved++;
-        return null;
-      }
-      return noiseHalfWidthMetres ? Math.min(maxRange, Math.max(.005, range + error)) : range;
-    }));
-    return {...condition, returnsTested, returnsRemoved, ...summarize(result)};
+    const result = replayLidarTrace(trace, scan => {
+      const missingRays = [...(scan.missingRays ?? [])];
+      const ranges = scan.ranges.map((range, index) => {
+        if (range === null) return null;
+        returnsTested++;
+        const dropout = draw();
+        const error = (2 * draw() - 1) * noiseHalfWidthMetres;
+        if (dropout < missedReturnProbability) {
+          returnsRemoved++;
+          missingRays.push(index);
+          return null;
+        }
+        return noiseHalfWidthMetres ? Math.min(scan.maxRange, Math.max(.005, range + error)) : range;
+      });
+      return {...scan, ranges, missingRays};
+    });
+    return {...condition, returnsTested, returnsRemoved, ...summarize(result, baseline)};
   });
   return {
-    format: 'microduck-lidar-replay-stress', version: 1, seed, observations: baseline.observations,
-    assumptions: 'Independent uniform range error and independent hit loss after the first mapped scan. Shared seeded draws across conditions. Misses assume no return to max range in the mapper. Synthetic stress only.',
+    format: 'microduck-lidar-replay-stress', version: 2, seed, observations: baseline.observations,
+    assumptions: 'Independent uniform range error and independent hit loss after the first mapped scan. Shared seeded draws across conditions. Dropped hits supply no map evidence. Valid no-hit rays retain their max-range semantics. Map differences reference the as-recorded replay at the same final timestamp. Synthetic stress only.',
     trials,
   };
 }

@@ -104,6 +104,7 @@ try {
   };
   const stress = await stressWalk();
   assert.equal(stress.seed, 42);
+  assert.equal(stress.version, 2);
   assert.equal(stress.trials.length, 5);
   assert.equal(await page.locator('#lidarStressRows tr').count(), 5);
   assert.deepEqual(await stressWalk(), stress);
@@ -112,7 +113,12 @@ try {
   assert.equal(stress.trials[0].lastPositionErrorMetres, lastPose.positionError);
   assert.equal(stress.trials[1].returnsRemoved, 0);
   assert.ok(stress.trials[2].returnsRemoved > 0);
+  assert.equal(stress.trials[2].missingRaysIgnored, stress.trials[2].returnsRemoved);
+  assert.equal(stress.trials[3].missingRaysIgnored, stress.trials[3].returnsRemoved);
+  assert.ok(Number.isInteger(stress.trials[3].freeWhereBaselineOccupied));
   assert.equal(stress.trials[4].scansMapped, 1);
+  assert.equal(stress.trials[4].missingRaysIgnored, 0);
+  assert.equal(stress.trials[4].freeWhereBaselineOccupied, null);
   assert.equal(stress.trials[4].trackingLoss.time, walk.sensors[1].simulationTime);
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));

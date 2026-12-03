@@ -1,17 +1,29 @@
 import type {Frame} from './model';
 export type Point2=[number,number];
-export interface PlanarScan {kind:string;frame:Frame;ranges:(number|null)[];maxRange:number}
+export interface PlanarScan {
+  kind:string;
+  frame:Frame;
+  ranges:(number|null)[];
+  maxRange:number;
+  /** Missing measurements supply no evidence. Other null ranges are valid max-range misses. */
+  missingRays?:number[];
+}
 /** Horizontal range-slice mapping with known poses, not a localization estimator. */
 export class OccupancyMap {
   readonly size=120;readonly resolution=.05;readonly origin:Point2=[-3,-3];
-  readonly evidence=new Int8Array(this.size*this.size);scans=0;private height:number|undefined;
-  clear(){this.evidence.fill(0);this.scans=0;this.height=undefined;}
+  readonly evidence=new Int8Array(this.size*this.size);scans=0;missingRaysIgnored=0;private height:number|undefined;
+  clear(){this.evidence.fill(0);this.scans=0;this.missingRaysIgnored=0;this.height=undefined;}
   cell(p:Point2){return p.map((v,i)=>Math.floor((v-this.origin[i])/this.resolution)) as Point2;}
   inside(x:number,y:number){return x>=0&&y>=0&&x<this.size&&y<this.size;}
   center(x:number,y:number):Point2{return [this.origin[0]+(x+.5)*this.resolution,this.origin[1]+(y+.5)*this.resolution];}
   validateScan(scan:PlanarScan){
     const {frame,ranges,maxRange}=scan,r=frame.rotation;
     if(scan.kind!=='lidar'||ranges.length!==128||!Number.isFinite(maxRange)||maxRange<=0||maxRange>10||frame.position.length!==3||!frame.position.every(Number.isFinite)||r.length!==9||!r.every(Number.isFinite)||ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>maxRange)))throw Error('Invalid planar LiDAR scan');
+    const missing=scan.missingRays;
+    if(missing!==undefined&&(!Array.isArray(missing)||missing.length>ranges.length||
+      new Set(missing).size!==missing.length||[...missing].some(i=>!Number.isInteger(i)||i<0||i>=ranges.length||ranges[i]!==null))){
+      throw Error('Missing rays must be unique indices of null ranges');
+    }
     // Tilted rays cannot establish free space in a horizontal navigation slice.
     if(Math.abs(r[6])>1e-4||Math.abs(r[7])>1e-4||Math.abs(r[8]-1)>1e-4)throw Error('Mapping requires level LiDAR. Use the root frame with zero roll/pitch.');
     if(!this.inside(...this.cell([frame.position[0],frame.position[1]])))throw Error('Sensor lies outside the map');
@@ -22,7 +34,10 @@ export class OccupancyMap {
     const {frame,ranges,maxRange}=scan,r=frame.rotation,[ox,oy]=frame.position;
     this.height??=frame.position[2];
     const free=new Set<number>(),hits=new Set<number>();
+    const missing=scan.missingRays&&new Set(scan.missingRays);
+    this.missingRaysIgnored+=missing?.size??0;
     ranges.forEach((range,i)=>{
+      if(missing?.has(i))return;
       const angle=2*Math.PI*i/ranges.length,dx=r[0]*Math.cos(angle)+r[1]*Math.sin(angle),dy=r[3]*Math.cos(angle)+r[4]*Math.sin(angle),distance=range??maxRange;
       const end=this.cell([ox+dx*distance,oy+dy*distance]);
       // Subcell sampling covers the range segment; each cell receives one vote per scan.
@@ -55,5 +70,5 @@ export class OccupancyMap {
     if(parent[to]<0)throw Error('No route through observed free space');
     const result:Point2[]=[];for(let at=to;;at=parent[at]){result.push(this.center(at%this.size,Math.floor(at/this.size)));if(at===from)break;}return result.reverse();
   }
-  export(){return {format:'rumoca-known-pose-occupancy',version:1,poseSource:'Rumoca ground truth; not SLAM',size:this.size,resolution:this.resolution,origin:this.origin,axes:'world XY; row-major y*size+x',units:'metres',height:this.height,scans:this.scans,evidence:Array.from(this.evidence),encoding:'negative=free, zero=unknown, positive=occupied; bounded evidence scores, not probabilities'};}
+  export(){return {format:'rumoca-known-pose-occupancy',version:1,poseSource:'Rumoca ground truth; not SLAM',size:this.size,resolution:this.resolution,origin:this.origin,axes:'world XY; row-major y*size+x',units:'metres',height:this.height,scans:this.scans,missingRaysIgnored:this.missingRaysIgnored,evidence:Array.from(this.evidence),encoding:'negative=free, zero=unknown, positive=occupied; bounded evidence scores, not probabilities'};}
 }

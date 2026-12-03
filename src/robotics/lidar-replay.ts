@@ -11,13 +11,14 @@ function vector(value: unknown, length: number): value is number[] {
 }
 
 function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mountKey: string} {
-  const {kind, maxRange, ranges, width, height, rangeConvention, placement} = value;
+  const {kind, maxRange, ranges, width, height, rangeConvention, placement, missingRays} = value;
   const frame = object(value.frame), mount = object(value.mount);
   if (kind !== 'lidar' || width !== 128 || height !== 1 || rangeConvention !== 'radial-metres' ||
       !Array.isArray(ranges) || ranges.length !== 128 || typeof maxRange !== 'number' ||
       !ranges.every(range => range === null || (Number.isFinite(range) && range > 0 && range <= maxRange)) ||
       !vector(frame?.position, 3) || !vector(frame?.rotation, 9) ||
       typeof mount?.name !== 'string' || !vector(mount.offset, 3) || !vector(mount.rpyDegrees, 3) ||
+      (missingRays !== undefined && !Array.isArray(missingRays)) ||
       (placement !== undefined && placement !== 'level-root')) throw Error('Invalid LiDAR observation');
   const r = frame.rotation;
   if (Math.abs(r[6]) > 1e-4 || Math.abs(r[7]) > 1e-4 || Math.abs(r[8] - 1) > 1e-4) {
@@ -28,7 +29,7 @@ function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mou
     throw Error('Invalid horizontal rotation matrix');
   }
   return {
-    scan: {kind, maxRange, ranges, frame: {position: frame.position as Vec3, rotation:r}},
+    scan: {kind, maxRange, ranges, missingRays, frame: {position: frame.position as Vec3, rotation:r}},
     mountKey: JSON.stringify([placement, mount.name, mount.offset, mount.rpyDegrees, maxRange]),
   };
 }
@@ -37,7 +38,7 @@ type SkippedScan = {index: number; time: number | null; reason: string};
 
 /** Replays recorded ranges in order, using simulation pose only for the first anchor and diagnostics. */
 export function replayLidarTrace(value: unknown,
-    perturbRanges?: (ranges: readonly (number|null)[], maxRange: number) => (number|null)[]) {
+    perturbScan?: (scan: PlanarScan) => PlanarScan) {
   const trace = object(value);
   if (trace?.format !== 'microduck-coupled-trace' || trace.version !== 1 || trace.source !== 'simulation' ||
       !Array.isArray(trace.samples) || !trace.samples.length || trace.samples.length > 3000) {
@@ -75,9 +76,7 @@ export function replayLidarTrace(value: unknown,
     }
     try {
       const scan = candidate.scan;
-      const observed = activeMount !== undefined && perturbRanges
-        ? {...scan, ranges: perturbRanges(scan.ranges, scan.maxRange)}
-        : scan;
+      const observed = activeMount !== undefined && perturbScan ? perturbScan(scan) : scan;
       session.integrate(observed, time);
       activeMount = candidate.mountKey;
       previousTime = time;

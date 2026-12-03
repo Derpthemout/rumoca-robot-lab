@@ -80,9 +80,28 @@ it('isolates seeded hit loss and range noise while preserving the input trace an
   expect(report.trials[0].lastPositionErrorMetres).toBe(replay.map.history.at(-1)?.positionError);
   expect(report.trials[1].returnsRemoved).toBe(0);
   expect(report.trials[2].returnsRemoved).toBeGreaterThan(0);
+  expect(report.trials[2].scansMapped).toBe(replay.map.scans);
+  expect(report.trials[2].missingRaysIgnored).toBe(report.trials[2].returnsRemoved);
+  expect(report.trials[2].freeWhereBaselineOccupied).not.toBeNull();
   expect(report.trials[4].trackingLoss?.time).toBe(.2);
   expect(report.trials[4].scansMapped).toBe(1);
+  expect(report.trials[4].freeWhereBaselineOccupied).toBeNull();
+  expect(report.trials[4].missingRaysIgnored).toBe(0);
   expect(report.trials[4].lastTrackedTimeSeconds).toBe(0);
   expect(stressLidarReplay(trace,43).trials).not.toEqual(report.trials);
   expect(()=>stressLidarReplay(trace,2**32)).toThrow(/seed/);
+});
+
+
+it('replays imported missing ray indices and rejects a mask that overlaps a hit',()=>{
+ const original=planar({x:0,y:0,yaw:0});
+ const mount={name:'test',offset:[0,0,0],rpyDegrees:[0,0,0]};
+ const capture={...original,rangeConvention:'radial-metres',width:128,height:1,mount};
+ const ranges=[...capture.ranges];ranges[0]=null;
+ const trace={format:'microduck-coupled-trace',version:1,source:'simulation',samples:[{time:0},{time:.2}],
+  sensors:[{...capture,simulationTime:0,missingRays:[0]},{...capture,simulationTime:.2,ranges,missingRays:[0]}]};
+ const replay=replayLidarTrace(trace);
+ expect(replay.skipped).toEqual([{index:0,time:0,reason:'Missing rays must be unique indices of null ranges'}]);
+ expect(replay.map.scans).toBe(1);
+ expect(replay.map.missingRaysIgnored).toBe(1);
 });
