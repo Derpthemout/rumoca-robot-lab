@@ -5,9 +5,9 @@
 
 #tracking-status{font-size:11px;color:#f1a8d4}
 
-:is(#traceCompare,#navBenchmark) table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
-:is(#traceCompare,#navBenchmark) th,:is(#traceCompare,#navBenchmark) td{padding:4px;text-align:right;border-bottom:1px solid #314150}
-:is(#traceCompare,#navBenchmark) td:first-child,:is(#traceCompare,#navBenchmark) th:first-child{text-align:left;overflow-wrap:anywhere}
+:is(#traceCompare,#navBenchmark,#lidarReplay) table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+:is(#traceCompare,#navBenchmark,#lidarReplay) th,:is(#traceCompare,#navBenchmark,#lidarReplay) td{padding:4px;text-align:right;border-bottom:1px solid #314150}
+:is(#traceCompare,#navBenchmark,#lidarReplay) td:first-child,:is(#traceCompare,#navBenchmark,#lidarReplay) th:first-child{text-align:left;overflow-wrap:anywhere}
 #tracePlot{display:block;width:100%;border:1px solid #314150;border-radius:6px}
 #traceCompare .trace-key{font-size:11px;color:#61d8c7}
 #traceCompare .trace-key span+span{color:#ffc979;margin-left:8px}

@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- Added a seeded LiDAR replay stress test with five range-noise and missed-return conditions, side-by-side tracking results, and JSON export. The benchmark reuses the recorded anchor and reports when tracking stopped.
+
 - Added free-root Microduck simulation in MuJoCo WASM with rigid-body coupling, gravity and contacts. Added a standing controller, Pollen Robotics' reference walking and turning policy, and a LiDAR-guided corner route.
 - Expanded the Rumoca experiments with free body orientation, contact feedback and short straight route execution. Added a coupled startup check that compares 22 link and site frames against the Rumoca kinematics at three poses.
 - Added timestamped simulation trace export, trace comparison and mounted depth and LiDAR recording. The recorder supports manual captures and 5 Hz sampling while stepping or playing.

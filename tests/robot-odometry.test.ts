@@ -1,3 +1,4 @@
+import {stressLidarReplay} from '../src/robotics/lidar-replay-stress';
 import {replayLidarTrace} from '../src/robotics/lidar-replay';
 import {it,expect} from 'vitest';
 import {LidarOdometry,type Pose2} from '../src/robotics/odometry';
@@ -61,4 +62,27 @@ it('replays only usable LiDAR scans, anchors once and stops after tracking loss'
   expect(changedReport.map.evidence).toEqual(report.map.evidence);
   expect(changedReport.map.history[1].estimate).toEqual(report.map.history[1].estimate);
   expect(changedReport.map.history[1].positionError).toBeGreaterThan(.15);
+});
+
+
+it('isolates seeded hit loss and range noise while preserving the input trace and initial anchor', () => {
+  const trace = {format:'microduck-coupled-trace',version:1,source:'simulation',
+    samples:Array.from({length:8},(_,i)=>({time:i/5})),
+    sensors:Array.from({length:8},(_,i)=>({...planar({x:i*.005,y:i*.002,yaw:i*.002}),
+      simulationTime:i/5,rangeConvention:'radial-metres',width:128,height:1,
+      mount:{name:'test',offset:[0,0,0],rpyDegrees:[0,0,0]}}))};
+  const original = structuredClone(trace);
+  const replay = replayLidarTrace(trace);
+  const report = stressLidarReplay(trace,42);
+  expect(stressLidarReplay(trace,42)).toEqual(report);
+  expect(trace).toEqual(original);
+  expect(report.trials[0].scansMapped).toBe(replay.map.scans);
+  expect(report.trials[0].lastPositionErrorMetres).toBe(replay.map.history.at(-1)?.positionError);
+  expect(report.trials[1].returnsRemoved).toBe(0);
+  expect(report.trials[2].returnsRemoved).toBeGreaterThan(0);
+  expect(report.trials[4].trackingLoss?.time).toBe(.2);
+  expect(report.trials[4].scansMapped).toBe(1);
+  expect(report.trials[4].lastTrackedTimeSeconds).toBe(0);
+  expect(stressLidarReplay(trace,43).trials).not.toEqual(report.trials);
+  expect(()=>stressLidarReplay(trace,2**32)).toThrow(/seed/);
 });

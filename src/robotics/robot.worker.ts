@@ -1,3 +1,4 @@
+import {stressLidarReplay} from './lidar-replay-stress';
 import {replayLidarTrace} from './lidar-replay';
 import {verifyCoupledModel} from './model-agreement';
 /// <reference lib="webworker" />
@@ -46,6 +47,7 @@ async function execute(data:any){
     return {...runtime.snapshot(),source:runtime.kinematicSource,compiler:compiler.get_version()};
   }
   if(data.type==='replayLidar')return replayLidarTrace(data.trace);
+  if(data.type==='stressLidarReplay')return stressLidarReplay(data.trace,data.seed);
   if(!runtime)throw Error('Load a robot first');
   if(data.type==='beginNavigationBenchmark'){
     if(navBenchmark)throw Error('A benchmark is already open');

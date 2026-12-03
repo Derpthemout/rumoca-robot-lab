@@ -1,3 +1,4 @@
+import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
 import type {LidarReplayReport} from './lidar-replay';
 import {initTraceComparison} from './trace-panel';
@@ -60,6 +61,7 @@ let navigationReport:NavigationBenchmarkReport|undefined;
 let coupledInfo:CoupledModelInfo|undefined;
 let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
+let lidarStress:LidarReplayStressReport|undefined;
 type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'>;
 let coupledTrace:CoupledTraceSample[]=[];
 let coupledSensors:Omit<Capture,'points'>[]=[];
@@ -113,6 +115,9 @@ function controls(){
   $<HTMLInputElement>('replayFile').disabled=busy||running||steppingPreview||!ready;
   $<HTMLButtonElement>('replayLidar').disabled=$<HTMLInputElement>('replayFile').disabled||!$<HTMLInputElement>('replayFile').files?.length;
   $<HTMLButtonElement>('exportLidarReplay').disabled=busy||!lidarReplay;
+  $<HTMLButtonElement>('stressLidarReplay').disabled=$<HTMLButtonElement>('replayLidar').disabled;
+  $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
+  $<HTMLButtonElement>('exportLidarStress').disabled=busy||!lidarStress;
   const benchmarkIdle=ready&&bundledProfile&&!busy&&!running&&!steppingPreview;
   $<HTMLButtonElement>('navBenchmarkRun').disabled=!benchmarkIdle;
   $<HTMLInputElement>('navBenchmarkSeed').disabled=!benchmarkIdle;
@@ -541,21 +546,30 @@ function drawOccupancy(canvasId:string,occupancy:Pick<OccupancyMap,'size'|'origi
   for(const [key,color] of [['truth','#49e3d1'],['estimate','#f17fca']] as const){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();history.forEach((record,i)=>{const p=record[key],v=pixel([p.x,p.y]);if(i)ctx.lineTo(v[0],v[1]);else ctx.moveTo(v[0],v[1]);});ctx.stroke();}
   ctx.fillStyle='#49e3d1';const [x,y]=pixel([0,0]);ctx.fillRect(x-2,y-2,4,4);
 }
+async function readReplayFile(){
+  const file=$<HTMLInputElement>('replayFile').files?.[0];
+  if(!file)throw Error('Choose a coupled simulation trace.');
+  if(file.size>16*1024*1024)throw Error('Use a simulation trace under 16 MB.');
+  return JSON.parse(await file.text());
+}
+function clearLidarStress(){
+  lidarStress=undefined;
+  $('lidarStressTable').hidden=true;
+  $('lidarStressStatus').textContent='';
+}
 $<HTMLInputElement>('replayFile').onchange=()=>{
   lidarReplay=undefined;
+  clearLidarStress();
   $('replayStatus').textContent='';
   $('replayMap').hidden=true;
   controls();
 };
 $('replayLidar').onclick=()=>action(async()=>{
-  const file=$<HTMLInputElement>('replayFile').files?.[0];
-  if(!file)return;
   lidarReplay=undefined;
   $('replayMap').hidden=true;
   $('replayStatus').textContent='Replaying LiDAR scans…';
   try {
-    if(file.size>16*1024*1024)throw Error('Use a simulation trace under 16 MB.');
-    const result:LidarReplayReport=await call('replayLidar',{trace:JSON.parse(await file.text())});
+    const result:LidarReplayReport=await call('replayLidar',{trace:await readReplayFile()});
     lidarReplay=result;
     const last=result.map.history.at(-1);
     const summary=[`${result.map.scans} scans mapped`,`${result.skipped.length} skipped`];
@@ -569,6 +583,35 @@ $('replayLidar').onclick=()=>action(async()=>{
 });
 $('exportLidarReplay').onclick=()=>{
   if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify(lidarReplay,null,2));
+};
+$<HTMLInputElement>('lidarStressSeed').onchange=()=>{clearLidarStress();controls();};
+$('stressLidarReplay').onclick=()=>action(async()=>{
+  clearLidarStress();
+  $('lidarStressStatus').textContent='Running five replay conditions…';
+  try {
+    const seed=$<HTMLInputElement>('lidarStressSeed').valueAsNumber;
+    const result:LidarReplayStressReport=await call('stressLidarReplay',{trace:await readReplayFile(),seed});
+    const rows=result.trials.map(trial=>{
+      const row=document.createElement('tr');
+      const time=trial.lastTrackedTimeSeconds,error=trial.lastPositionErrorMetres;
+      const state=trial.trackingLoss?`Lost at ${trial.trackingLoss.time.toFixed(2)} s`:'Finished';
+      const label=`${trial.name} (${trial.noiseHalfWidthMetres*1000} mm, ${trial.missedReturnProbability*100}% missed)`;
+      for(const value of [label,String(trial.scansMapped),time===null?'—':`${time.toFixed(2)} s`,
+          error===null||trial.scansMapped<2?'—':`${(error*100).toFixed(2)} cm`,state]){
+        const cell=document.createElement('td');
+        cell.textContent=value;
+        row.append(cell);
+      }
+      return row;
+    });
+    lidarStress=result;
+    $('lidarStressRows').replaceChildren(...rows);
+    $('lidarStressTable').hidden=false;
+    $('lidarStressStatus').textContent=`Seed ${seed} · Position errors are measured at each run’s last tracked scan.`;
+  } catch(error) {$('lidarStressStatus').textContent=String(error);}
+});
+$('exportLidarStress').onclick=()=>{
+  if(lidarStress)download('microduck-lidar-replay-stress.json',JSON.stringify(lidarStress,null,2));
 };
 $('mapSensor').onclick=()=>action(async()=>{
   $<HTMLSelectElement>('sensor').value='lidar';$<HTMLSelectElement>('mount').value=String(profile.links.findIndex(l=>l.parent===null));

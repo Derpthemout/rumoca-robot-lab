@@ -158,6 +158,12 @@ Open the coupled simulation and select **LiDAR**, **Use level virtual mount for 
 
 The level virtual LiDAR follows simulated root XY and IMU yaw at a fixed 13.5 cm world height. This is an ideal scanner with stabilization and height control assumed. Replay also accepts compatible horizontal mounted LiDAR observations. It uses one scan configuration and a consistent height slice within 5 mm of the first fused scan. The first scan anchors the map to simulation truth. Successive scans supply range-only local odometry. Recorded pose measures drift, and tracking loss freezes the map. Replay operates on the saved observations and has no loop closure or relocalization.
 
+### Stress test a LiDAR trace
+
+With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.
+
+The errors are synthetic and independently drawn for each recorded hit. A missed hit becomes a null range, which the current mapper treats as no detection out to maximum range. These test conditions measure sensitivity on the supplied trace. They do not represent calibrated sensor failure rates or validate free-space accuracy with dropouts.
+
 ### Compare two Microduck traces
 
 Repeat the same simulation trial twice, or vary one setting such as the initial roll for a quick comparison. After each run, use **Export simulation trace**. Open **Compare Microduck traces**, select the reference and candidate files, then click **Compare traces**. The joint plot shows both runs together, and the results report position, command, IMU orientation and sole-contact differences. **Export report** saves the metrics and input filenames as JSON. Files are read locally in the page.

@@ -141,3 +141,20 @@ The checked compiler remains the repository's pinned Rumoca 0.10.3 package. No c
 - The production Edge smoke test ran the reference walk, downloaded its coupled trace, loaded the trace in Replay recorded LiDAR, and exported the result twice. Both replay exports were identical. Each contained 33 mapped scans, zero skips and no tracking loss. The final scanner position error relative to simulation truth was 0.0002256447238514483 m (0.23 mm). The estimated trajectory moved more than 10 cm and the browser reported zero errors.
 - All 20 targeted tests passed across robot-odometry, robot-mapping and robot-coupled. A replay fixture rejected tilt and a changed scan height, stopped fusion at tracking loss, and preserved the estimated map and trajectory when later recorded truth XY was perturbed. The TypeScript and production Vite build passed, with existing bundle warnings.
 - Reproduce with `node scripts/check-robot-model-agreement.mjs <production-output-directory>`. The check includes the walking trace round trip and prior mounted sensor validations. The reported error is for one ideal simulated walk in a static room with a known initial anchor.
+
+
+## LiDAR replay stress test
+
+Production headless Edge recorded a 33-scan reference walk and ran the five replay conditions with seed 42. Repeating the test produced identical JSON, and a subsequent unmodified replay produced the original map and trajectory. The four completed cases mapped all 33 scans through 6.4 seconds. The initial anchor was shared and kept as recorded.
+
+| Condition | Mapped scans | Last tracked time | Position error at last tracked scan |
+| --- | ---: | ---: | ---: |
+| As recorded | 33 | 6.4 s | 0.23 mm |
+| Uniform range noise up to 5 mm | 33 | 6.4 s | 5.40 mm |
+| 20% missed returns | 33 | 6.4 s | 0.33 mm |
+| Range noise plus 20% missed returns | 33 | 6.4 s | 6.01 mm |
+| 95% missed returns | 1 | 0.0 s | Anchor only |
+
+The paired 20% cases removed the same 836 of 4,096 recorded hits. The severe case removed 124 of 128 hits at 0.20 seconds and stopped on insufficient geometry. These are sensitivity measurements for one synthetic scan sequence. Replacing a hit with a miss can incorrectly mark free space beyond the original hit, and the test measures pose tracking rather than map accuracy.
+
+All 21 odometry, mapping and coupled tests passed, along with TypeScript, the production Vite build and `node scripts/check-robot-model-agreement.mjs <production-output-directory>`. The browser reported no errors.

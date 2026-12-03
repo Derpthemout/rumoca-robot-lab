@@ -96,14 +96,33 @@ try {
   const [firstPose,lastPose] = [report.map.history[0],report.map.history.at(-1)];
   assert.ok(Math.hypot(lastPose.estimate.x-firstPose.estimate.x,lastPose.estimate.y-firstPose.estimate.y) > .1);
   assert.ok(lastPose.positionError < .02);
+  const stressWalk = async () => {
+    await page.locator('#stressLidarReplay').click();
+    const download = page.waitForEvent('download');
+    await page.locator('#exportLidarStress').click();
+    return JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  };
+  const stress = await stressWalk();
+  assert.equal(stress.seed, 42);
+  assert.equal(stress.trials.length, 5);
+  assert.equal(await page.locator('#lidarStressRows tr').count(), 5);
+  assert.deepEqual(await stressWalk(), stress);
+  assert.deepEqual(await replayWalk(), report);
+  assert.equal(stress.trials[0].scansMapped, report.map.scans);
+  assert.equal(stress.trials[0].lastPositionErrorMetres, lastPose.positionError);
+  assert.equal(stress.trials[1].returnsRemoved, 0);
+  assert.ok(stress.trials[2].returnsRemoved > 0);
+  assert.equal(stress.trials[4].scansMapped, 1);
+  assert.equal(stress.trials[4].trackingLoss.time, walk.sensors[1].simulationTime);
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'seeded LiDAR stress test', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
+    stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {
   await browser?.close();

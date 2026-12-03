@@ -87,6 +87,12 @@
 <label for="replayFile">Simulation trace</label><input id="replayFile" type="file" accept=".json" disabled>
 <div class="row"><button id="replayLidar" disabled>Replay LiDAR</button><button id="exportLidarReplay" disabled>Export replay report</button></div>
 <p id="replayStatus" role="status"></p><canvas id="replayMap" width="300" height="300" aria-label="Replayed occupancy map and trajectory" hidden></canvas>
+<h4>LiDAR stress test</h4>
+<p class="note">Compare the recorded scan ranges with synthetic noise and missed returns.</p>
+<label for="lidarStressSeed">Stress test seed</label><input id="lidarStressSeed" type="number" min="0" max="4294967295" step="1" value="42" disabled>
+<div class="row"><button id="stressLidarReplay" disabled>Run stress test</button><button id="exportLidarStress" disabled>Export stress report</button></div>
+<p id="lidarStressStatus" role="status"></p>
+<table id="lidarStressTable" hidden><thead><tr><th scope="col">Condition</th><th scope="col">Scans mapped</th><th scope="col">Tracked to</th><th scope="col">Error</th><th scope="col">Tracking</th></tr></thead><tbody id="lidarStressRows"></tbody></table>
 </details>
 <details open><summary>Mapping &amp; route planning</summary>
 <p class="note">Horizontal LiDAR mapping with truth or estimated poses. Local odometry has no loop closure. This scan-height slice is not full-body collision checking. Follow short route initializes the robot at the first cell center and executes straight +X routes up to 10 cm. Minimum footprint radius: 10 cm.</p>

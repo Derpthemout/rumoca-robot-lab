@@ -36,7 +36,8 @@ function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mou
 type SkippedScan = {index: number; time: number | null; reason: string};
 
 /** Replays recorded ranges in order, using simulation pose only for the first anchor and diagnostics. */
-export function replayLidarTrace(value: unknown) {
+export function replayLidarTrace(value: unknown,
+    perturbRanges?: (ranges: readonly (number|null)[], maxRange: number) => (number|null)[]) {
   const trace = object(value);
   if (trace?.format !== 'microduck-coupled-trace' || trace.version !== 1 || trace.source !== 'simulation' ||
       !Array.isArray(trace.samples) || !trace.samples.length || trace.samples.length > 3000) {
@@ -73,7 +74,11 @@ export function replayLidarTrace(value: unknown) {
       continue;
     }
     try {
-      session.integrate(candidate.scan, time);
+      const scan = candidate.scan;
+      const observed = activeMount !== undefined && perturbRanges
+        ? {...scan, ranges: perturbRanges(scan.ranges, scan.maxRange)}
+        : scan;
+      session.integrate(observed, time);
       activeMount = candidate.mountKey;
       previousTime = time;
     } catch(error) {
