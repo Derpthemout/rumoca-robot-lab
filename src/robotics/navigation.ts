@@ -1,12 +1,13 @@
 import type {ReplayRoute} from './lidar-replay';
 import {BoxGeometry, Mesh, MeshBasicMaterial} from 'three';
 import {COUPLED_STEP, type CoupledMicroduck, type CoupledSnapshot, type StandingPlacement} from './coupled';
-import {labBoxes} from './lab-scene';
+import {labBoxes,replayObstacleSize} from './lab-scene';
 import {MappingSession} from './localization';
 import {OccupancyMap, type Point2} from './mapping';
 import type {Pose2} from './odometry';
 import type {RobotProfile} from './model';
 import {levelLidarFrame, sampleSensor} from './sensors';
+import {blockingRouteHit} from './replay-obstacle';
 import {readOrientation} from './standing';
 import {ReferenceGait, type GaitInference} from './walking';
 
@@ -19,6 +20,9 @@ const HOLD_SECONDS = 2;
 const TRIAL_TIMEOUT = 22;
 const STOP_DWELL = .47;
 const SCAN_TICKS = 5;
+const OBSTACLE_APPEARS_AT=.8;
+const BRAKE_HOLD_SECONDS=.5;
+const BRAKE_TIMEOUT=2;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Shared scene geometry. The ideal horizontal scanner has fixed height and follows root XY/yaw.
@@ -29,8 +33,15 @@ const scanScene = labBoxes.map(box => {
   return mesh;
 });
 
+const replayObstacleMesh=new Mesh(new BoxGeometry(...replayObstacleSize),new MeshBasicMaterial());
+
 function scanAt(state: CoupledSnapshot, rangeError?: () => number) {
-  const scan = sampleSensor(levelLidarFrame(state.root.position, state.imu.orientation), 'lidar', scanScene);
+  if(state.testObstacle){
+    replayObstacleMesh.position.set(...state.testObstacle.position);
+    replayObstacleMesh.updateMatrixWorld(true);
+  }
+  const scene=state.testObstacle?[...scanScene,replayObstacleMesh]:scanScene;
+  const scan = sampleSensor(levelLidarFrame(state.root.position, state.imu.orientation), 'lidar', scene);
   if (rangeError) scan.ranges = scan.ranges.map(range => range === null ? null : Math.max(.005, Math.min(scan.maxRange, range + rangeError())));
   return scan;
 }
@@ -45,7 +56,9 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed';
+interface Obstruction {detectedAtSeconds:number;hit:Point2}
+interface ObstacleTrial {appearedAtSeconds:number;robotContactFrames:number;minimumRootClearanceMetres:number}
 export interface NavigationStatus {
   phase: RoutePhase;
   done: boolean;
@@ -56,7 +69,7 @@ export interface NavigationStatus {
   localizationError: number;
   holdTime: number;
   detail?: string;
-  replay?: {route:ReplayRoute;trueGoalErrorMetres:number};
+  replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -65,10 +78,14 @@ interface NavigationOptions {
   initial?: StandingPlacement & {roll: number};
   rangeError?: () => number;
   replayRoute?: ReplayRoute;
+  injectObstacle?:boolean;
 }
 
 export class NavigationTrial {
   private readonly gait: ReferenceGait;
+  private obstruction:Obstruction|undefined;
+  private obstacleTrial:ObstacleTrial|undefined;
+  private brakeHoldTicks=0;
   private readonly mapping = new MappingSession(new OccupancyMap());
   private readonly waypoints: Point2[];
   private current: NavigationSnapshot;
@@ -80,7 +97,7 @@ export class NavigationTrial {
   private estimate: Pose2;
   private localizationError = 0;
 
-  constructor(sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
+  constructor(private readonly sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
     this.mapping.reset('estimated');
     const initial = this.gait.snapshot();
@@ -106,12 +123,35 @@ export class NavigationTrial {
 
   async step(): Promise<NavigationSnapshot> {
     if (this.current.navigation.done) return this.current;
-    const state = this.gait.snapshot();
-    if (this.scanTick++ % SCAN_TICKS === 0) {
+    let state = this.gait.snapshot();
+    const route=this.options.replayRoute;
+    if(this.options.injectObstacle&&route&&!this.obstacleTrial&&state.time>=OBSTACLE_APPEARS_AT-1e-9){
+      const goal=route.points.at(-1)!;
+      if(this.obstacleClearance(state,goal)<.09){
+        return this.finish(state,'stop-failed','The test block would appear too close to Microduck.');
+      }
+      state=this.sim.placeReplayObstacle(...goal);
+      this.obstacleTrial={appearedAtSeconds:state.time,robotContactFrames:0,minimumRootClearanceMetres:Infinity};
+    }
+    if(this.obstacleTrial&&state.testObstacle){
+      const [x,y]=state.testObstacle.position;
+      this.obstacleTrial.minimumRootClearanceMetres=Math.min(this.obstacleTrial.minimumRootClearanceMetres,
+        this.obstacleClearance(state,[x,y]));
+      if(state.testObstacle.robotContacts){
+        this.obstacleTrial.robotContactFrames++;
+        return this.finish(state,'stop-failed','Microduck contacted the test block.');
+      }
+    }
+    if (this.scanTick++ % SCAN_TICKS === 0 && !this.obstruction) {
       try {
-        const scan = this.mapping.integrate(scanAt(state, this.options.rangeError), state.time)!;
+        const observation=scanAt(state,this.options.rangeError);
+        const scan = this.mapping.integrate(observation, state.time)!;
         this.estimate = scan.estimate;
         this.localizationError = scan.positionError;
+        if(route){
+          const hit=blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
+          if(hit)this.obstruction={detectedAtSeconds:state.time,hit};
+        }
       } catch (error) {
         return this.finish(state, 'tracking-lost', String(error));
       }
@@ -119,6 +159,15 @@ export class NavigationTrial {
 
     const {tilt} = readOrientation(state);
     if (tilt > .78 || state.root.position[2] < .06) return this.finish(state, 'fallen');
+    if(this.obstruction){
+      const stable=state.support.every(Boolean)&&tilt<.15&&Math.hypot(...state.root.linearVelocity)<.04;
+      this.brakeHoldTicks=stable?this.brakeHoldTicks+1:0;
+      if(this.brakeHoldTicks*COUPLED_STEP>=BRAKE_HOLD_SECONDS)return this.finish(state,'blocked');
+      if(state.time-this.obstruction.detectedAtSeconds>=BRAKE_TIMEOUT-1e-9){
+        return this.finish(state,'stop-failed','Microduck did not settle within two seconds.');
+      }
+      return this.finish(await this.gait.step(0,0),'braking');
+    }
     if (state.time >= TRIAL_TIMEOUT - 1e-9) return this.finish(state, 'timed-out');
 
     let forward = 0, yaw = 0;
@@ -152,6 +201,11 @@ export class NavigationTrial {
     return this.finish(await this.gait.step(forward, yaw), phase);
   }
 
+  private obstacleClearance(state:CoupledSnapshot,[x,y]:Point2){
+    return Math.hypot(Math.max(0,Math.abs(state.root.position[0]-x)-replayObstacleSize[0]/2),
+      Math.max(0,Math.abs(state.root.position[1]-y)-replayObstacleSize[1]/2));
+  }
+
   private goalError() {
     const [x, y] = this.waypoints.at(-1)!;
     return Math.hypot(x - this.estimate.x, y - this.estimate.y);
@@ -163,10 +217,11 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
-      ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state)}} : {}),
+      ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
+        obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial}}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

@@ -24,11 +24,11 @@ let coupledEngine:Awaited<ReturnType<typeof import('./coupled-browser').loadMuJo
 let assetBase:URL;
 let stepping:SteppingExperiment|undefined;
 let compiler:typeof import('@cognipilot/rumoca'),runtime:RobotRuntime|undefined;
-async function createCoupled(profile:RobotRuntime['profile']){
+async function createCoupled(profile:RobotRuntime['profile'],injectObstacle=false){
   const {loadMuJoCo}=await import('./coupled-browser');
   const [engine,assets]=await Promise.all([coupledEngine ?? loadMuJoCo(),loadCoupledAssets(assetBase)]);
   coupledEngine=engine;
-  const sim=CoupledMicroduck.create(engine,profile,assets.xml,assets.meshes);
+  const sim=CoupledMicroduck.create(engine,profile,assets.xml,assets.meshes,injectObstacle);
   try {
     sim.info.modelAgreement=verifyCoupledModel(runtime!,sim);
     return sim;
@@ -92,11 +92,13 @@ async function execute(data:any){
     if(!coupled||!lastLidarReplay)throw Error('Open the coupled simulation and replay a trace first');
     if(!Array.isArray(data.goal)||data.goal.length!==2)throw Error('Invalid replay goal');
     const {route,initial}=prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
+    const injectObstacle=data.injectObstacle===true;
+    if(injectObstacle&&route.distanceMetres<.199999)throw Error('Preview a route of at least 0.20 m for the test block.');
     const infer=await getReferencePolicy();
-    const candidate=await createCoupled(runtime.profile);
+    const candidate=await createCoupled(runtime.profile,injectObstacle);
     let trial:NavigationTrial;
     try {
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route});
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,injectObstacle});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

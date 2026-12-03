@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- Added live LiDAR obstacle stopping for coupled replay routes, with a collidable test block, a stable-stop check, and detection and contact evidence in the exported trace.
+
 - Added coupled execution of short routes from level LiDAR replay. The trial checks the previewed path against a fresh scan, follows it with the reference walking policy, and exports the simulated true goal error alongside estimated tracking.
 
 - Added clearance-checked route previews on replayed LiDAR maps, with a zoomed overlay, a configurable footprint, start selection from the estimated trajectory, and waypoint export.

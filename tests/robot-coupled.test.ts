@@ -16,10 +16,11 @@ import {validateProfile} from '../src/robotics/model';
 const profile = validateProfile(JSON.parse(readFileSync('public/robots/microduck.json', 'utf8').replace(/^\uFEFF/, '')));
 const xml = readFileSync('public/robots/microduck-walk.xml', 'utf8');
 let sim: CoupledMicroduck;
+let engine:Awaited<ReturnType<typeof createMuJoCo>>;
+const meshes=new Map(meshFiles(xml).map(name=>[name,readFileSync('public/robots/microduck-meshes/'+name)]));
 
 beforeAll(async () => {
-  const engine = await createMuJoCo();
-  const meshes = new Map(meshFiles(xml).map(name => [name, readFileSync('public/robots/microduck-meshes/' + name)]));
+  engine = await createMuJoCo();
   sim = CoupledMicroduck.create(engine, profile, xml, meshes);
 }, 60000);
 afterAll(() => sim?.free());
@@ -41,6 +42,17 @@ it('compiles the complete floating MJCF and lets the robot fall onto the scene',
   expect(Math.abs(state.root.quaternion[1] - initial.root.quaternion[1])).toBeGreaterThan(.05);
   expect(state.root.position[2]).toBeGreaterThan(.02);
 });
+
+it('uses a real collidable replay obstacle and parks it on reset',()=>{
+  const candidate=CoupledMicroduck.create(engine,profile,xml,meshes,true);
+  try {
+    expect(candidate.info.massKg).toBeCloseTo(sim.info.massKg,10);
+    expect(candidate.reset({height:.22,roll:0}).testObstacle).toBeUndefined();
+    const blocked=candidate.placeReplayObstacle(0,0);
+    expect(blocked.testObstacle?.robotContacts).toBeGreaterThan(0);
+    expect(candidate.reset({height:.22,roll:0}).testObstacle).toBeUndefined();
+  } finally {candidate.free();}
+},60000);
 
 it('couples actuator motion back into the root in flight and repeats exactly after reset', () => {
   const initial = {height: .5, roll: 0};

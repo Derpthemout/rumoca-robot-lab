@@ -2,7 +2,7 @@ import type {ModelAgreement} from './model-agreement';
 import type {MainModule, MjData, MjModel} from '@mujoco/mujoco';
 import type {Frame, RobotProfile, Vec3} from './model';
 import {homePose, validatePose} from './motion';
-import {labBoxes} from './lab-scene';
+import {labBoxes,replayObstacleSize} from './lab-scene';
 
 export const COUPLED_STEP = .02;
 export const COUPLED_TIMESTEP = .002;
@@ -23,6 +23,7 @@ export interface CoupledSnapshot {
   sceneContacts: number;
   support: [boolean, boolean];
   imu: {orientation: Quaternion; angularVelocity: Vec3};
+  testObstacle?: {position:Vec3;robotContacts:number};
 }
 export interface CoupledModelInfo {
   modelAgreement?: ModelAgreement;
@@ -38,7 +39,7 @@ export function meshFiles(xml: string) {
   return [...new Set(Array.from(xml.matchAll(/<mesh\s+file="([\w-]+\.stl)"\s*\/>/g), match => match[1]))];
 }
 
-function withLabScene(xml: string) {
+function withLabScene(xml: string, replayObstacle: boolean) {
   if (!xml.includes('<worldbody>') || !xml.includes('<default>')) throw Error('Invalid Microduck MJCF');
   // Add ground/obstacle contact for outer shells while preserving published self-collision groups.
   const shellPattern = /<geom\s+[^>]*class="visual"[^>]*mesh="(?:left_shell|right_shell|top_head_shell|bottom_head_shell|face_part)"[^>]*\/>/g;
@@ -49,6 +50,11 @@ function withLabScene(xml: string) {
     return '<geom name="lab_' + box.name + '" type="box" size="' + halfSize +
       '" pos="' + box.center.join(' ') + '" contype="1" conaffinity="7"/>';
   });
+  if(replayObstacle){
+    const size=replayObstacleSize.map(value=>value/2).join(' ');
+    geoms.push('<body name="lab_replay_obstacle" mocap="true" pos="0 0 -2">'+
+      '<geom name="lab_replay_obstacle_box" type="box" size="'+size+'" mass="0" contype="1" conaffinity="7"/>'+ '</body>');
+  }
   return robot.replace('<default>', '<option timestep="' + COUPLED_TIMESTEP + '"/>\n<default>')
     .replace('<worldbody>', '<worldbody>\n' + geoms.join('\n'));
 }
@@ -83,8 +89,10 @@ export class CoupledMicroduck {
   private readonly floor: number;
   private readonly orientationAddress: number;
   private readonly gyroAddress: number;
+  private readonly obstacleGeom:number;
+  private readonly obstacleMocap:number;
 
-  static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>) {
+  static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false) {
     const vfs = new engine.MjVFS();
     let model: MjModel;
     try {
@@ -93,7 +101,7 @@ export class CoupledMicroduck {
         if (!bytes) throw Error('Missing MJCF mesh: ' + name);
         vfs.addBuffer('assets/' + name, bytes);
       }
-      model = engine.MjModel.from_xml_string(withLabScene(xml), vfs);
+      model = engine.MjModel.from_xml_string(withLabScene(xml,replayObstacle), vfs);
     } finally {
       vfs.delete();
     }
@@ -140,8 +148,11 @@ export class CoupledMicroduck {
       ...profile.links.map(link => ({site: false, id: lookup(mjOBJ_BODY.value, link.name)})),
       ...profile.sites.map(site => ({site: true, id: lookup(mjOBJ_SITE.value, site.name)})),
     ];
+    this.obstacleGeom=engine.mj_name2id(model,mjOBJ_GEOM.value,'lab_replay_obstacle_box');
+    const obstacleBody=engine.mj_name2id(model,mjOBJ_BODY.value,'lab_replay_obstacle');
+    this.obstacleMocap=obstacleBody<0?-1:model.body_mocapid[obstacleBody];
     this.info = {engine: engine.mj_versionString(), massKg: engine.mj_getTotalmass(model),
-      joints: this.joints.length, bodies: model.nbody - 1, timestep: model.opt.timestep};
+      joints: this.joints.length, bodies: model.nbody - 1 - (this.obstacleMocap>=0?1:0), timestep: model.opt.timestep};
   }
 
   reset({height, roll}: CoupledInitial) {
@@ -198,6 +209,13 @@ export class CoupledMicroduck {
     for (const id of [this.floor, ...this.soles]) friction[id * 3] = coefficient;
   }
 
+  placeReplayObstacle(x:number,y:number){
+    if(this.obstacleMocap<0||![x,y].every(Number.isFinite))throw Error('Invalid replay obstacle placement');
+    this.data.mocap_pos.set([x,y,replayObstacleSize[2]/2],this.obstacleMocap*3);
+    this.engine.mj_forward(this.model,this.data);
+    return this.snapshot();
+  }
+
   setCommand(q: number[]) {
     validatePose(this.profile, q);
     this.joints.forEach((joint, i) => { this.data.ctrl[joint.actuator] = q[i]; });
@@ -231,6 +249,7 @@ export class CoupledMicroduck {
       rotation: read(site ? data.site_xmat : data.xmat, 9 * id, 9),
     }));
     let sceneContacts = 0;
+    let robotObstacleContacts=0;
     const support: [boolean, boolean] = [false, false];
     if (data.ncon) {
       const contacts = data.contact;
@@ -243,6 +262,7 @@ export class CoupledMicroduck {
             if (contact.efc_address < 0) continue;
             const a = contact.geom1, b = contact.geom2;
             if (bodyIds[a] === 0 || bodyIds[b] === 0) sceneContacts++;
+            if((a===this.obstacleGeom&&bodyIds[b]>0)||(b===this.obstacleGeom&&bodyIds[a]>0))robotObstacleContacts++;
             const sole = this.soles.indexOf(a === this.floor ? b : b === this.floor ? a : -1);
             if (sole >= 0) support[sole] = true;
           } finally {
@@ -257,7 +277,10 @@ export class CoupledMicroduck {
       orientation: read(data.sensordata, this.orientationAddress, 4) as Quaternion,
       angularVelocity: read(data.sensordata, this.gyroAddress, 3) as Vec3,
     };
-    return {mode: 'coupled', time: data.time, frames, q, velocity, root, contacts: data.ncon, sceneContacts, support, imu,
+    const obstaclePosition=this.obstacleMocap<0?undefined:read(data.mocap_pos,this.obstacleMocap*3,3) as Vec3;
+    const testObstacle=obstaclePosition&&obstaclePosition[2]>0
+      ? {position:obstaclePosition,robotContacts:robotObstacleContacts}:undefined;
+    return {mode: 'coupled', time: data.time, frames, q, velocity, root, contacts: data.ncon, sceneContacts, support, imu, testObstacle,
       torque: this.joints.map(joint => Number(data.qfrc_actuator[joint.velocity])),
       command: this.joints.map(joint => Number(data.ctrl[joint.actuator]))};
   }

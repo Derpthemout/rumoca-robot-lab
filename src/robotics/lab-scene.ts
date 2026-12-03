@@ -16,3 +16,6 @@ export const labBoxes: readonly SceneBox[] = [
   {name: 'east_wall', size: [.04, 1.5, .4], center: [.8, 0, .2], color: 0x314958},
   {name: 'south_wall', size: [1.6, .04, .4], center: [0, -.75, .2], color: 0x314958},
 ];
+
+export const replayObstacleSize: Vec3 = [.08,.08,.24];
+export const replayObstacleColor = 0xe06b43;

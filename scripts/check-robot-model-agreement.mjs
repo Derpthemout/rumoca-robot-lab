@@ -135,6 +135,26 @@ try {
   assert.ok(outcome.replay.trueGoalErrorMetres<=.038);
   const finalRoot=executed.samples.at(-1).root.position,goal=route.points.at(-1);
   assert.ok(Math.abs(outcome.replay.trueGoalErrorMetres-Math.hypot(finalRoot[0]-goal[0],finalRoot[1]-goal[1]))<1e-9);
+  await page.locator('#replayTestBlock').check();
+  await page.locator('#runReplayRoute').click();
+  try {
+    await page.waitForFunction(() => /^(Stopped for obstacle|Obstacle stop failed|Tracking lost|Fall detected|Passed|Error)/
+      .test(document.querySelector('#replayRunStatus').textContent), {}, {timeout:30000});
+  } catch(error) {
+    throw Error('Obstacle stop trial did not finish: '+await page.locator('#replayRunStatus').innerText(),{cause:error});
+  }
+  assert.match(await page.locator('#replayRunStatus').innerText(),/^Stopped for obstacle/);
+  const blockedTrace=await exportTrace();
+  const blocked=blockedTrace.navigation;
+  const obstacle=blocked.replay.obstacleTrial;
+  const obstruction=blocked.replay.obstruction;
+  assert.ok(Math.abs(obstacle.appearedAtSeconds-.8)<1e-9);
+  assert.ok(obstruction.detectedAtSeconds-obstacle.appearedAtSeconds<=.101);
+  assert.equal(obstacle.robotContactFrames,0);
+  const obstacleSamples=blockedTrace.samples.filter(sample=>sample.testObstacle);
+  assert.ok(obstacleSamples.length>20);
+  assert.ok(obstacleSamples.every(sample=>sample.testObstacle.robotContacts===0));
+  assert.ok(Math.hypot(...blockedTrace.samples.at(-1).root.linearVelocity)<.04);
   await page.locator('#replayGX').fill('2.5');
   await page.locator('#replayGY').fill('2.5');
   assert.equal(await goldPixels(), 0);
@@ -170,13 +190,14 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
     execution: {phase:outcome.phase, waypoints:outcome.waypoints, seconds:executed.samples.at(-1).time,
       trueGoalErrorMetres:outcome.replay.trueGoalErrorMetres, estimatedGoalErrorMetres:outcome.goalError,
       localizationErrorMetres:outcome.localizationError, holdSeconds:outcome.holdTime},
+    obstacleStop: {phase:blocked.phase, ...obstacle, ...obstruction, stoppedAtSeconds:blockedTrace.samples.at(-1).time},
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

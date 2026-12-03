@@ -1,3 +1,4 @@
+import {blockingRouteHit} from '../src/robotics/replay-obstacle';
 import {stressLidarReplay} from '../src/robotics/lidar-replay-stress';
 import {planReplayRoute, prepareReplayNavigation, replayLidarTrace} from '../src/robotics/lidar-replay';
 import {it,expect} from 'vitest';
@@ -133,4 +134,18 @@ it('plans with clearance on the replay map from either estimated endpoint',()=>{
  expect(execution.initial).toEqual({x:0,y:0,yaw:0,roll:0});
  expect(execution.route).toEqual(planReplayRoute(level,'first',[.125,-.125],.1));
  expect(()=>prepareReplayNavigation(level,[.6,0],.1)).toThrow(/limited to 0.40/);
+});
+
+
+it('detects measured hits along a turned remaining path using estimated yaw',()=>{
+ const ranges:Array<number|null>=Array(128).fill(null);
+ const pose={x:.2,y:.3,yaw:Math.PI/2};
+ const path:[[number,number],[number,number]]=[[.2,.45],[.4,.45]];
+ ranges[32]=.15; // A measured hit to the left of the current travel path.
+ expect(blockingRouteHit(ranges,pose,path,.05)).toBeUndefined();
+ ranges[112]=Math.hypot(.15,.15);
+ const hit=blockingRouteHit(ranges,pose,path,.05)!;
+ expect(hit[0]).toBeCloseTo(.35);
+ expect(hit[1]).toBeCloseTo(.45);
+ expect(blockingRouteHit(ranges,pose,path.slice(0,1),.05)).toBeUndefined();
 });

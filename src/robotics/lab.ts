@@ -5,7 +5,7 @@ import {initTraceComparison} from './trace-panel';
 import type {NavigationSnapshot,NavigationStatus} from './navigation';
 import type {TrialKind,WalkStatus,WalkingSnapshot} from './walking';
 import type {StandingSnapshot,StandStatus} from './standing';
-import {labBoxes} from './lab-scene';
+import {labBoxes,replayObstacleColor,replayObstacleSize} from './lab-scene';
 import type {CoupledInitial,CoupledModelInfo,CoupledSnapshot} from './coupled';
 import {compileStraightRoute,type StraightRoute} from './route';
 import {FREE_BODY_PARAMETERS} from './free-body';
@@ -35,6 +35,8 @@ const grid=new THREE.GridHelper(2,40,0x4b6676,0x263948);grid.rotation.x=Math.PI/
 const obstacles:THREE.Object3D[]=[];
 function box(size:Vec3,position:Vec3,color:number){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color}));mesh.position.set(...position);scene.add(mesh);obstacles.push(mesh);}
 labBoxes.forEach(({size,center,color})=>box(size,center,color));
+const testBlock=new THREE.Mesh(new THREE.BoxGeometry(...replayObstacleSize),new THREE.MeshStandardMaterial({color:replayObstacleColor}));
+testBlock.visible=false;scene.add(testBlock);
 const robot=new THREE.Group();scene.add(robot);
 const visuals=new THREE.Group();scene.add(visuals);
 const meshCache=new Map<string,THREE.BufferGeometry>();
@@ -63,7 +65,7 @@ let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
 let replayRoute:ReplayRoute|undefined;
 let lidarStress:LidarReplayStressReport|undefined;
-type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'>;
+type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'|'testObstacle'>;
 let coupledTrace:CoupledTraceSample[]=[];
 let coupledSensors:Omit<Capture,'points'>[]=[];
 let lastCoupledAutoCapture=-Infinity;
@@ -122,6 +124,7 @@ function controls(){
   }
   $<HTMLButtonElement>('runReplayRoute').disabled=!coupledIdle||replayRoute?.startAt!=='first'||
     replayRoute.distanceMetres>.400001||lidarReplay?.scannerPlacement!=='level-root';
+  $<HTMLInputElement>('replayTestBlock').disabled=$<HTMLButtonElement>('runReplayRoute').disabled;
   $<HTMLButtonElement>('stressLidarReplay').disabled=$<HTMLButtonElement>('replayLidar').disabled;
   $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
   $<HTMLButtonElement>('exportLidarStress').disabled=busy||!lidarStress;
@@ -225,7 +228,8 @@ function captureSensor(){
   }
   const {frame,mount,placement:placementMode}=placement;
   scene.updateMatrixWorld(true);
-  const capture:Capture={...sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',obstacles),simulationTime,mount,placement:placementMode};
+  const scanScene=testBlock.visible?[...obstacles,testBlock]:obstacles;
+  const capture:Capture={...sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',scanScene),simulationTime,mount,placement:placementMode};
   lastCapture=capture;
   if(coupledActive){
     if(coupledSensors.length<MAX_COUPLED_SENSOR_CAPTURES&&coupledTrace.at(-1)?.time===simulationTime){
@@ -265,10 +269,12 @@ function clearCoupledRecording(){
 function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|NavigationSnapshot,newEpisode=false){
   if(newEpisode){clearCoupledRecording();$('replayRunStatus').textContent='';}
   coupledPose=state;
+  testBlock.visible=state.testObstacle!==undefined;
+  if(state.testObstacle)testBlock.position.set(...state.testObstacle.position);
   update(state);
   if(coupledTrace.length<MAX_RECORDING && state.time>(coupledTrace.at(-1)?.time??-1)){
-    const {time,q,velocity,torque,command,root,support,imu}=state;
-    coupledTrace.push({time,q,velocity,torque,command,root,support,imu});
+    const {time,q,velocity,torque,command,root,support,imu,testObstacle}=state;
+    coupledTrace.push({time,q,velocity,torque,command,root,support,imu,testObstacle});
     if(coupledSensors.length<MAX_COUPLED_SENSOR_CAPTURES&&$<HTMLInputElement>('liveSensor').checked&&
         state.time-lastCoupledAutoCapture>=SENSOR_INTERVAL-1e-9){
       lastCoupledAutoCapture=state.time;
@@ -280,7 +286,7 @@ function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|N
   coupledNavigation='navigation' in state?state.navigation:undefined;
   if(coupledNavigation){
     const nav=coupledNavigation;
-    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed'}[nav.phase];
+    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed',braking:'Braking for obstacle',blocked:'Stopped for obstacle','stop-failed':'Obstacle stop failed'}[nav.phase];
     const progress=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm estimated goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
     $('walkStatus').textContent=progress;
     if(nav.replay)$('replayRunStatus').textContent=progress+' · '+(nav.replay.trueGoalErrorMetres*100).toFixed(2)+' cm true goal error';
@@ -373,6 +379,7 @@ $('coupledExit').onclick=()=>action(async()=>{
   coupledActive=false;
   coupledInfo=undefined;
   coupledPose=undefined;
+  testBlock.visible=false;
   clearCoupledRecording();
   coupledStanding=undefined;
   coupledWalking=undefined;
@@ -669,6 +676,7 @@ $('runReplayRoute').onclick=()=>action(async()=>{
   try {
     const result:NavigationSnapshot&{info:CoupledModelInfo}=await call('startReplayRoute',{
       goal:replayRoute.requestedGoal,radius:replayRoute.footprintRadiusMetres,
+      injectObstacle:$<HTMLInputElement>('replayTestBlock').checked,
     });
     coupledInfo=result.info;
     displayCoupled(result,true);

@@ -93,6 +93,7 @@
 <label>Footprint radius (m)<input id="replayRadius" type="number" min=".1" max=".5" step=".01" value=".1" disabled></label>
 <div class="row"><button id="planReplayRoute" disabled>Preview route</button><button id="runReplayRoute" disabled>Run coupled route</button></div>
 <p class="note">Run a route up to 40 cm from the first position of a level virtual LiDAR recording. The trial resets Microduck to that starting pose.</p>
+<label class="toggle"><input id="replayTestBlock" type="checkbox" disabled>Add a test block at the goal after 0.8 s</label>
 <p id="replayRouteStatus" role="status"></p><p id="replayRunStatus" role="status"></p>
 <h4>LiDAR stress test</h4>
 <p class="note">Compare the recorded scan ranges with synthetic noise and missed returns.</p>

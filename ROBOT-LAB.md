@@ -168,6 +168,12 @@ With the coupled simulation open, replay a recording made with **Use level virtu
 
 A pass requires a stable two-second stop within 3.8 cm of the final grid cell by both the estimate and the simulated root position. The trial stops on lost tracking, a fall, or the 22-second deadline. **Export simulation trace** includes the previewed route, waypoint progress, estimated error, and true final error. The fixed-height scanner, known starting pose, static lab and circular footprint are simulation assumptions. The fresh clearance check covers the horizontal scan slice.
 
+### Test an obstacle stop
+
+Replay routes check live LiDAR hits against the corridor to the remaining waypoints. A hit inside the footprint radius cancels forward and turn commands. Microduck must settle with both feet supported for 0.5 seconds to report **Stopped for obstacle**. Export the simulation trace to see the detected hit and its timestamp.
+
+To reproduce the test, preview the default replay route, enable **Add a test block at the goal after 0.8 s**, and select **Run coupled route**. The 8 by 8 by 24 cm collidable block appears at the snapped goal after 0.8 simulated seconds. This option requires a route at least 20 cm long. The trace records the block position, sampled robot contacts and minimum planar distance from the simulated root to the block. Those measurements describe the simulated test. Obstacle detection relies on the fixed-height virtual LiDAR and the estimated pose. The trial ends at the stop and leaves rerouting for a later objective.
+
 ### Stress test a LiDAR trace
 
 With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.
