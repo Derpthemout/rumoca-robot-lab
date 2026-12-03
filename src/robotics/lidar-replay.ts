@@ -11,7 +11,7 @@ function vector(value: unknown, length: number): value is number[] {
   return Array.isArray(value) && value.length === length && value.every(Number.isFinite);
 }
 
-function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mountKey: string} {
+function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mountKey: string; placement?: 'level-root'} {
   const {kind, maxRange, ranges, width, height, rangeConvention, placement, missingRays} = value;
   const frame = object(value.frame), mount = object(value.mount);
   if (kind !== 'lidar' || width !== 128 || height !== 1 || rangeConvention !== 'radial-metres' ||
@@ -31,6 +31,7 @@ function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mou
   }
   return {
     scan: {kind, maxRange, ranges, missingRays, frame: {position: frame.position as Vec3, rotation:r}},
+    placement,
     mountKey: JSON.stringify([placement, mount.name, mount.offset, mount.rpyDegrees, maxRange]),
   };
 }
@@ -55,6 +56,7 @@ export function replayLidarTrace(value: unknown,
   let loss: {index: number; time: number; detail: string} | undefined;
   let previousTime = -Infinity;
   let activeMount: string | undefined;
+  let scannerPlacement: 'level-root' | 'mounted' | null = null;
   for (const [index, value] of trace.sensors.entries()) {
     const capture = object(value);
     const rawTime = capture?.simulationTime;
@@ -80,13 +82,14 @@ export function replayLidarTrace(value: unknown,
       const observed = activeMount !== undefined && perturbScan ? perturbScan(scan) : scan;
       session.integrate(observed, time);
       activeMount = candidate.mountKey;
+      scannerPlacement ??= candidate.placement ?? 'mounted';
       previousTime = time;
     } catch(error) {
       loss = {index, time, detail: error instanceof Error ? error.message : String(error)};
     }
   }
   return {
-    format: 'microduck-lidar-replay', version: 1, observations: trace.sensors.length, skipped, loss: loss ?? null,
+    format: 'microduck-lidar-replay', version: 1, observations: trace.sensors.length, scannerPlacement, skipped, loss: loss ?? null,
     map: {...session.export(), poseSource: 'range-only LiDAR odometry; first pose anchored to simulation truth',
       limitations: 'horizontal slice and local odometry; no loop closure or relocalization'},
   };
@@ -112,3 +115,15 @@ export function planReplayRoute(report: LidarReplayReport, startAt: 'first'|'las
 }
 
 export type ReplayRoute = ReturnType<typeof planReplayRoute>;
+
+
+/** First execution milestone uses the same virtual scan rig and a known starting pose. */
+export function prepareReplayNavigation(report: LidarReplayReport, goal: Point2, radius: number) {
+  if (report.scannerPlacement !== 'level-root' || Math.abs((report.map.height ?? 0) - .135) > 1e-6) {
+    throw Error('Record the coupled level virtual LiDAR to run a replay route.');
+  }
+  const route = planReplayRoute(report, 'first', goal, radius);
+  if (route.distanceMetres > .400001) throw Error('Coupled replay routes are limited to 0.40 m.');
+  const {x,y,yaw} = report.map.history[0].estimate;
+  return {route, initial:{x,y,yaw,roll:0}};
+}

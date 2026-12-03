@@ -120,6 +120,8 @@ function controls(){
   for(const id of ['replayStart','replayGX','replayGY','replayRadius','planReplayRoute']){
     $<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>(id).disabled=replayPlanDisabled;
   }
+  $<HTMLButtonElement>('runReplayRoute').disabled=!coupledIdle||replayRoute?.startAt!=='first'||
+    replayRoute.distanceMetres>.400001||lidarReplay?.scannerPlacement!=='level-root';
   $<HTMLButtonElement>('stressLidarReplay').disabled=$<HTMLButtonElement>('replayLidar').disabled;
   $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
   $<HTMLButtonElement>('exportLidarStress').disabled=busy||!lidarStress;
@@ -261,7 +263,7 @@ function clearCoupledRecording(){
   invalidateCapture();
 }
 function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|NavigationSnapshot,newEpisode=false){
-  if(newEpisode)clearCoupledRecording();
+  if(newEpisode){clearCoupledRecording();$('replayRunStatus').textContent='';}
   coupledPose=state;
   update(state);
   if(coupledTrace.length<MAX_RECORDING && state.time>(coupledTrace.at(-1)?.time??-1)){
@@ -278,8 +280,10 @@ function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|N
   coupledNavigation='navigation' in state?state.navigation:undefined;
   if(coupledNavigation){
     const nav=coupledNavigation;
-    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out'}[nav.phase];
-    $('walkStatus').textContent=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
+    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed'}[nav.phase];
+    const progress=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm estimated goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
+    $('walkStatus').textContent=progress;
+    if(nav.replay)$('replayRunStatus').textContent=progress+' · '+(nav.replay.trueGoalErrorMetres*100).toFixed(2)+' cm true goal error';
   }else if(coupledWalking){
     const walk=coupledWalking;
     const phase={settling:'Settling',walking:walk.kind==='turn'?'Turning':'Walking',stopping:'Holding the stop',passed:'Passed',fallen:'Fall detected','timed-out':'Goal not met'}[walk.phase];
@@ -359,6 +363,7 @@ $('coupledExport').onclick=()=>{
     units:{time:'s',q:'rad',command:'rad',velocity:'rad/s',torque:'N m',position:'m'},
     quaternionOrder:'w,x,y,z',supportOrder:['left','right'],samples:coupledTrace,
     capped:coupledTrace.length===MAX_RECORDING,
+    navigation:coupledNavigation?.replay?coupledNavigation:undefined,
     sensors:coupledSensors,sensorCapped:coupledSensors.length===MAX_COUPLED_SENSOR_CAPTURES,
   },null,coupledSensors.length?undefined:2));
 };
@@ -374,6 +379,7 @@ $('coupledExit').onclick=()=>action(async()=>{
   coupledNavigation=undefined;
   $('standStatus').textContent='';
   $('walkStatus').textContent='';
+  $('replayRunStatus').textContent='';
   target.visible=true;
   $('engine').textContent='Rumoca '+compilerVersion+' · Modelica → WASM';
   $('legend-name').textContent=profile.name+' · motion prototype';
@@ -641,7 +647,7 @@ $('exportLidarReplay').onclick=()=>{
   if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify({...lidarReplay,route:replayRoute},null,2));
 };
 for(const id of ['replayStart','replayGX','replayGY','replayRadius']){
-  $(id).oninput=()=>{clearReplayRoute();drawReplayMap();};
+  $(id).oninput=()=>{clearReplayRoute();drawReplayMap();controls();};
 }
 $('planReplayRoute').onclick=()=>action(async()=>{
   if(!lidarReplay)return;
@@ -656,6 +662,18 @@ $('planReplayRoute').onclick=()=>action(async()=>{
     $('replayRouteStatus').textContent=error instanceof Error?error.message:String(error);
   }
   drawReplayMap();
+});
+$('runReplayRoute').onclick=()=>action(async()=>{
+  if(!replayRoute)return;
+  $('replayRunStatus').textContent='Checking the previewed route against a fresh scan…';
+  try {
+    const result:NavigationSnapshot&{info:CoupledModelInfo}=await call('startReplayRoute',{
+      goal:replayRoute.requestedGoal,radius:replayRoute.footprintRadiusMetres,
+    });
+    coupledInfo=result.info;
+    displayCoupled(result,true);
+    await playCoupled();
+  } catch(error) {$('replayRunStatus').textContent=error instanceof Error?error.message:String(error);}
 });
 $<HTMLInputElement>('lidarStressSeed').onchange=()=>{clearLidarStress();controls();};
 $('stressLidarReplay').onclick=()=>action(async()=>{

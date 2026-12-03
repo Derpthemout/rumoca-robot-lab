@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- Added coupled execution of short routes from level LiDAR replay. The trial checks the previewed path against a fresh scan, follows it with the reference walking policy, and exports the simulated true goal error alongside estimated tracking.
+
 - Added clearance-checked route previews on replayed LiDAR maps, with a zoomed overlay, a configurable footprint, start selection from the estimated trajectory, and waypoint export.
 
 - Distinguished missing LiDAR measurements from valid no-hit rays. Replay and stress tests now leave missing rays out of occupancy updates, and stress exports report their effect on map coverage and agreement with the recorded baseline.

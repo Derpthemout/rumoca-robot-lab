@@ -1,5 +1,5 @@
 import {stressLidarReplay} from './lidar-replay-stress';
-import {replayLidarTrace} from './lidar-replay';
+import {prepareReplayNavigation,replayLidarTrace,type LidarReplayReport} from './lidar-replay';
 import {verifyCoupledModel} from './model-agreement';
 /// <reference lib="webworker" />
 import {NavigationBenchmark,navigationCases} from './navigation-benchmark';
@@ -15,6 +15,7 @@ import {RobotRuntime} from './motion';
 import {runReachBaseline} from './reach-environment';
 let navBenchmark:NavigationBenchmark|undefined;
 let navigation:NavigationTrial|undefined;
+let lastLidarReplay:LidarReplayReport|undefined;
 let walking:WalkingTrial|undefined;
 let referencePolicy:GaitInference|undefined;
 let standing:StandingTrial|undefined;
@@ -42,11 +43,15 @@ async function execute(data:any){
   if(data.type==='init'){
     compiler??=await import(/* @vite-ignore */ compilerAsset(data.base,'js'));
     await compiler.default({module_or_path:compilerAsset(data.base,'wasm')});
-    navBenchmark?.free();navBenchmark=undefined;
+    navBenchmark?.free();navBenchmark=undefined;lastLidarReplay=undefined;
     const next=new RobotRuntime(compiler,data.profile);runtime?.free();runtime=next;assetBase=new URL(data.base);coupled?.free();coupled=undefined;standing=undefined;walking=undefined;navigation=undefined;stepping?.free();stepping=undefined;
     return {...runtime.snapshot(),source:runtime.kinematicSource,compiler:compiler.get_version()};
   }
-  if(data.type==='replayLidar')return replayLidarTrace(data.trace);
+  if(data.type==='replayLidar'){
+    lastLidarReplay=undefined;
+    lastLidarReplay=replayLidarTrace(data.trace);
+    return lastLidarReplay;
+  }
   if(data.type==='stressLidarReplay')return stressLidarReplay(data.trace,data.seed);
   if(!runtime)throw Error('Load a robot first');
   if(data.type==='beginNavigationBenchmark'){
@@ -82,6 +87,23 @@ async function execute(data:any){
       candidate.free();
       throw error;
     }
+  }
+  if(data.type==='startReplayRoute'){
+    if(!coupled||!lastLidarReplay)throw Error('Open the coupled simulation and replay a trace first');
+    if(!Array.isArray(data.goal)||data.goal.length!==2)throw Error('Invalid replay goal');
+    const {route,initial}=prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
+    const infer=await getReferencePolicy();
+    const candidate=await createCoupled(runtime.profile);
+    let trial:NavigationTrial;
+    try {
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route});
+    } catch(error) {candidate.free();throw error;}
+    coupled.free();
+    coupled=candidate;
+    navigation=trial;
+    standing=undefined;
+    walking=undefined;
+    return {...trial.snapshot(),info:candidate.info};
   }
   if(data.type==='exitCoupled'){
     const snapshot=runtime.snapshot();

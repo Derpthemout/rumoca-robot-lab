@@ -57,3 +57,14 @@ it('preserves unseen cells and prior obstacles when measurements are missing',()
  expect(missing.export()).toEqual(before);
  missing.clear();expect(missing.missingRaysIgnored).toBe(0);
 });
+
+
+it('rechecks every waypoint footprint against a fresh map',()=>{
+ const map=new OccupancyMap();map.evidence.fill(-2);
+ const points=map.plan([0,0],[.2,0],.1);
+ expect(()=>map.assertRouteClearance(points,.1)).not.toThrow();
+ const [x,y]=map.cell([.125,.125]);
+ map.evidence[y*map.size+x]=0;
+ expect(()=>map.assertRouteClearance(points,.1)).toThrow(/current scan/);
+ expect(()=>map.assertRouteClearance(points,.01)).not.toThrow();
+});

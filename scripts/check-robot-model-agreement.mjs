@@ -117,6 +117,24 @@ try {
     return total;
   });
   assert.ok(await goldPixels() > 0);
+  await page.locator('#runReplayRoute').click();
+  try {
+    await page.waitForFunction(() => {
+      const text=document.querySelector('#replayRunStatus').textContent;
+      return /^(Passed|True goal tolerance missed|Fall detected|Tracking lost|Route timed out|Error)/.test(text);
+    }, {}, {timeout: 45000});
+  } catch (error) {
+    throw Error('Replay route did not finish: '+await page.locator('#replayRunStatus').innerText(), {cause:error});
+  }
+  assert.match(await page.locator('#replayRunStatus').innerText(), /^Passed/);
+  const executed=await exportTrace();
+  const outcome=executed.navigation;
+  assert.deepEqual(outcome.replay.route,route);
+  assert.equal(outcome.visited,outcome.waypoints.length);
+  assert.equal(outcome.holdTime,2);
+  assert.ok(outcome.replay.trueGoalErrorMetres<=.038);
+  const finalRoot=executed.samples.at(-1).root.position,goal=route.points.at(-1);
+  assert.ok(Math.abs(outcome.replay.trueGoalErrorMetres-Math.hypot(finalRoot[0]-goal[0],finalRoot[1]-goal[1]))<1e-9);
   await page.locator('#replayGX').fill('2.5');
   await page.locator('#replayGY').fill('2.5');
   assert.equal(await goldPixels(), 0);
@@ -152,10 +170,13 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview and unknown goal rejection', 'seeded LiDAR stress test', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
+    execution: {phase:outcome.phase, waypoints:outcome.waypoints, seconds:executed.samples.at(-1).time,
+      trueGoalErrorMetres:outcome.replay.trueGoalErrorMetres, estimatedGoalErrorMetres:outcome.goalError,
+      localizationErrorMetres:outcome.localizationError, holdSeconds:outcome.holdTime},
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

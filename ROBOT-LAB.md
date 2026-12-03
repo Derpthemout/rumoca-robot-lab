@@ -162,6 +162,12 @@ The level virtual LiDAR follows simulated root XY and IMU yaw at a fixed 13.5 cm
 
 After replaying a trace, use **Route preview** to choose the first or last estimated scanner position as the start. Set a goal in the replay map's XY coordinates and choose a circular footprint radius from 0.10 to 0.50 m. A valid preview appears in gold on the zoomed map. **Export replay report** includes the requested start and goal, start timestamp, footprint, distance and grid-cell waypoints. The planner uses 5 cm cells and blocks occupied and unknown cells across the entire footprint. A preview requires at least two mapped scans with tracking intact. The path represents clearance in the simulated horizontal slice.
 
+### Run a replay route in the coupled simulation
+
+With the coupled simulation open, replay a recording made with **Use level virtual mount for coupled LiDAR** and preview a route from **First estimated position**. Select **Run coupled route**. The worker rebuilds the preview from its saved replay, places Microduck at the recorded initial pose, and checks the whole grid path for clearance in a fresh scan. The trial supports up to 40 cm of grid path and up to three turning or goal waypoints. After initialization, live LiDAR scan matching supplies the pose estimate, and the same VelStand policy and MuJoCo physics used by the corner trial drive the robot.
+
+A pass requires a stable two-second stop within 3.8 cm of the final grid cell by both the estimate and the simulated root position. The trial stops on lost tracking, a fall, or the 22-second deadline. **Export simulation trace** includes the previewed route, waypoint progress, estimated error, and true final error. The fixed-height scanner, known starting pose, static lab and circular footprint are simulation assumptions. The fresh clearance check covers the horizontal scan slice.
+
 ### Stress test a LiDAR trace
 
 With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.

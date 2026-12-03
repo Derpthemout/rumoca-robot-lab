@@ -1,3 +1,4 @@
+import type {ReplayRoute} from './lidar-replay';
 import {BoxGeometry, Mesh, MeshBasicMaterial} from 'three';
 import {COUPLED_STEP, type CoupledMicroduck, type CoupledSnapshot, type StandingPlacement} from './coupled';
 import {labBoxes} from './lab-scene';
@@ -44,7 +45,7 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss';
 export interface NavigationStatus {
   phase: RoutePhase;
   done: boolean;
@@ -55,6 +56,7 @@ export interface NavigationStatus {
   localizationError: number;
   holdTime: number;
   detail?: string;
+  replay?: {route:ReplayRoute;trueGoalErrorMetres:number};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -62,6 +64,7 @@ export class NavigationPlanError extends Error {}
 interface NavigationOptions {
   initial?: StandingPlacement & {roll: number};
   rangeError?: () => number;
+  replayRoute?: ReplayRoute;
 }
 
 export class NavigationTrial {
@@ -84,8 +87,15 @@ export class NavigationTrial {
     try {
       const anchor = this.mapping.integrate(scanAt(initial, options.rangeError), initial.time)!;
       this.estimate = anchor.estimate;
-      this.waypoints = corners(this.mapping.map.plan([this.estimate.x, this.estimate.y], GOAL, CLEARANCE));
-      if (this.waypoints.length < 2) throw Error('The lab scene did not yield a corner route');
+      const replay = options.replayRoute;
+      if (replay) {
+        this.mapping.map.assertRouteClearance(replay.points, replay.footprintRadiusMetres);
+        this.waypoints = corners(replay.points);
+        if (!this.waypoints.length || this.waypoints.length > 3) throw Error('Choose a route with up to three turning or goal waypoints.');
+      } else {
+        this.waypoints = corners(this.mapping.map.plan([this.estimate.x, this.estimate.y], GOAL, CLEARANCE));
+        if (this.waypoints.length < 2) throw Error('The lab scene did not yield a corner route');
+      }
     } catch (error) {
       throw new NavigationPlanError(error instanceof Error ? error.message : String(error));
     }
@@ -134,7 +144,10 @@ export class NavigationTrial {
       const stable = this.goalError() <= WAYPOINT_TOLERANCE && state.support.every(Boolean) &&
         tilt < .15 && Math.hypot(...state.root.linearVelocity) < .04;
       this.holdTicks = stable ? this.holdTicks + 1 : 0;
-      if (this.holdTicks * COUPLED_STEP >= HOLD_SECONDS) return this.finish(state, 'passed');
+      if (this.holdTicks * COUPLED_STEP >= HOLD_SECONDS) {
+        const missed = this.options.replayRoute && this.trueGoalError(state) > WAYPOINT_TOLERANCE;
+        return this.finish(state, missed ? 'goal-miss' : 'passed');
+      }
     }
     return this.finish(await this.gait.step(forward, yaw), phase);
   }
@@ -144,10 +157,16 @@ export class NavigationTrial {
     return Math.hypot(x - this.estimate.x, y - this.estimate.y);
   }
 
+  private trueGoalError(state: CoupledSnapshot) {
+    const [x,y] = this.waypoints.at(-1)!;
+    return Math.hypot(x-state.root.position[0],y-state.root.position[1]);
+  }
+
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
+      ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state)}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

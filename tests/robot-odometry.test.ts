@@ -1,5 +1,5 @@
 import {stressLidarReplay} from '../src/robotics/lidar-replay-stress';
-import {planReplayRoute, replayLidarTrace} from '../src/robotics/lidar-replay';
+import {planReplayRoute, prepareReplayNavigation, replayLidarTrace} from '../src/robotics/lidar-replay';
 import {it,expect} from 'vitest';
 import {LidarOdometry,type Pose2} from '../src/robotics/odometry';
 // Analytic intersections with an asymmetric room and internal wall segment.
@@ -126,4 +126,11 @@ it('plans with clearance on the replay map from either estimated endpoint',()=>{
  expect(()=>planReplayRoute(replay,'first',[2.5,2.5],.1)).toThrow(/observed clearance/);
  expect(()=>planReplayRoute(replay,'first',[.27,-.23],.05)).toThrow(/footprint radius/);
  expect(replay).toEqual(baseline);
+ expect(()=>prepareReplayNavigation(replay,[.27,-.23],.1)).toThrow(/level virtual LiDAR/);
+ const level=replayLidarTrace({...trace,sensors:trace.sensors.map(scan=>({...scan,placement:'level-root',
+  frame:{...scan.frame,position:[scan.frame.position[0],scan.frame.position[1],.135]}}))});
+ const execution=prepareReplayNavigation(level,[.125,-.125],.1);
+ expect(execution.initial).toEqual({x:0,y:0,yaw:0,roll:0});
+ expect(execution.route).toEqual(planReplayRoute(level,'first',[.125,-.125],.1));
+ expect(()=>prepareReplayNavigation(level,[.6,0],.1)).toThrow(/limited to 0.40/);
 });

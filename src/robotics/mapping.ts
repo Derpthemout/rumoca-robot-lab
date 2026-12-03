@@ -47,17 +47,31 @@ export class OccupancyMap {
     free.forEach(i=>{if(!hits.has(i))this.evidence[i]=Math.max(-20,this.evidence[i]-2);});
     hits.forEach(i=>{this.evidence[i]=Math.min(20,this.evidence[i]+6);});this.scans++;
   }
+  private footprintBlocked(x:number,y:number,radius:number,extent:number){
+    for(let dy=-extent;dy<=extent;dy++)for(let dx=-extent;dx<=extent;dx++){
+      // Include cells intersecting the footprint, including those beyond the map edge.
+      if(Math.hypot(Math.max(0,Math.abs(dx)-.5),Math.max(0,Math.abs(dy)-.5))*this.resolution>radius)continue;
+      if(!this.inside(x+dx,y+dy)||this.evidence[(y+dy)*this.size+x+dx]>=0)return true;
+    }
+    return false;
+  }
+  assertRouteClearance(points:Point2[],radius:number){
+    if(!Number.isFinite(radius)||radius<0||radius>.5)throw Error('Invalid route footprint radius');
+    const extent=Math.ceil(radius/this.resolution);
+    for(const point of points){
+      const [x,y]=this.cell(point);
+      if(!this.inside(x,y)||this.footprintBlocked(x,y,radius,extent)){
+        throw Error('Previewed route lacks observed clearance in the current scan.');
+      }
+    }
+  }
   /** Unknown and occupied cells are blocked, including the complete circular footprint. */
   plan(start:Point2,goal:Point2,radius=.1):Point2[]{
     if(![...start,...goal,radius].every(Number.isFinite)||radius<0||radius>.5)throw Error('Invalid route coordinates or radius');
     const a=this.cell(start),b=this.cell(goal);if(!this.inside(...a)||!this.inside(...b))throw Error('Route lies outside map');
     const blocked=new Uint8Array(this.evidence.length),n=Math.ceil(radius/this.resolution);
     for(let y=0;y<this.size;y++)for(let x=0;x<this.size;x++){
-      for(let dy=-n;dy<=n&&!blocked[y*this.size+x];dy++)for(let dx=-n;dx<=n;dx++){
-        // Include cells whose area intersects the footprint, not only their centers.
-        if(Math.hypot(Math.max(0,Math.abs(dx)-.5),Math.max(0,Math.abs(dy)-.5))*this.resolution>radius)continue;
-        if(!this.inside(x+dx,y+dy)||this.evidence[(y+dy)*this.size+x+dx]>=0){blocked[y*this.size+x]=1;break;}
-      }
+      blocked[y*this.size+x]=this.footprintBlocked(x,y,radius,n)?1:0;
     }
     const from=a[1]*this.size+a[0],to=b[1]*this.size+b[0];
     if(blocked[from]||blocked[to])throw Error('Start or goal lacks observed clearance. Capture more scans or choose a free location.');
