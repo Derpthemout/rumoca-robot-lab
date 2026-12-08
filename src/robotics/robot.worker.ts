@@ -1,3 +1,4 @@
+import {prepareDetourScenarios,runDetourScenarios} from './detour-scenarios';
 import {prepareObstacleScenarios,runObstacleScenarios} from './obstacle-scenarios';
 import {stressLidarReplay} from './lidar-replay-stress';
 import {prepareReplayNavigation,replayLidarTrace,type LidarReplayReport} from './lidar-replay';
@@ -97,6 +98,14 @@ async function execute(data:any){
     try {return await runObstacleScenarios(candidate,runtime.profile,infer,setup);}
     finally {candidate.free();}
   }
+  if(data.type==='runDetourScenarios'){
+    if(!lastLidarReplay)throw Error('Replay a reference walk first');
+    const setup=prepareDetourScenarios(lastLidarReplay);
+    const infer=await getReferencePolicy();
+    const candidate=await createCoupled(runtime.profile,true);
+    try {return await runDetourScenarios(candidate,runtime.profile,infer,setup);}
+    finally {candidate.free();}
+  }
   if(data.type==='startReplayRoute'){
     if(!coupled||!lastLidarReplay)throw Error('Open the coupled simulation and replay a trace first');
     if(!Array.isArray(data.goal)||data.goal.length!==2)throw Error('Invalid replay goal');
@@ -108,7 +117,7 @@ async function execute(data:any){
     let trial:NavigationTrial;
     try {
       const obstacle=injectObstacle?{position:route.points.at(-1)!,appearAtSeconds:.8}:undefined;
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle});
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,resumeAfterObstacle:data.resumeAfterObstacle===true});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

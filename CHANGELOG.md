@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added stop, replan and resume for coupled replay routes. Microduck keeps localizing while braking, can follow one observed detour to the original goal in the same physics episode, and stays stopped when the goal or detour lacks clearance.
+
 - Added an isolated six-case obstacle scenario runner with configurable block schedules, explicit insertion refusal, deterministic reports, and contact evidence from all active MuJoCo physics substeps.
 
 ## 2026-12-03

@@ -1,3 +1,4 @@
+import type {DetourScenariosReport} from './detour-scenarios';
 import type {ObstacleScenariosReport} from './obstacle-scenarios';
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
@@ -66,6 +67,7 @@ let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
 let replayRoute:ReplayRoute|undefined;
 let obstacleReport:ObstacleScenariosReport|undefined;
+let detourReport:DetourScenariosReport|undefined;
 let lidarStress:LidarReplayStressReport|undefined;
 type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'|'testObstacle'>;
 let coupledTrace:CoupledTraceSample[]=[];
@@ -128,6 +130,9 @@ function controls(){
     replayRoute.distanceMetres>.400001||lidarReplay?.scannerPlacement!=='level-root';
   $<HTMLButtonElement>('obstacleScenariosRun').disabled=replayPlanDisabled||!bundledProfile;
   $<HTMLButtonElement>('obstacleScenariosExport').disabled=busy||!obstacleReport;
+  $<HTMLButtonElement>('detourScenariosRun').disabled=replayPlanDisabled||!bundledProfile;
+  $<HTMLButtonElement>('detourScenariosExport').disabled=busy||!detourReport;
+  $<HTMLInputElement>('replayResume').disabled=$<HTMLButtonElement>('runReplayRoute').disabled;
   $<HTMLInputElement>('replayTestBlock').disabled=$<HTMLButtonElement>('runReplayRoute').disabled;
   $<HTMLButtonElement>('stressLidarReplay').disabled=$<HTMLButtonElement>('replayLidar').disabled;
   $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
@@ -290,7 +295,7 @@ function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|N
   coupledNavigation='navigation' in state?state.navigation:undefined;
   if(coupledNavigation){
     const nav=coupledNavigation;
-    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed',braking:'Braking for obstacle',blocked:'Stopped for obstacle','stop-failed':'Obstacle stop failed','insertion-rejected':'Obstacle placement refused'}[nav.phase];
+    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed',braking:'Braking for obstacle',blocked:'Stopped for obstacle','stop-failed':'Obstacle stop failed','insertion-rejected':'Obstacle placement refused','replan-refused':'Detour refused',resuming:'Resuming on detour'}[nav.phase];
     const progress=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm estimated goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
     $('walkStatus').textContent=progress;
     if(nav.replay)$('replayRunStatus').textContent=progress+' · '+(nav.replay.trueGoalErrorMetres*100).toFixed(2)+' cm true goal error';
@@ -613,6 +618,9 @@ function clearObstacleScenarios(){
   obstacleReport=undefined;
   $('obstacleScenariosStatus').textContent='';
 }
+function clearDetourScenarios(){
+  detourReport=undefined;$('detourScenariosStatus').textContent='';
+}
 function clearReplayRoute(){
   replayRoute=undefined;
   $('replayRouteStatus').textContent='';
@@ -632,6 +640,7 @@ function clearLidarStress(){
 $<HTMLInputElement>('replayFile').onchange=()=>{
   lidarReplay=undefined;
   clearObstacleScenarios();
+  clearDetourScenarios();
   clearReplayRoute();
   clearLidarStress();
   $('replayStatus').textContent='';
@@ -641,6 +650,7 @@ $<HTMLInputElement>('replayFile').onchange=()=>{
 $('replayLidar').onclick=()=>action(async()=>{
   lidarReplay=undefined;
   clearObstacleScenarios();
+  clearDetourScenarios();
   clearReplayRoute();
   $('replayMap').hidden=true;
   $('replayStatus').textContent='Replaying LiDAR scans…';
@@ -687,6 +697,7 @@ $('runReplayRoute').onclick=()=>action(async()=>{
     const result:NavigationSnapshot&{info:CoupledModelInfo}=await call('startReplayRoute',{
       goal:replayRoute.requestedGoal,radius:replayRoute.footprintRadiusMetres,
       injectObstacle:$<HTMLInputElement>('replayTestBlock').checked,
+      resumeAfterObstacle:$<HTMLInputElement>('replayResume').checked,
     });
     coupledInfo=result.info;
     displayCoupled(result,true);
@@ -706,6 +717,20 @@ $('obstacleScenariosRun').onclick=()=>action(async()=>{
 });
 $('obstacleScenariosExport').onclick=()=>{
   if(obstacleReport)download('microduck-obstacle-scenarios.json',JSON.stringify(obstacleReport,null,2));
+};
+$('detourScenariosRun').onclick=()=>action(async()=>{
+  clearDetourScenarios();
+  const status=$('detourScenariosStatus');
+  status.textContent='Running isolated detour scenarios…';
+  try {
+    const report:DetourScenariosReport=await call('runDetourScenarios');
+    detourReport=report;
+    const matched=report.results.filter(result=>result.matches).length;
+    status.textContent=`${matched}/${report.results.length} expected outcomes matched.`;
+  } catch(error) {status.textContent=error instanceof Error?error.message:String(error);}
+});
+$('detourScenariosExport').onclick=()=>{
+  if(detourReport)download('microduck-detour-scenarios.json',JSON.stringify(detourReport,null,2));
 };
 $<HTMLInputElement>('lidarStressSeed').onchange=()=>{clearLidarStress();controls();};
 $('stressLidarReplay').onclick=()=>action(async()=>{

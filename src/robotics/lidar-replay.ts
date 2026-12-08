@@ -118,12 +118,12 @@ export type ReplayRoute = ReturnType<typeof planReplayRoute>;
 
 
 /** First execution milestone uses the same virtual scan rig and a known starting pose. */
-export function prepareReplayNavigation(report: LidarReplayReport, goal: Point2, radius: number) {
+export function prepareReplayNavigation(report: LidarReplayReport, goal: Point2, radius: number, limit=.40) {
   if (report.scannerPlacement !== 'level-root' || Math.abs((report.map.height ?? 0) - .135) > 1e-6) {
     throw Error('Record the coupled level virtual LiDAR to run a replay route.');
   }
   const route = planReplayRoute(report, 'first', goal, radius);
-  if (route.distanceMetres > .400001) throw Error('Coupled replay routes are limited to 0.40 m.');
+  if (route.distanceMetres > limit+1e-6) throw Error(`Coupled replay routes are limited to ${limit.toFixed(2)} m.`);
   const {x,y,yaw} = report.map.history[0].estimate;
   return {route, initial:{x,y,yaw,roll:0}};
 }

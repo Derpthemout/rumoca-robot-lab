@@ -1,3 +1,4 @@
+import {planObservedDetour} from '../src/robotics/replay-obstacle';
 import {it,expect} from 'vitest';
 import {OccupancyMap,type PlanarScan} from '../src/robotics/mapping';
 const scan=():PlanarScan=>({kind:'lidar',frame:{position:[0,0,.2],rotation:[1,0,0,0,1,0,0,0,1]},ranges:Array(128).fill(null),maxRange:2});
@@ -67,4 +68,18 @@ it('rechecks every waypoint footprint against a fresh map',()=>{
  map.evidence[y*map.size+x]=0;
  expect(()=>map.assertRouteClearance(points,.1)).toThrow(/current scan/);
  expect(()=>map.assertRouteClearance(points,.01)).not.toThrow();
+});
+
+
+it('refuses an occupied goal and forbids shortcuts through unknown or sealed space',()=>{
+ const map=new OccupancyMap();map.evidence.fill(-2);
+ const start:[number,number]=[-.2,0],goal:[number,number]=[.2,0];
+ const [gx,gy]=map.cell(goal),[barrier]=map.cell([0,0]);
+ map.evidence[gy*map.size+gx]=5;
+ expect(()=>planObservedDetour(map,start,goal,.1)).toThrow(/Original goal/);
+ map.evidence[gy*map.size+gx]=-2;
+ for(const evidence of [0,5]){
+  for(let y=0;y<map.size;y++)map.evidence[y*map.size+barrier]=evidence;
+  expect(()=>planObservedDetour(map,start,goal,.1)).toThrow(/No detour through observed free space/);
+ }
 });

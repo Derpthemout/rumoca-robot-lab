@@ -180,6 +180,12 @@ Record and replay the reference walk from its default starting pose using the le
 
 The report compares the result with the expected outcome and includes goal error, stop and detection times, contact counts for every 2 ms physics substep while the block is active, and sampled minimum root-to-box distance. That distance is a horizontal measure from the root, separate from contact evidence. The fixtures use the ideal level scanner and a static lab with one collidable block per case.
 
+### Stop, replan and resume
+
+Enable **Try one detour if the route becomes blocked** before running a replay route. Microduck brakes with the same stable-stop criteria while LiDAR continues to update its estimated pose and occupancy map. Once stopped, it plans from the latest estimate to the original snapped goal. The planner adds 2.5 cm of footprint margin where possible, checks sampled cells along each shortcut, and caps the grid path at 80 cm and six controller waypoints. The gait and MuJoCo clock continue in the same episode. A blocked or unknown goal, insufficient clearance at the stop, or a missing route leaves the robot stopped with a reason. A second obstruction triggers another stop without another detour.
+
+Use **Run detour scenarios** after replaying the bundled reference walk to try three intermediate block placements and a blocked goal in a separate MuJoCo instance. Export the report for the detour waypoints, stop time, number of scans fused during braking, goal hold, true goal error, and contact substep counts. The reference detour fixture permits an initial path up to 50 cm. It uses the ideal level scanner and the same static lab and walking policy as replay navigation.
+
 ### Stress test a LiDAR trace
 
 With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.

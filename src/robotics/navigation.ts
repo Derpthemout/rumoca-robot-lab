@@ -7,7 +7,7 @@ import {OccupancyMap, type Point2} from './mapping';
 import type {Pose2} from './odometry';
 import type {RobotProfile} from './model';
 import {levelLidarFrame, sampleSensor} from './sensors';
-import {blockingRouteHit} from './replay-obstacle';
+import {blockingRouteHit,planObservedDetour,smoothObservedDetour} from './replay-obstacle';
 import {readOrientation} from './standing';
 import {ReferenceGait, type GaitInference} from './walking';
 
@@ -56,9 +56,13 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming';
 export interface ScheduledObstacle {position:Point2;appearAtSeconds:number}
 interface Obstruction {detectedAtSeconds:number;hit:Point2}
+interface Detour {
+  stoppedAtSeconds:number; detectedAtSeconds:number; newScansDuringBrake:number;
+  startEstimate:Pose2; points:Point2[]; waypoints:Point2[]; footprintRadiusMetres:number;
+}
 interface ObstacleTrial {appearedAtSeconds:number;robotContactFrames:number;minimumRootClearanceMetres:number}
 export interface NavigationStatus {
   phase: RoutePhase;
@@ -71,7 +75,8 @@ export interface NavigationStatus {
   holdTime: number;
   detail?: string;
   replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
-    brakingHoldSeconds:number; insertionClearanceMetres?:number};
+    brakingHoldSeconds:number; insertionClearanceMetres?:number;
+    detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -81,6 +86,7 @@ interface NavigationOptions {
   rangeError?: () => number;
   replayRoute?: ReplayRoute;
   obstacle?:ScheduledObstacle;
+  resumeAfterObstacle?:boolean;
 }
 
 export class NavigationTrial {
@@ -88,9 +94,11 @@ export class NavigationTrial {
   private obstruction:Obstruction|undefined;
   private obstacleTrial:ObstacleTrial|undefined;
   private brakeHoldTicks=0;
+  private detour:Detour|undefined;
+  private scansAtDetection=0;
   private insertionClearanceMetres:number|undefined;
   private readonly mapping = new MappingSession(new OccupancyMap());
-  private readonly waypoints: Point2[];
+  private waypoints: Point2[];
   private current: NavigationSnapshot;
   private scanTick = 0;
   private visited = 0;
@@ -151,15 +159,19 @@ export class NavigationTrial {
         return this.finish(state,'stop-failed','Microduck contacted the test block.');
       }
     }
-    if (this.scanTick++ % SCAN_TICKS === 0 && !this.obstruction) {
+    if (this.scanTick++ % SCAN_TICKS === 0 && (!this.obstruction || this.options.resumeAfterObstacle)) {
       try {
         const observation=scanAt(state,this.options.rangeError);
         const scan = this.mapping.integrate(observation, state.time)!;
         this.estimate = scan.estimate;
         this.localizationError = scan.positionError;
-        if(route){
+        if(route&&!this.obstruction){
           const hit=blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
-          if(hit)this.obstruction={detectedAtSeconds:state.time,hit};
+          if(hit){
+            this.obstruction={detectedAtSeconds:state.time,hit};
+            this.scansAtDetection=this.mapping.history.length;
+            this.brakeHoldTicks=0;
+          }
         }
       } catch (error) {
         return this.finish(state, 'tracking-lost', String(error));
@@ -171,7 +183,12 @@ export class NavigationTrial {
     if(this.obstruction){
       const stable=state.support.every(Boolean)&&tilt<.15&&Math.hypot(...state.root.linearVelocity)<.04;
       this.brakeHoldTicks=stable?this.brakeHoldTicks+1:0;
-      if(this.brakeHoldTicks*COUPLED_STEP>=BRAKE_HOLD_SECONDS)return this.finish(state,'blocked');
+      if(this.brakeHoldTicks*COUPLED_STEP>=BRAKE_HOLD_SECONDS){
+        if(this.options.resumeAfterObstacle&&route&&!this.detour){
+          return this.resume(state,route,this.obstruction);
+        }
+        return this.finish(state,'blocked',this.detour?'The detour is obstructed.':undefined);
+      }
       if(state.time-this.obstruction.detectedAtSeconds>=BRAKE_TIMEOUT-1e-9){
         return this.finish(state,'stop-failed','Microduck did not settle within two seconds.');
       }
@@ -210,6 +227,31 @@ export class NavigationTrial {
     return this.finish(await this.gait.step(forward, yaw), phase);
   }
 
+  private resume(state:CoupledSnapshot,route:ReplayRoute,obstruction:Obstruction){
+    const newScansDuringBrake=this.mapping.history.length-this.scansAtDetection;
+    try {
+      if(!newScansDuringBrake)throw Error('No fresh LiDAR scans while braking.');
+      const startEstimate={...this.estimate};
+      // Leave margin for grid snapping and the gait's lateral displacement while turning.
+      const radius=Math.min(.5,route.footprintRadiusMetres+.025);
+      const start:Point2=[startEstimate.x,startEstimate.y];
+      const points=planObservedDetour(this.mapping.map,start,route.points.at(-1)!,radius);
+      const waypoints=smoothObservedDetour(this.mapping.map,start,points,radius);
+      if(!waypoints.length||waypoints.length>6)throw Error('Detour requires more than six waypoints or has no motion.');
+      this.detour={stoppedAtSeconds:state.time,detectedAtSeconds:obstruction.detectedAtSeconds,newScansDuringBrake,
+        startEstimate,points,waypoints,footprintRadiusMetres:radius};
+      this.waypoints=waypoints;
+      this.visited=0;
+      this.holdTicks=0;
+      this.turning=false;
+      this.stopUntil=state.time;
+      this.obstruction=undefined;
+      return this.finish(state,'resuming');
+    } catch(error) {
+      return this.finish(state,'replan-refused',error instanceof Error?error.message:String(error));
+    }
+  }
+
   private obstacleClearance(state:CoupledSnapshot,[x,y]:Point2){
     return Math.hypot(Math.max(0,Math.abs(state.root.position[0]-x)-replayObstacleSize[0]/2),
       Math.max(0,Math.abs(state.root.position[1]-y)-replayObstacleSize[1]/2));
@@ -226,12 +268,14 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
         obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial},
-        brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres}} : {}),
+        brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres,
+        contactSubsteps:this.sim.obstacleSubstepEvidence().contactSubsteps,detour:this.detour,
+        liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

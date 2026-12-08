@@ -206,3 +206,19 @@ The production Edge run matched all six predeclared outcomes on the reference re
 
 - Both completed cases held their goals for 2 seconds. All three blocked cases detected the block on the scan at its insertion time and completed a continuous 0.5-second brake hold within the 2-second deadline. Minimum sampled planar root-to-box clearances in the blocked cases were 10.01 cm, 13.31 cm and 13.22 cm. Each active block trial inspected every 2 ms physics constraint solve after placement, with separate observations at 20 ms boundaries. Planar root distance is separate from contact evidence and does not represent full-body clearance.
 - All 30 targeted coupled, odometry, mapping and route tests passed. A deliberate penetration produced contact in the MuJoCo substep counter, and reset cleared the counter. TypeScript and the production Vite build passed. Reproduce with `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist`. Initial pose and scanner calibration are idealized, and these fixtures cover one static lab and a single scripted block per case.
+
+
+## Stop, replan and resume — 2026-12-08
+
+The browser used the level-LiDAR replay of the bundled reference walk to plan a 45 cm route to the snapped goal `(0.025, -0.425)` m. Each case stopped under the existing 0.5-second continuous hold rule, continued fusing live scans during braking, and took its next action in the same physics episode. The three successful cases used a 12.5 cm planning radius and the 10 cm live obstacle corridor. The original 3.8 cm goal tolerance, two-second goal hold and 22-second route deadline were preserved.
+
+| Block center (m), insertion time | Result | Simulated time | True goal error | Active contact substeps / checked |
+| --- | --- | ---: | ---: | ---: |
+| `(0.05, -0.175)`, 0.50 s | Reached goal | 19.74 s | 2.74 cm | 0 / 9,620 |
+| `(-0.045, -0.21)`, 0.70 s | Reached goal | 12.34 s | 2.12 cm | 0 / 5,820 |
+| `(0.10, -0.205)`, 0.80 s | Reached goal | 16.54 s | 2.13 cm | 0 / 7,870 |
+| `(0.025, -0.425)`, 0.70 s | Stopped with goal clearance refusal | 1.50 s | Not applicable | 0 / 400 |
+
+The three passes fused 5, 8 and 8 scans during braking. The runner checked continuity on every step and the interactive trace remained identical before and after. Planner tests separately rejected a blocked goal, a shortcut across unknown cells and a route sealed by occupied cells. Ideal scanner geometry, known starting placement, and a scripted collidable obstacle remain simulation assumptions. These results establish contact outcomes for the listed cases, not full-body clearance.
+
+All 32 targeted coupled, detour, odometry, mapping and route tests passed, along with TypeScript, the production Vite build and the Edge smoke test. Run `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` to reproduce.

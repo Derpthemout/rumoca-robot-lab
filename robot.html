@@ -94,11 +94,16 @@
 <div class="row"><button id="planReplayRoute" disabled>Preview route</button><button id="runReplayRoute" disabled>Run coupled route</button></div>
 <p class="note">Run a route up to 40 cm from the first position of a level virtual LiDAR recording. The trial resets Microduck to that starting pose.</p>
 <label class="toggle"><input id="replayTestBlock" type="checkbox" disabled>Add a test block at the goal after 0.8 s</label>
+<label class="toggle"><input id="replayResume" type="checkbox" disabled>Try one detour if the route becomes blocked</label>
 <p id="replayRouteStatus" role="status"></p><p id="replayRunStatus" role="status"></p>
 <h4>Obstacle scenarios</h4>
 <p class="note">Replay the reference walk from its default start to test six obstacle conditions in a separate simulation.</p>
 <div class="row"><button id="obstacleScenariosRun" disabled>Run obstacle scenarios</button><button id="obstacleScenariosExport" disabled>Export scenario report</button></div>
 <p id="obstacleScenariosStatus" role="status"></p>
+<h4>Detour scenarios</h4>
+<p class="note">Replay the reference walk to test stopping, replanning and resuming around three intermediate obstacles, plus a blocked goal.</p>
+<div class="row"><button id="detourScenariosRun" disabled>Run detour scenarios</button><button id="detourScenariosExport" disabled>Export detour report</button></div>
+<p id="detourScenariosStatus" role="status"></p>
 <h4>LiDAR stress test</h4>
 <p class="note">Compare the recorded scan ranges with synthetic noise and missed returns.</p>
 <label for="lidarStressSeed">Stress test seed</label><input id="lidarStressSeed" type="number" min="0" max="4294967295" step="1" value="42" disabled>

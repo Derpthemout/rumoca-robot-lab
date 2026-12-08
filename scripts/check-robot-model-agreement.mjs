@@ -199,12 +199,22 @@ try {
   assert.equal(scenarios.passed,true,JSON.stringify(scenarios.results,null,2));
   assert.deepEqual(await runScenarios(),scenarios);
   assert.deepEqual(await exportTrace(),interactiveBeforeBatch);
+  await page.locator('#detourScenariosRun').click();
+  await page.waitForFunction(()=>!document.querySelector('#detourScenariosStatus').textContent.startsWith('Running'),{}, {timeout:120000});
+  assert.match(await page.locator('#detourScenariosStatus').innerText(),/expected outcomes matched/);
+  const detourDownload=page.waitForEvent('download');
+  await page.locator('#detourScenariosExport').click();
+  const detourScenarios=JSON.parse(await readFile(await(await detourDownload).path(),'utf8'));
+  assert.equal(detourScenarios.passed,true,JSON.stringify(detourScenarios.results,null,2));
+  assert.equal(detourScenarios.results.filter(result=>result.actual==='passed').length,3);
+  assert.deepEqual(await exportTrace(),interactiveBeforeBatch);
+
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -213,6 +223,7 @@ try {
       localizationErrorMetres:outcome.localizationError, holdSeconds:outcome.holdTime},
     obstacleStop: {phase:blocked.phase, ...obstacle, ...obstruction, stoppedAtSeconds:blockedTrace.samples.at(-1).time},
     obstacleScenarios:scenarios,
+    detourScenarios,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {
