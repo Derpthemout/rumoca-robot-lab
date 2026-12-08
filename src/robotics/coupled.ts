@@ -91,6 +91,9 @@ export class CoupledMicroduck {
   private readonly gyroAddress: number;
   private readonly obstacleGeom:number;
   private readonly obstacleMocap:number;
+  private obstacleActive=false;
+  private checkedObstacleSubsteps=0;
+  private obstacleContactSubsteps=0;
 
   static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false) {
     const vfs = new engine.MjVFS();
@@ -191,6 +194,9 @@ export class CoupledMicroduck {
   private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement) {
     const {data, model, engine} = this;
     engine.mj_resetData(model, data);
+    this.obstacleActive=false;
+    this.checkedObstacleSubsteps=0;
+    this.obstacleContactSubsteps=0;
     if (placement) data.qpos.set([placement.x, placement.y], this.rootPosition);
     data.qpos[this.rootPosition + 2] = height;
     const yaw = placement?.yaw ?? 0;
@@ -212,8 +218,36 @@ export class CoupledMicroduck {
   placeReplayObstacle(x:number,y:number){
     if(this.obstacleMocap<0||![x,y].every(Number.isFinite))throw Error('Invalid replay obstacle placement');
     this.data.mocap_pos.set([x,y,replayObstacleSize[2]/2],this.obstacleMocap*3);
+    this.obstacleActive=true;
     this.engine.mj_forward(this.model,this.data);
     return this.snapshot();
+  }
+
+  obstacleSubstepEvidence(){
+    return {checkedSubsteps:this.checkedObstacleSubsteps,contactSubsteps:this.obstacleContactSubsteps};
+  }
+
+  private checkObstacleSubstep(){
+    this.checkedObstacleSubsteps++;
+    if(!this.data.ncon)return;
+    const contacts=this.data.contact;
+    try {
+      const bodyIds=this.model.geom_bodyid;
+      for(let i=0;i<contacts.size();i++){
+        const contact=contacts.get(i);
+        if(!contact)continue;
+        try {
+          if(contact.efc_address>=0&&this.isRobotObstacleContact(contact.geom1,contact.geom2,bodyIds)){
+            this.obstacleContactSubsteps++;
+            break;
+          }
+        } finally {contact.delete();}
+      }
+    } finally {contacts.delete();}
+  }
+
+  private isRobotObstacleContact(a:number,b:number,bodyIds:Int32Array){
+    return (a===this.obstacleGeom&&bodyIds[b]>0)||(b===this.obstacleGeom&&bodyIds[a]>0);
   }
 
   setCommand(q: number[]) {
@@ -224,7 +258,11 @@ export class CoupledMicroduck {
   step() {
     const {engine, model, data} = this;
     const expected = data.time + COUPLED_STEP;
-    for (let i = 0; i < SUBSTEPS; i++) engine.mj_step(model, data);
+    for (let i = 0; i < SUBSTEPS; i++) {
+      engine.mj_step(model, data);
+      // mj_step leaves the contacts of this constraint solve available until the next solve.
+      if(this.obstacleActive)this.checkObstacleSubstep();
+    }
     if (Math.abs(data.time - expected) > 1e-8) throw Error('MuJoCo simulation time reset unexpectedly');
     // mj_step integrates qpos after computing transforms. Refresh derived state at the new time.
     engine.mj_forward(model, data);
@@ -262,7 +300,7 @@ export class CoupledMicroduck {
             if (contact.efc_address < 0) continue;
             const a = contact.geom1, b = contact.geom2;
             if (bodyIds[a] === 0 || bodyIds[b] === 0) sceneContacts++;
-            if((a===this.obstacleGeom&&bodyIds[b]>0)||(b===this.obstacleGeom&&bodyIds[a]>0))robotObstacleContacts++;
+            if(this.isRobotObstacleContact(a,b,bodyIds))robotObstacleContacts++;
             const sole = this.soles.indexOf(a === this.floor ? b : b === this.floor ? a : -1);
             if (sole >= 0) support[sole] = true;
           } finally {

@@ -16,13 +16,13 @@ export const WAYPOINT_TOLERANCE = .038;
 const CLEARANCE = .1;
 // Leave room for settling drift inside the unchanged final goal tolerance.
 const FINAL_APPROACH_RADIUS = .025;
-const HOLD_SECONDS = 2;
+export const HOLD_SECONDS = 2;
 const TRIAL_TIMEOUT = 22;
 const STOP_DWELL = .47;
 const SCAN_TICKS = 5;
-const OBSTACLE_APPEARS_AT=.8;
-const BRAKE_HOLD_SECONDS=.5;
-const BRAKE_TIMEOUT=2;
+
+export const BRAKE_HOLD_SECONDS=.5;
+export const BRAKE_TIMEOUT=2;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Shared scene geometry. The ideal horizontal scanner has fixed height and follows root XY/yaw.
@@ -56,7 +56,8 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected';
+export interface ScheduledObstacle {position:Point2;appearAtSeconds:number}
 interface Obstruction {detectedAtSeconds:number;hit:Point2}
 interface ObstacleTrial {appearedAtSeconds:number;robotContactFrames:number;minimumRootClearanceMetres:number}
 export interface NavigationStatus {
@@ -69,7 +70,8 @@ export interface NavigationStatus {
   localizationError: number;
   holdTime: number;
   detail?: string;
-  replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial};
+  replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
+    brakingHoldSeconds:number; insertionClearanceMetres?:number};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -78,7 +80,7 @@ interface NavigationOptions {
   initial?: StandingPlacement & {roll: number};
   rangeError?: () => number;
   replayRoute?: ReplayRoute;
-  injectObstacle?:boolean;
+  obstacle?:ScheduledObstacle;
 }
 
 export class NavigationTrial {
@@ -86,6 +88,7 @@ export class NavigationTrial {
   private obstruction:Obstruction|undefined;
   private obstacleTrial:ObstacleTrial|undefined;
   private brakeHoldTicks=0;
+  private insertionClearanceMetres:number|undefined;
   private readonly mapping = new MappingSession(new OccupancyMap());
   private readonly waypoints: Point2[];
   private current: NavigationSnapshot;
@@ -98,6 +101,11 @@ export class NavigationTrial {
   private localizationError = 0;
 
   constructor(private readonly sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
+    const obstacle=options.obstacle;
+    if(obstacle&&(!options.replayRoute||!Number.isFinite(obstacle.appearAtSeconds)||obstacle.appearAtSeconds<0||
+      obstacle.appearAtSeconds>=TRIAL_TIMEOUT||!obstacle.position.every(Number.isFinite))){
+      throw Error('Invalid obstacle schedule');
+    }
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
     this.mapping.reset('estimated');
     const initial = this.gait.snapshot();
@@ -125,20 +133,21 @@ export class NavigationTrial {
     if (this.current.navigation.done) return this.current;
     let state = this.gait.snapshot();
     const route=this.options.replayRoute;
-    if(this.options.injectObstacle&&route&&!this.obstacleTrial&&state.time>=OBSTACLE_APPEARS_AT-1e-9){
-      const goal=route.points.at(-1)!;
-      if(this.obstacleClearance(state,goal)<.09){
-        return this.finish(state,'stop-failed','The test block would appear too close to Microduck.');
+    const obstacle=this.options.obstacle;
+    if(obstacle&&!this.obstacleTrial&&state.time>=obstacle.appearAtSeconds-1e-9){
+      this.insertionClearanceMetres=this.obstacleClearance(state,obstacle.position);
+      if(this.insertionClearanceMetres<.09){
+        return this.finish(state,'insertion-rejected','The test block would appear too close to Microduck.');
       }
-      state=this.sim.placeReplayObstacle(...goal);
-      this.obstacleTrial={appearedAtSeconds:state.time,robotContactFrames:0,minimumRootClearanceMetres:Infinity};
+      state=this.sim.placeReplayObstacle(...obstacle.position);
+      this.obstacleTrial={appearedAtSeconds:state.time,robotContactFrames:0,minimumRootClearanceMetres:this.insertionClearanceMetres};
     }
     if(this.obstacleTrial&&state.testObstacle){
       const [x,y]=state.testObstacle.position;
       this.obstacleTrial.minimumRootClearanceMetres=Math.min(this.obstacleTrial.minimumRootClearanceMetres,
         this.obstacleClearance(state,[x,y]));
-      if(state.testObstacle.robotContacts){
-        this.obstacleTrial.robotContactFrames++;
+      if(state.testObstacle.robotContacts)this.obstacleTrial.robotContactFrames++;
+      if(state.testObstacle.robotContacts||this.sim.obstacleSubstepEvidence().contactSubsteps){
         return this.finish(state,'stop-failed','Microduck contacted the test block.');
       }
     }
@@ -217,11 +226,12 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
-        obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial}}} : {}),
+        obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial},
+        brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

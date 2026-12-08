@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- Added an isolated six-case obstacle scenario runner with configurable block schedules, explicit insertion refusal, deterministic reports, and contact evidence from all active MuJoCo physics substeps.
+
 ## 2026-12-03
 
 - Added live LiDAR obstacle stopping for coupled replay routes, with a collidable test block, a stable-stop check, and detection and contact evidence in the exported trace.

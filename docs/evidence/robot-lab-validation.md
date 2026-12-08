@@ -189,3 +189,20 @@ All 21 odometry, mapping and coupled tests passed, along with TypeScript, the pr
 - The optional 8 by 8 by 24 cm test block shares its position between MuJoCo, the browser view and the ideal scanner. It is added at the snapped goal after 0.8 simulated seconds, subject to a placement clearance check. A dedicated MuJoCo test demonstrated that the block generates actual robot contacts and resets out of the scene.
 - On the 25 cm replay route, production headless Edge detected the new block at 0.80 s and reported a settled stop at 1.58 s. The minimum sampled planar root-to-box clearance was 10.01 cm. No 20 ms recorded state showed robot contact with the block. The unobstructed run still passed in 7.36 s with 1.52 cm true goal error. Neither run reported browser errors.
 - All 30 targeted tests passed and the production build passed. Run `node scripts/check-robot-model-agreement.mjs <production-output-directory>` to reproduce. Evidence covers one scripted obstruction in an ideal level scan, and sampled root clearance does not measure full-body clearance.
+
+
+## Obstacle scenario runner — 2026-12-08
+
+The production Edge run matched all six predeclared outcomes on the reference replay route with the pinned VelStand ONNX policy, MuJoCo 4.0.1, and the Rumoca geometry agreement check. Two consecutive JSON reports were identical. Before and after the batches, the interactive coupled simulation trace exports were identical.
+
+| Scenario | Expected and observed | Simulated time | Goal error or braking duration | Contact substeps / checked |
+| --- | --- | ---: | ---: | ---: |
+| Unobstructed | Passed | 7.36 s | 1.52 cm | 0 / 0 |
+| Outside corridor | Passed | 7.26 s | 2.34 cm | 0 / 3,330 |
+| Block at goal, 0.80 s | Stable stop | 1.58 s | 0.78 s | 0 / 390 |
+| Block south of goal, 0.70 s | Stable stop | 1.44 s | 0.74 s | 0 / 370 |
+| Block east of goal, 0.90 s | Stable stop | 1.66 s | 0.76 s | 0 / 380 |
+| Unsafe insertion | Refused before spawn | 0.60 s | 0 cm insertion clearance | 0 / 0 |
+
+- Both completed cases held their goals for 2 seconds. All three blocked cases detected the block on the scan at its insertion time and completed a continuous 0.5-second brake hold within the 2-second deadline. Minimum sampled planar root-to-box clearances in the blocked cases were 10.01 cm, 13.31 cm and 13.22 cm. Each active block trial inspected every 2 ms physics constraint solve after placement, with separate observations at 20 ms boundaries. Planar root distance is separate from contact evidence and does not represent full-body clearance.
+- All 30 targeted coupled, odometry, mapping and route tests passed. A deliberate penetration produced contact in the MuJoCo substep counter, and reset cleared the counter. TypeScript and the production Vite build passed. Reproduce with `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist`. Initial pose and scanner calibration are idealized, and these fixtures cover one static lab and a single scripted block per case.

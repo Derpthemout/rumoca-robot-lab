@@ -174,6 +174,12 @@ Replay routes check live LiDAR hits against the corridor to the remaining waypoi
 
 To reproduce the test, preview the default replay route, enable **Add a test block at the goal after 0.8 s**, and select **Run coupled route**. The 8 by 8 by 24 cm collidable block appears at the snapped goal after 0.8 simulated seconds. This option requires a route at least 20 cm long. The trace records the block position, sampled robot contacts and minimum planar distance from the simulated root to the block. Those measurements describe the simulated test. Obstacle detection relies on the fixed-height virtual LiDAR and the estimated pose. The trial ends at the stop and leaves rerouting for a later objective.
 
+### Run the obstacle scenarios
+
+Record and replay the reference walk from its default starting pose using the level virtual LiDAR. In **Replay recorded LiDAR**, select **Run obstacle scenarios**, then **Export scenario report**. The runner uses the reference 25 cm path and an independent MuJoCo instance. It runs six fixed cases covering an unobstructed route, an off-route block, three on-route blocks at different positions and times, and an unsafe insertion. Each case resets the model and walking controller before the trial.
+
+The report compares the result with the expected outcome and includes goal error, stop and detection times, contact counts for every 2 ms physics substep while the block is active, and sampled minimum root-to-box distance. That distance is a horizontal measure from the root, separate from contact evidence. The fixtures use the ideal level scanner and a static lab with one collidable block per case.
+
 ### Stress test a LiDAR trace
 
 With the same trace selected under **Replay recorded LiDAR**, choose a seed and select **Run stress test**. The five conditions compare the recording as captured, uniform range noise up to 5 mm in either direction, 20% missed returns, both errors together, and 95% missed returns. Each condition starts with the same recorded anchor scan. Comparing the last tracked time and position error shows whether a condition followed the whole walk or stopped early. Use **Export stress report** for the exact values, range counts and tracking failure details.

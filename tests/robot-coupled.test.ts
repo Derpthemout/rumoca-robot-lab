@@ -50,7 +50,11 @@ it('uses a real collidable replay obstacle and parks it on reset',()=>{
     expect(candidate.reset({height:.22,roll:0}).testObstacle).toBeUndefined();
     const blocked=candidate.placeReplayObstacle(0,0);
     expect(blocked.testObstacle?.robotContacts).toBeGreaterThan(0);
+    candidate.step();
+    expect(candidate.obstacleSubstepEvidence().checkedSubsteps).toBe(10);
+    expect(candidate.obstacleSubstepEvidence().contactSubsteps).toBeGreaterThan(0);
     expect(candidate.reset({height:.22,roll:0}).testObstacle).toBeUndefined();
+    expect(candidate.obstacleSubstepEvidence()).toEqual({checkedSubsteps:0,contactSubsteps:0});
   } finally {candidate.free();}
 },60000);
 
