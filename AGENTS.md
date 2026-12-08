@@ -1,3 +1,26 @@
+# Rumoca Robot Lab workflow
+
+Read [Handoff.md](Handoff.md), [CHANGELOG.md](CHANGELOG.md), and the
+[validation notes](docs/evidence/robot-lab-validation.md) before continuing a
+roadmap objective. Check the working tree and recent commits before choosing
+work. Preserve unrelated changes, including edits in Modelica submodules.
+
+- Implement one independently verifiable simulation objective at a time. Run
+  targeted tests, TypeScript, the production build, and browser verification
+  when the objective affects the browser. Record measured outcomes and limits
+  in the validation notes, and update the changelog.
+- Keep verified objectives in separate signed-off commits. For this fork,
+  inspect the remote and push completed work to `publish/main`. `origin` is
+  the upstream SLAM Web repository. Avoid force-pushing or staging unrelated
+  changes.
+- Keep Rumoca responsible for generated Modelica, kinematics and geometry
+  checks. MuJoCo supplies coupled dynamics and contacts. ONNX executes
+  policies. Simulation results give evidence for the documented fixtures.
+- When pausing, update `Handoff.md` with the latest verified implementation
+  commit, publish status, exact tests and failures, and the next action. Keep
+  unfinished code local. If the user signals low usage, pause without starting
+  another test or build.
+
 # Local build storage
 
 Put temporary builds, build checkouts, dependency caches and regenerable
