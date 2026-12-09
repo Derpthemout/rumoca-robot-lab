@@ -243,6 +243,10 @@ Microduck legs have hip yaw, roll and pitch, knee and ankle pitch, but no ankle 
 
 Under **Push recovery policy**, **Run push recovery** compares the stance controller with and without the trained residual policy (`public/robots/push-recovery-policy.onnx`, identical to the evidence copy). It uses the first ten frozen held-out pushes and runs them in a separate MuJoCo instance, so the interactive simulation and its recording are unchanged. **Export recovery report** saves the per-push outcomes and summaries.
 
+### Stepping push recovery
+
+`RecoveryEnvironment.runStepping` keeps the stance controller until the IMU reports a disturbance, after 0.3 s: horizontal gyro rate above 0.6 rad/s or tilt above 0.07 rad (`STEPPING_TRIGGER`). The pinned VelStand gait policy then takes over with a zero velocity command for the rest of the episode. The push itself is never given to the controller. **Run push recovery** in the robot lab includes stepping alongside the other two controllers. The held-out record is `docs/evidence/push-recovery/stepping-report.json`.
+
 ### Rumoca geometry check for coupled simulation
 
 Opening a coupled model now checks all 22 link/site frames against the existing Rumoca Modelica tree at three joint configurations. The check accounts for the free root's translation and rotation. The model status shows **Rumoca geometry checked (3 poses)** after success. A position discrepancy over 1 micrometre or a rotation-matrix element discrepancy over 1e-6 blocks that coupled instance with a geometry-mismatch error. Trace and navigation-benchmark exports include `model.modelAgreement`. The checks use a new coupled instance and leave the current joint-lab episode unchanged.

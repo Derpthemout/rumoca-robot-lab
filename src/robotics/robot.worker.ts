@@ -105,7 +105,7 @@ async function execute(data:any){
     const sim=await createCoupled(runtime.profile);
     try {
       const preview=await createCoupled(runtime.profile);
-      try {return await compareRecovery(sim,preview,runtime.profile,policy);}
+      try {return await compareRecovery(sim,preview,runtime.profile,policy,await getReferencePolicy());}
       finally {preview.free();}
     } finally {sim.free();}
   }

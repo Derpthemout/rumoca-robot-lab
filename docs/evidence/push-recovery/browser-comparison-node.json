@@ -1,6 +1,6 @@
 {
  "format": "push-recovery-comparison",
- "version": 1,
+ "version": 2,
  "contract": "microduck-push-recovery",
  "policy": "robots/push-recovery-policy.onnx",
  "seeds": [
@@ -299,6 +299,188 @@
    "finalTiltDeg": 47.75014390917358
   }
  ],
+ "stepping": [
+  {
+   "seed": 1000000,
+   "push": {
+    "speed": 0.246673962182831,
+    "headingRad": 1.6036824706690764
+   },
+   "steps": 120,
+   "return": -0.06344455144079383,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.00876467804930402,
+   "finalTiltDeg": 0.15418439477790202,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 1
+   }
+  },
+  {
+   "seed": 1000001,
+   "push": {
+    "speed": 0.3284230104414746,
+    "headingRad": 2.9164381957800196
+   },
+   "steps": 120,
+   "return": -2.852582263797122,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.11324231300826446,
+   "finalTiltDeg": 0.3626776794109983,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 6
+   }
+  },
+  {
+   "seed": 1000002,
+   "push": {
+    "speed": 0.18521545608527956,
+    "headingRad": 6.158565060886114
+   },
+   "steps": 120,
+   "return": -0.08524931492531813,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01682066730415093,
+   "finalTiltDeg": 0.25483856925839454,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   }
+  },
+  {
+   "seed": 1000003,
+   "push": {
+    "speed": 0.22551689578685907,
+    "headingRad": 5.936635532836181
+   },
+   "steps": 120,
+   "return": -0.11410759281293578,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017291894787312648,
+   "finalTiltDeg": 0.2555036553445652,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   }
+  },
+  {
+   "seed": 1000004,
+   "push": {
+    "speed": 0.1821805127779953,
+    "headingRad": 1.8281454919520292
+   },
+   "steps": 120,
+   "return": -0.9081980386192305,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0325081142820914,
+   "finalTiltDeg": 0.37642185959417207,
+   "stepping": {
+    "switchedAtSeconds": 1.0400000000000007,
+    "touchdowns": 4
+   }
+  },
+  {
+   "seed": 1000005,
+   "push": {
+    "speed": 0.1746149871847592,
+    "headingRad": 3.8715146783433907
+   },
+   "steps": 120,
+   "return": -1.1265434276064272,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04392227271082358,
+   "finalTiltDeg": 0.37601980459801304,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 3
+   }
+  },
+  {
+   "seed": 1000006,
+   "push": {
+    "speed": 0.3240409437799826,
+    "headingRad": 3.2466864603801113
+   },
+   "steps": 120,
+   "return": -3.9616231158133397,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.14555642334334254,
+   "finalTiltDeg": 0.3120542059404593,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 6
+   }
+  },
+  {
+   "seed": 1000007,
+   "push": {
+    "speed": 0.32300684044603256,
+    "headingRad": 4.228464487992868
+   },
+   "steps": 120,
+   "return": -0.7713630426306798,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03515772378867835,
+   "finalTiltDeg": 0.3579060396674778,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 5
+   }
+  },
+  {
+   "seed": 1000008,
+   "push": {
+    "speed": 0.2616695466218516,
+    "headingRad": 5.3339646340656115
+   },
+   "steps": 120,
+   "return": -0.08981422040994633,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015994861314048796,
+   "finalTiltDeg": 0.28032458963782925,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   }
+  },
+  {
+   "seed": 1000009,
+   "push": {
+    "speed": 0.17500959496246649,
+    "headingRad": 3.9608573953918835
+   },
+   "steps": 120,
+   "return": -1.6099335151603273,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.05098011186205908,
+   "finalTiltDeg": 0.3271492541335702,
+   "stepping": {
+    "switchedAtSeconds": 0.5400000000000004,
+    "touchdowns": 4
+   }
+  }
+ ],
  "summary": {
   "baseline": {
    "episodes": 10,
@@ -315,6 +497,14 @@
    "limitViolationEpisodes": 0,
    "meanEffort": 0.01894977134831579,
    "meanReturn": -15.121704590523251
+  },
+  "stepping": {
+   "episodes": 10,
+   "successRate": 1,
+   "falls": 0,
+   "limitViolationEpisodes": 0,
+   "meanEffort": 0.04802390604500758,
+   "meanReturn": -1.1582859083216122
   }
  }
 }

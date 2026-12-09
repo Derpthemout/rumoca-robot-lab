@@ -6,9 +6,10 @@ import {afterAll,beforeAll,expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {validateProfile} from '../src/robotics/model';
 import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
-import {ACTION_SIZE,OBSERVATION_SIZE,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {ACTION_SIZE,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
+import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
 import {compareRecovery} from '../src/robotics/recovery-evaluation';
 import {writeFileSync} from 'node:fs';
 
@@ -19,7 +20,7 @@ const evidence='docs/evidence/push-recovery/';
 const onnxBytes=readFileSync(evidence+'policy.onnx');
 const policyFile=JSON.parse(readFileSync(evidence+'policy.json','utf8')) as {shape:MlpShape;params:number[];onnxSha256:string};
 const report=JSON.parse(readFileSync(evidence+'training-report.json','utf8'));
-let sim:CoupledMicroduck,environment:RecoveryEnvironment,session:InferenceSession;
+let sim:CoupledMicroduck,environment:RecoveryEnvironment,session:InferenceSession,gaitSession:InferenceSession;
 const heldOut=Array.from({length:report.heldOut.seeds[1]},(_,i)=>report.heldOut.seeds[0]+i);
 
 beforeAll(async()=>{
@@ -31,11 +32,13 @@ beforeAll(async()=>{
   environment=new RecoveryEnvironment(sim,profile,hold.torques);
   env.wasm.numThreads=1;
   session=await InferenceSession.create(new Uint8Array(onnxBytes),{executionProviders:['wasm']});
+  gaitSession=await InferenceSession.create(new Uint8Array(readFileSync('public/'+REFERENCE_POLICY_PATH)),{executionProviders:['wasm']});
 },60000);
-afterAll(async()=>{sim?.free();await session?.release();});
+afterAll(async()=>{sim?.free();await session?.release();await gaitSession?.release();});
 
 const runtimePolicy:ResidualPolicy=x=>mlpForward(policyFile.shape,policyFile.params,x);
 const onnxPolicy:ResidualPolicy=async x=>(await session.run({observation:new Tensor('float32',x,[1,OBSERVATION_SIZE])})).action.data as Float32Array;
+const gait=async(x:Float32Array)=>(await gaitSession.run({[gaitSession.inputNames[0]]:new Tensor('float32',x,[1,61])}))[gaitSession.outputNames[0]].data as Float32Array;
 const evaluate=async(policy?:ResidualPolicy)=>{const out:RecoveryOutcome[]=[];for(const seed of heldOut)out.push(await environment.run(seed,policy));return out;};
 
 it('reproduces seeded episodes and treats a zero residual as the baseline',async()=>{
@@ -81,10 +84,28 @@ it('records the Node outcomes the browser comparison must reproduce, from the se
   const engine=await createMuJoCo();
   const a=CoupledMicroduck.create(engine,profile,xml,meshes),b=CoupledMicroduck.create(engine,profile,xml,meshes);
   try {
-    const comparison=await compareRecovery(a,b,profile,onnxPolicy);
+    const comparison=await compareRecovery(a,b,profile,onnxPolicy,gait);
     const fixture=evidence+'browser-comparison-node.json';
     if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(comparison,null,1));
     expect(JSON.parse(JSON.stringify(comparison))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
     expect(comparison.candidate.filter(o=>o.success).length).toBeGreaterThan(comparison.baseline.filter(o=>o.success).length);
   } finally {a.free();b.free();}
 },120000);
+
+it('steps to recover held-out pushes beyond the residual policy, only after the push is sensed',async()=>{
+  const outcomes=[];for(const seed of heldOut)outcomes.push(await environment.runStepping(seed,gait));
+  const again=await environment.runStepping(heldOut[0],gait);
+  expect(again).toEqual(outcomes[0]);
+  for(const o of outcomes)if(o.stepping.switchedAtSeconds!==null)expect(o.stepping.switchedAtSeconds).toBeGreaterThanOrEqual(.4-1e-9);
+  const stepping=summarize(outcomes);
+  const fixture=evidence+'stepping-report.json';
+  const record={format:'push-recovery-stepping',version:1,trigger:STEPPING_TRIGGER,seeds:report.heldOut.seeds,summary:stepping,
+    switched:outcomes.filter(o=>o.stepping.switchedAtSeconds!==null).length,touchdowns:outcomes.reduce((n,o)=>n+o.stepping.touchdowns,0),
+    hardestRecoveredPushSpeed:Math.max(...outcomes.filter(o=>o.success).map(o=>o.push.speed)),outcomes};
+  if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
+  expect(JSON.parse(JSON.stringify(record))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+  const residual=report.heldOut.candidate;
+  expect(stepping.successRate).toBeGreaterThan(residual.successRate);
+  expect(stepping.falls).toBeLessThanOrEqual(residual.falls);
+  expect(stepping.limitViolationEpisodes).toBeLessThanOrEqual(0);
+},300000);

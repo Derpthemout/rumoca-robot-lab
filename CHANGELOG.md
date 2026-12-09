@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added stepping push recovery. When the IMU detects a push, the pinned VelStand gait policy takes over from the stance controller with a zero velocity command and steps to regain balance. It recovered all 100 frozen held-out pushes, against 50% for the residual policy and 27% for the stance controller, with no falls or limit violations and about 1.8 times the stance controller's effort. The browser push-recovery comparison now includes stepping and matches Node.
+
 - Added browser evaluation of the trained push-recovery policy. **Run push recovery** compares the stance controller with and without the served ONNX policy on ten frozen held-out pushes, in a separate simulation, and exports the report. Edge reproduces the Node outcomes for every push.
 
 - Added a seeded Microduck push-recovery training loop. It has versioned observation and action contracts, a Node evolution-strategies trainer with checkpoints, a dependency-free ONNX export, and a frozen 100-episode held-out evaluation. The trained residual policy raises held-out recovery from 27% to 50% over the verified stance controller and cuts falls from 73 to 50, with no limit violations.

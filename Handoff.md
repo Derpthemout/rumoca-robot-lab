@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — later roadmap**.
+Resume phrase: **Resume Rumoca Robot Lab — later roadmap after stepping recovery**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -14,13 +14,15 @@ in `models/Libraries/CogniPilot`.
 - `7e4bfc5` push-recovery training loop (6): held-out success 27% to 50%, falls 73 to 50.
 - The commit after `7e4bfc5` adds browser evaluation of that policy. Edge reproduces the Node outcomes on ten held-out pushes (baseline 1/10, policy 5/10). All 72 `npm run test:robot` tests, TypeScript, the build and Edge passed.
 
+- The commit after `529c144` adds stepping push recovery (first "Later" item). The VelStand gait takes over on an IMU trigger, and held-out success is 100/100 with 0 falls. Edge matches Node, and all 73 tests pass.
+
 The six roadmap objectives are complete.
 
 ## Next concrete action
 
 The roadmap's "Later" list comes next. Candidates:
 
-- Improve recovery beyond 50%. A stepping response is likely needed for larger pushes.
+- Measure the stepping controller's push boundary beyond 0.35 m/s, and hand back to the stance controller after recovery.
 - Loop closure and relocalization for mapping.
 - Full-body clearance.
 - A vetted Spot model and compatible controller, chosen only after checking licences and assets. Use `RobotEpisode` and the generic MuJoCo backend.

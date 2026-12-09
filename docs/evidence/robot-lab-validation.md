@@ -344,3 +344,19 @@ This completes objective 6's browser evaluation. The worker action `runRecoveryC
 - Production headless Edge reproduced every seed, push, step count, success, fall and limit-violation count exactly. Continuous values (return, effort, final tilt) differed by at most 9.9e-16 relative, in the last floating-point bits, which is consistent with different V8 builds in Edge and Node. The check requires exact equality for discrete values and a 1e-12 relative tolerance for floats. Two consecutive Edge runs produced identical reports. The interactive trace export was identical before and after the comparison.
 - The served `public/robots/push-recovery-policy.onnx` is byte-identical to `docs/evidence/push-recovery/policy.onnx`. All 72 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` passed.
 - Limits: the browser check covers ten of the hundred held-out seeds. The full 100-episode evaluation runs in Node.
+
+## Stepping push recovery — 2026-12-08
+
+This is the first "Later" item. It uses the same `microduck-push-recovery` v1 contract, push range and success, fall and limit definitions as objective 6. The stepping response is the pinned VelStand v8 gait policy with a zero velocity command, switched in by an IMU-only trigger (`STEPPING_TRIGGER`: armed at 0.3 s, gyro above 0.6 rad/s or tilt above 0.07 rad). No new policy was trained.
+
+The variants were explored only on development seeds 700,000–700,049. VelStand from the start, the stance-to-VelStand switch, and horizons of 2.4 s and 4.0 s all recovered 50 of 50 pushes. On those seeds the stance controller recovered 36% and the residual policy 62%. The acceptance bar was declared before the frozen held-out seeds were run: success above the residual policy's held-out 50%, no more than its 50 falls, and no limit-violation episodes.
+
+| Frozen held-out evaluation (100 seeds) | Success | Falls | Limit-violation episodes | Mean effort (N² m²) | Mean return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stance controller | 27% | 73 | 0 | 0.0176 | -22.02 |
+| Residual policy | 50% | 50 | 0 | 0.0184 | -15.08 |
+| Stepping recovery | 100% | 0 | 0 | 0.0321 | -0.67 |
+
+- The switch fired in 84 of 100 episodes, never before the 0.4 s push. The stance controller recovered the other 16 unaided. There were 196 touchdowns in total, counting a foot regaining support after at least two airborne control steps while the other foot supports. The hardest recovered push was 0.345 m/s, near the top of the declared 0.10–0.35 m/s range.
+- A repeated seeded episode is identical, and the test re-runs all 100 held-out episodes against the committed record. On the ten browser-comparison seeds, Edge reproduced every stepping outcome exactly; floats matched to within 9.9e-16 relative. All 73 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
+- Limits: the declared range tops out at 0.35 m/s, so the stepping controller's own failure boundary was not measured. Effort is about 1.8 times the stance controller's. Recovery is judged after 2.4 s, so whether the robot returns to the stance controller and to its original position was not tested. The result covers one robot on flat ground with uncalibrated actuators, and makes no hardware claim.

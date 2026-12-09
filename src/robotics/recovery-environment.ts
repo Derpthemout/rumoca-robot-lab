@@ -3,6 +3,7 @@ import type {RobotProfile} from './model';
 import {seededRandom} from './seeded-random';
 import {SupportedStanceController} from './stance-execution';
 import {readOrientation,standingPose} from './standing';
+import {ReferenceGait,type GaitInference} from './walking';
 
 /**
  * Standing push recovery on the coupled Microduck. The baseline is SupportedStanceController holding the
@@ -62,14 +63,10 @@ export class RecoveryEnvironment {
     return Float32Array.from([roll,pitch,...state.imu.angularVelocity]);
   }
 
-  async run(seed:number,policy?:ResidualPolicy):Promise<RecoveryOutcome>{
-    if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
-    const push=pushForSeed(seed);
-    let state=this.sim.resetStanding(this.stand,0);
-    this.controller.reset();
-    let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
+  /** Stance controller, optionally with a residual policy (contract v1). */
+  run(seed:number,policy?:ResidualPolicy):Promise<RecoveryOutcome>{
     const L=(n:string)=>this.joint(n);
-    for(step=1;step<=STEPS;step++){
+    return this.episode(seed,async state=>{
       const command=await this.controller.act(state);
       if(policy){
         const a=await policy(RecoveryEnvironment.observe(state));
@@ -79,10 +76,49 @@ export class RecoveryEnvironment {
         command[L('left_hip_pitch')]-=hip;command[L('right_hip_pitch')]+=hip;
         command[L('left_hip_roll')]+=roll;command[L('right_hip_roll')]+=roll;
       }
+      return command;
+    });
+  }
+
+  /**
+   * Stepping recovery: the stance controller holds until the IMU reports a disturbance (armed after
+   * STEPPING_TRIGGER.armSeconds), then the pinned VelStand gait policy takes over with a zero velocity
+   * command for the rest of the episode. Only IMU readings decide the switch; the push itself is not known.
+   */
+  async runStepping(seed:number,infer:GaitInference):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
+    let gait:ReferenceGait|undefined,switchedAtSeconds:number|null=null;
+    const airborne=[0,0];let touchdowns=0;
+    const outcome=await this.episode(seed,async state=>{
+      if(!gait&&state.time>=STEPPING_TRIGGER.armSeconds-1e-9){
+        const {tilt}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
+        if(Math.hypot(wx,wy)>STEPPING_TRIGGER.gyroRadPerSecond||tilt>STEPPING_TRIGGER.tiltRad){
+          gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switchedAtSeconds=state.time;
+        }
+      }
+      return gait?gait.command(0,0,state):this.controller.act(state);
+    },state=>{
+      for(const foot of [0,1]){
+        const other=1-foot;
+        if(!state.support[foot]&&state.support[other])airborne[foot]++;
+        else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
+      }
+    },()=>{gait=undefined;});
+    return {...outcome,stepping:{switchedAtSeconds,touchdowns}};
+  }
+
+  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void):Promise<RecoveryOutcome>{
+    if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
+    const push=pushForSeed(seed);
+    let state=this.sim.resetStanding(this.stand,0);
+    this.controller.reset();reset?.();
+    let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
+    for(step=1;step<=STEPS;step++){
+      const command=await commandFor(state);
       const clamped=command.map((v,i)=>Math.max(this.profile.joints[i].limits[0],Math.min(this.profile.joints[i].limits[1],v)));
       this.sim.setCommand(clamped);
       state=this.sim.step();
       if(step===PUSH_STEP)state=this.sim.pushRoot(push.speed*Math.cos(push.headingRad),push.speed*Math.sin(push.headingRad));
+      observe?.(state);
       const {roll,pitch,tilt}=readOrientation(state);
       const torque=state.torque.reduce((s,t)=>s+t*t,0);
       effort+=torque;
@@ -97,6 +133,11 @@ export class RecoveryEnvironment {
       effort:effort/steps,finalTiltDeg:readOrientation(state).tilt*180/Math.PI};
   }
 }
+
+/** IMU disturbance trigger for switching from the stance controller to the stepping policy. */
+export const STEPPING_TRIGGER={armSeconds:.3,gyroRadPerSecond:.6,tiltRad:.07} as const;
+/** A touchdown is a foot regaining support after at least two control steps airborne while the other foot supported. */
+export interface SteppingRecord {switchedAtSeconds:number|null;touchdowns:number}
 
 export interface EvaluationSummary {episodes:number;successRate:number;falls:number;limitViolationEpisodes:number;meanEffort:number;meanReturn:number}
 export function summarize(outcomes:RecoveryOutcome[]):EvaluationSummary{
