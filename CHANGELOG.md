@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added hand-back after stepping recovery. Once the robot has been calm for 0.3 s, a fresh stance controller ramps from the measured joint pose back to the standing pose. All 100 frozen held-out pushes and all 64 grid pushes up to 0.45 m/s recovered, handed back with at least 2 s of stance control and ended within 0.0052 rad of the standing pose, with no falls or limit violations. The browser push-recovery comparison includes hand-back and matches Node.
+
 - Measured the push boundary of stepping recovery on a fixed grid of 16 headings from 0.30 to 1.00 m/s. Every heading recovers without limit violations up to 0.45 m/s, at least half recover up to 0.70 m/s, and forward pushes still recover at 1.00 m/s. The stance controller alone recovers none of the grid.
 
 ## 2026-12-08

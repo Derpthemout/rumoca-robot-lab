@@ -16,6 +16,7 @@ in `models/Libraries/CogniPilot`.
 
 - The commit after `529c144` adds stepping push recovery (first "Later" item). The VelStand gait takes over on an IMU trigger, and held-out success is 100/100 with 0 falls. Edge matches Node, and all 73 tests pass.
 - The commit after `98b4284` measures the stepping push boundary: clean at all 16 headings up to 0.45 m/s, half up to 0.70 m/s, with backward pushes failing first; 74 tests pass.
+- The commit after `3e88a40` adds hand-back to stance after stepping: 100/100 held-out and 64/64 grid pushes up to 0.45 m/s hand back and end within 0.0052 rad of the standing pose; 75 tests pass.
 
 The six roadmap objectives are complete.
 
@@ -23,7 +24,7 @@ The six roadmap objectives are complete.
 
 The roadmap's "Later" list comes next. Candidates:
 
-- Hand back to the stance controller after a stepping recovery, and improve backward-push recovery (the first to fail, at 0.55 m/s).
+- Improve backward-push recovery (the first to fail, at 0.55 m/s), test a second push after hand-back, or step back to the start position.
 - Loop closure and relocalization for mapping.
 - Full-body clearance.
 - A vetted Spot model and compatible controller, chosen only after checking licences and assets. Use `RobotEpisode` and the generic MuJoCo backend.

@@ -6,11 +6,11 @@ import {afterAll,beforeAll,expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {validateProfile} from '../src/robotics/model';
 import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
-import {ACTION_SIZE,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {ACTION_SIZE,HAND_BACK,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
 import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
-import {PUSH_SWEEP,sweepPushes} from '../src/robotics/recovery-sweep';
+import {PUSH_SWEEP,sweepHeading,sweepPushes} from '../src/robotics/recovery-sweep';
 import {compareRecovery} from '../src/robotics/recovery-evaluation';
 import {writeFileSync} from 'node:fs';
 
@@ -122,3 +122,31 @@ it('records the stepping and stance push boundaries on a fixed speed and heading
   expect(stance.anyHeadingUpTo).toBeNull();
   await expect(environment.run(0,undefined,{speed:-.1,headingRad:0})).rejects.toThrow(/non-negative/);
 },300000);
+
+it('hands back to the stance controller after stepping and returns to the standing pose',async()=>{
+  type HandBackOutcome=Awaited<ReturnType<RecoveryEnvironment['runSteppingHandBack']>>;
+  const outcomes:HandBackOutcome[]=[];for(const seed of heldOut)outcomes.push(await environment.runSteppingHandBack(seed,gait));
+  expect(await environment.runSteppingHandBack(heldOut[0],gait)).toEqual(outcomes[0]);
+  const grid:HandBackOutcome[]=[];
+  for(const speed of PUSH_SWEEP.speeds.filter(v=>v<=.45+1e-9))for(let k=0;k<PUSH_SWEEP.headings;k++)
+    grid.push(await environment.runSteppingHandBack(0,gait,{speed,headingRad:sweepHeading(k)}));
+  const brief=(list:typeof outcomes)=>({summary:summarize(list),stepped:list.filter(o=>o.stepping.switchedAtSeconds!==null).length,
+    handedBack:list.filter(o=>o.handBack!.handedBackAtSeconds!==null).length,
+    latestHandBackSeconds:Math.max(...list.map(o=>o.handBack!.handedBackAtSeconds??0)),
+    maxFinalJointErrorRad:Math.max(...list.map(o=>o.handBack!.finalJointErrorRad)),
+    maxDriftMetres:Math.max(...list.map(o=>o.handBack!.driftMetres))});
+  const record={format:'push-recovery-hand-back',version:1,handBack:HAND_BACK,heldOut:{seeds:report.heldOut.seeds,...brief(outcomes),outcomes},
+    grid:{speeds:PUSH_SWEEP.speeds.filter(v=>v<=.45+1e-9),headings:PUSH_SWEEP.headings,...brief(grid),outcomes:grid}};
+  const fixture=evidence+'hand-back-report.json';
+  if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
+  expect(JSON.parse(JSON.stringify(record))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+  // Acceptance declared before the held-out run.
+  for(const list of [outcomes,grid]){
+    expect(list.every(o=>o.success)).toBe(true);
+    expect(list.some(o=>o.fallen||o.limitViolationSteps>0)).toBe(false);
+    for(const o of list){
+      if(o.stepping.switchedAtSeconds!==null)expect(o.handBack!.stanceSeconds).toBeGreaterThanOrEqual(HAND_BACK.minStanceSeconds-1e-9);
+      expect(o.handBack!.finalJointErrorRad).toBeLessThanOrEqual(.01);
+    }
+  }
+},600000);

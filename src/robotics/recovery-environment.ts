@@ -50,10 +50,13 @@ export class RecoveryEnvironment {
   private readonly stand:number[];
   private readonly joint:(name:string)=>number;
   private readonly controller:SupportedStanceController;
+  private readonly hold:number[];
+  private readonly stiffness:number[];
 
   /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance). */
   constructor(private readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[]){
     this.stand=standingPose(profile);
+    this.hold=holdTorques.slice();this.stiffness=sim.actuatorLimits().map(a=>a.stiffness);
     this.joint=name=>profile.joints.findIndex(j=>j.name===name);
     this.controller=new SupportedStanceController(profile,{start:this.stand,startTorques:holdTorques,target:this.stand,
       targetTorques:holdTorques,stiffness:sim.actuatorLimits().map(a=>a.stiffness)});
@@ -88,9 +91,35 @@ export class RecoveryEnvironment {
    * command for the rest of the episode. Only IMU readings decide the switch; the push itself is not known.
    */
   async runStepping(seed:number,infer:GaitInference,push?:Push):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
-    let gait:ReferenceGait|undefined,switchedAtSeconds:number|null=null;
-    const airborne=[0,0];let touchdowns=0;
+    const {handBack:_,...outcome}=await this.stepping(seed,infer,push,false);
+    return outcome;
+  }
+
+  /**
+   * Stepping recovery that hands control back: once the robot has been calm for HAND_BACK.calmSeconds
+   * under the gait policy, a fresh stance controller ramps from the measured joint pose to the standing pose.
+   * Episodes last HAND_BACK.episodeSeconds; a stepped episode succeeds only if it handed back with at least
+   * HAND_BACK.minStanceSeconds of stance control left and then settled as in contract v1.
+   */
+  runSteppingHandBack(seed:number,infer:GaitInference,push?:Push){return this.stepping(seed,infer,push,true);}
+
+  private async stepping(seed:number,infer:GaitInference,push:Push|undefined,handBack:boolean):Promise<RecoveryOutcome&{stepping:SteppingRecord;handBack:HandBackRecord|null}>{
+    let gait:ReferenceGait|undefined,back:SupportedStanceController|undefined,switchedAtSeconds:number|null=null,handedBackAtSeconds:number|null=null,calm=0;
+    const airborne=[0,0];let touchdowns=0,last:CoupledSnapshot|undefined,start:number[]=[];
+    const calmSteps=Math.round(HAND_BACK.calmSeconds/COUPLED_STEP);
     const outcome=await this.episode(seed,async state=>{
+      if(back)return back.act({...state,time:state.time-handedBackAtSeconds!});
+      if(handBack&&gait){
+        const {tilt}=readOrientation(state);
+        calm=state.support.every(Boolean)&&tilt<HAND_BACK.tiltRad&&Math.hypot(...state.imu.angularVelocity)<HAND_BACK.gyroRadPerSecond&&
+          Math.hypot(...state.root.linearVelocity)<HAND_BACK.speedMetresPerSecond?calm+1:0;
+        if(calm>=calmSteps){
+          const q=state.q.slice();
+          back=new SupportedStanceController(this.profile,{start:q,startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness});
+          back.reset();handedBackAtSeconds=state.time;
+          return back.act({...state,time:0});
+        }
+      }
       if(!gait&&state.time>=STEPPING_TRIGGER.armSeconds-1e-9){
         const {tilt}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
         if(Math.hypot(wx,wy)>STEPPING_TRIGGER.gyroRadPerSecond||tilt>STEPPING_TRIGGER.tiltRad){
@@ -99,23 +128,31 @@ export class RecoveryEnvironment {
       }
       return gait?gait.command(0,0,state):this.controller.act(state);
     },state=>{
+      if(!start.length)start=state.root.position.slice(0,2);
+      last=state;
       for(const foot of [0,1]){
         const other=1-foot;
         if(!state.support[foot]&&state.support[other])airborne[foot]++;
         else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
       }
-    },()=>{gait=undefined;},push);
-    return {...outcome,stepping:{switchedAtSeconds,touchdowns}};
+    },()=>{gait=undefined;back=undefined;calm=0;},push,handBack?Math.round(HAND_BACK.episodeSeconds/COUPLED_STEP):STEPS);
+    if(!handBack)return {...outcome,stepping:{switchedAtSeconds,touchdowns},handBack:null};
+    const end=last!,stanceSeconds=handedBackAtSeconds===null?null:end.time-handedBackAtSeconds;
+    const handed=switchedAtSeconds===null||(stanceSeconds!==null&&stanceSeconds>=HAND_BACK.minStanceSeconds-1e-9);
+    return {...outcome,success:outcome.success&&handed,stepping:{switchedAtSeconds,touchdowns},
+      handBack:{handedBackAtSeconds,stanceSeconds,
+        finalJointErrorRad:Math.max(...end.q.map((q,i)=>Math.abs(q-this.stand[i]))),
+        driftMetres:Math.hypot(end.root.position[0]-start[0],end.root.position[1]-start[1])}};
   }
 
-  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void,override?:Push):Promise<RecoveryOutcome>{
+  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void,override?:Push,episodeSteps=STEPS):Promise<RecoveryOutcome>{
     if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
     if(override&&!(Number.isFinite(override.speed)&&override.speed>=0&&Number.isFinite(override.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
     const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
     let state=this.sim.resetStanding(this.stand,0);
     this.controller.reset();reset?.();
     let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
-    for(step=1;step<=STEPS;step++){
+    for(step=1;step<=episodeSteps;step++){
       const command=await commandFor(state);
       const clamped=command.map((v,i)=>Math.max(this.profile.joints[i].limits[0],Math.min(this.profile.joints[i].limits[1],v)));
       this.sim.setCommand(clamped);
@@ -131,7 +168,7 @@ export class RecoveryEnvironment {
       const calm=state.support.every(Boolean)&&tilt<5*Math.PI/180&&Math.hypot(...state.root.linearVelocity)<.04;
       settled=calm?settled+1:0;
     }
-    const steps=Math.min(step,STEPS);
+    const steps=Math.min(step,episodeSteps);
     return {seed,push,steps,return:total,fallen,success:!fallen&&settled>=SETTLE_STEPS,limitViolationSteps,
       effort:effort/steps,finalTiltDeg:readOrientation(state).tilt*180/Math.PI};
   }
@@ -141,6 +178,10 @@ export class RecoveryEnvironment {
 export const STEPPING_TRIGGER={armSeconds:.3,gyroRadPerSecond:.6,tiltRad:.07} as const;
 /** A touchdown is a foot regaining support after at least two control steps airborne while the other foot supported. */
 export interface SteppingRecord {switchedAtSeconds:number|null;touchdowns:number}
+/** Calm test for handing back from the gait to the stance controller, and the longer hand-back episode. */
+export const HAND_BACK={calmSeconds:.3,tiltRad:5*Math.PI/180,gyroRadPerSecond:.3,speedMetresPerSecond:.05,episodeSeconds:6,minStanceSeconds:2} as const;
+/** Drift is measured from the root position after the first control step to the final one. */
+export interface HandBackRecord {handedBackAtSeconds:number|null;stanceSeconds:number|null;finalJointErrorRad:number;driftMetres:number}
 
 export interface EvaluationSummary {episodes:number;successRate:number;falls:number;limitViolationEpisodes:number;meanEffort:number;meanReturn:number}
 export function summarize(outcomes:RecoveryOutcome[]):EvaluationSummary{

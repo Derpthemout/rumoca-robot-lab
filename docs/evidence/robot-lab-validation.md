@@ -393,3 +393,19 @@ The variants were explored only on development seeds 700,000–700,049. VelStand
 - Every failure was a fall. Backward pushes (180°) fail first, at 0.55 m/s, then right (270°) and left (90°). Pushes within 45° of forward (315°–45°) recovered at every speed up to the 1 m/s cap, so the forward boundary was not reached. Limit violations begin at 0.50 m/s, in one episode that still recovered, and grow with speed. The stance controller also hits limits from 0.60 m/s while falling.
 - The grid takes about 26 s in Node. `tests/robot-recovery.test.ts` re-runs it against `docs/evidence/push-recovery/push-boundary.json` and requires stepping to cover the contract range (0.35 m/s) cleanly. All 74 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
 - Limits: the grid has 0.05 m/s resolution, one push timing (0.4 s), one instantaneous push model and flat ground. Handing back to the stance controller after recovery is still untested. These are simulation results only.
+
+## Hand-back to stance after stepping recovery — 2026-12-09
+
+`RecoveryEnvironment.runSteppingHandBack` runs stepping recovery for 6 s. Once the robot under the gait policy has been calm for 0.3 s (`HAND_BACK`: both feet supporting, tilt below 5°, gyro below 0.3 rad/s, root speed below 0.05 m/s), a new `SupportedStanceController` ramps over 2 s from the measured joint pose to the standing pose, timed from the hand-back. An episode that stepped succeeds only if it handed back with at least 2 s of stance control left and then settled as in contract v1.
+
+On development seeds 700,000–700,049 I compared ramping to the standing pose with holding the pose the robot stepped into, and calm windows of 0.3 s and 0.5 s. All four variants recovered 50 of 50. Ramping to the standing pose ended within 0.005 rad of it, while holding the stepped-into pose left joints up to 0.155 rad away. The acceptance bar was declared before the held-out run. Every held-out and grid episode (to the clean 0.45 m/s boundary) must recover, every stepped episode must hand back with at least 2 s of stance control, and there must be no falls or limit violations. Every final joint must be within 0.01 rad of the standing pose.
+
+| Hand-back evaluation | Episodes | Success | Stepped | Handed back | Latest hand-back | Max final joint error | Max drift | Mean effort |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frozen held-out seeds | 100 | 100% | 84 | 84 | 1.76 s | 0.0052 rad | 18.4 cm | 0.0227 |
+| Grid 0.30–0.45 m/s × 16 headings | 64 | 100% | 64 | 64 | 1.86 s | 0.0049 rad | 30.7 cm | 0.0347 |
+
+- There were no falls and no limit-violation episodes. Mean effort over the 6 s held-out episodes is lower than the 2.4 s stepping-only figure (0.0321) because the last 4 s are quiet stance control.
+- Drift is horizontal root displacement from the first control step to the end. The robot does not walk back to where it started, and stepped pushes moved it up to 30.7 cm.
+- The test re-runs all 164 episodes against `docs/evidence/push-recovery/hand-back-report.json`, and a repeated episode is identical. On the ten browser-comparison seeds Edge reproduced every discrete outcome. The largest float difference from Node was 1.2e-13 relative, up from 9.9e-16 because the 6 s episodes accumulate more rounding, and still within the check's 1e-12 tolerance. All 75 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
+- Limits: there is no second push after hand-back, the robot does not return to its start position, and pushes above 0.45 m/s are not covered. These are simulation results only.
