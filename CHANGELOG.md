@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added a shared robot episode interface (robot description with joint order and sensor/control capabilities, reset, step, observe and export) with controller adapters. Microduck runs its reference walk through it unchanged, and a small synthetic two-skid MuJoCo robot resets, steps, senses and exports through the same loop. Controllers that need a capability the robot lacks are refused before the episode starts.
+
 - Added versioned level LiDAR settings shared by automatic recording, replay, and coupled replay navigation. Exports distinguish capture from delivery time and preserve missing rays through seeded range noise, dropout and latency. A 64-ray, 10 Hz profile with 1 mm noise, 2% dropout and 40 ms latency completes the corner replay route; the same geometry at 5 Hz reports tracking loss and is not supported for navigation.
 
 - Added stop, replan and resume for coupled replay routes. Microduck keeps localizing while braking, can follow one observed detour to the original goal in the same physics episode, and stays stopped when the goal or detour lacks clearance.

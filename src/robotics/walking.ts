@@ -51,13 +51,22 @@ export class ReferenceGait {
     private readonly profile: RobotProfile,
     private readonly infer: GaitInference,
     initial?: StandingPlacement & {roll: number},
+    reset = true,
   ) {
     this.joints = jointNames.map(name => profile.joints.findIndex(joint => joint.name === name));
     if (this.joints.includes(-1) || profile.joints.length !== jointNames.length) {
       throw Error('The reference gait requires the bundled Microduck model');
     }
-    const pose = profile.joints.map((_, i) => reference[this.joints.indexOf(i)]);
-    this.state = sim.resetStanding(pose, initial?.roll ?? 0, initial);
+    this.state = reset ? sim.resetStanding(ReferenceGait.pose(profile), initial?.roll ?? 0, initial) : sim.snapshot();
+  }
+
+  /** The policy's reference joint pose in the profile's joint order. */
+  static pose(profile: RobotProfile) {
+    const joints = jointNames.map(name => profile.joints.findIndex(joint => joint.name === name));
+    if (joints.includes(-1) || profile.joints.length !== jointNames.length) {
+      throw Error('The reference gait requires the bundled Microduck model');
+    }
+    return profile.joints.map((_, i) => reference[joints.indexOf(i)]);
   }
 
   snapshot() { return this.state; }
@@ -78,7 +87,9 @@ export class ReferenceGait {
     return obs;
   }
 
-  async step(forward: number, yaw: number) {
+  /** Joint targets for the given velocity command from an externally stepped state. */
+  async command(forward: number, yaw: number, state: CoupledSnapshot = this.state) {
+    this.state = state;
     const action = await this.infer(this.observation(forward, yaw));
     if (action.length !== reference.length || !action.every(Number.isFinite)) throw Error('Invalid gait policy output');
     const targets = this.state.command.slice();
@@ -86,10 +97,13 @@ export class ReferenceGait {
       const [min, max] = this.profile.joints[id].limits;
       targets[id] = Math.max(min, Math.min(max, reference[i] + ACTION_SCALE * action[i]));
     });
-    this.sim.setCommand(targets);
-    this.state = this.sim.step();
     this.previousAction.set(action);
+    return targets;
+  }
 
+  async step(forward: number, yaw: number) {
+    this.sim.setCommand(await this.command(forward, yaw));
+    this.state = this.sim.step();
     return this.state;
   }
 }

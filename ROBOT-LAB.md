@@ -217,6 +217,12 @@ Each batch tests 20 consecutive seeds with 32-bit wraparound. A seed varies star
 A pass requires the controller to complete its two-second hold and finish within 3.8 cm of the final map cell center in the simulator. The report separates falls, tracking losses, timeouts, planning failures, and cases that pass the controller's estimate but miss the true goal tolerance. The completion rate uses all completed trials as its denominator. Mean end error uses trials with a planned goal. Repeat the same seed and build to compare controller changes.
 
 
+### Robot episode interface (developers)
+
+`src/robotics/episode.ts` defines the shared contract. A robot provides a `RobotDescription` (name, source, joint order and limits, control step, physics timestep, sensor and control capabilities) and implements `resetSupported`, `setCommand`, `step` and `snapshot`. A controller adapter declares the control capabilities it requires, supplies its initial pose, and maps states to joint-position targets. `RobotEpisode` checks capabilities, joint counts, limits and LiDAR support up front, then runs reset/step/observe with the configured level virtual LiDAR and exports a `robot-episode` v1 record. Root pose in the export is labelled simulation truth for evaluation.
+
+`src/robotics/episode-robots.ts` adapts Microduck (`MicroduckEpisodeRobot`, `MicroduckReferenceGaitController`) and provides a generic free-root MuJoCo backend (`MujocoArticulatedRobot`) used by a synthetic two-skid sled. The sled exists only to exercise shared orchestration; it is not a hardware model. A generic importer and Spot or humanoid models are out of scope.
+
 ### Rumoca geometry check for coupled simulation
 
 Opening a coupled model now checks all 22 link/site frames against the existing Rumoca Modelica tree at three joint configurations. The check accounts for the free root's translation and rotation. The model status shows **Rumoca geometry checked (3 poses)** after success. A position discrepancy over 1 micrometre or a rotation-matrix element discrepancy over 1e-6 blocks that coupled instance with a geometry-mismatch error. Trace and navigation-benchmark exports include `model.modelAgreement`. The checks use a new coupled instance and leave the current joint-lab episode unchanged.

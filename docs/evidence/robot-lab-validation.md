@@ -240,3 +240,20 @@ Fixture: the bundled reference walk recorded with 64 rays, 10 Hz, 2.5 m range, 1
 - Unit tests cover same-seed reproduction, distinct capture and delivery timestamps, separate and combined noise/dropout/latency, missing rays kept distinct from valid no-hit rays, and rejection of unsupported resolutions and mounts. Replay rejects tilted scans, heights or geometry that differ from the recorded configuration, and invalid delivery times.
 - All 62 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. Reproduce with `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist`.
 - Limits: the scanner remains an ideal level slice at a fixed world height with stabilization assumed; only one navigation profile is verified; noise is uniform and independent per ray; there is no motion distortion within a sweep.
+
+
+## Reusable robot and episode interfaces — 2026-12-08
+
+`RobotEpisode` (`src/robotics/episode.ts`) runs reset, step, observe and export for any robot implementing the shared description and backend contract. It has no robot-specific branches. Robot adapters live in `src/robotics/episode-robots.ts`.
+
+| Check | Result |
+| --- | --- |
+| Microduck reference walk through `RobotEpisode` vs `WalkingTrial` | All 208 recorded states (207 steps, 4.14 s) bit-identical in root position and joint angles; 24.1 cm travel; 42 configured LiDAR scans (64 rays, 10 Hz, 40 ms latency) |
+| Synthetic two-skid sled (`MujocoArticulatedRobot`, 2 hinges, free root) | 200 steps (4.0 s) of scripted rocking; scene contacts present; minimum torso height 7.6 cm; final tilt about 2.2°; 22.4 cm travel; 40 scans, each with hits |
+| Same-settings rerun of the synthetic episode | Export deep-equal |
+| Unsupported capability | Running the Microduck reference gait on the sled is refused before reset with a message naming the missing `microduck-reference-gait` capability |
+| Invalid inputs | Wrong joint count, out-of-limit initial pose, invalid controller output, a LiDAR episode without scan geometry and a tilted LiDAR mount are each refused with explicit messages |
+
+- `ReferenceGait` gained a `command()` method that computes joint targets from an externally stepped state; `step()` now calls it. The production Edge check produced a report byte-identical to the run made before the change.
+- All 65 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` passed.
+- Limits: the shared contract covers free-root robots with joint-position actuation and the level virtual LiDAR. The generic backend computes supported placement only for sphere, capsule and box geometry. The sled is synthetic and says nothing about Spot or humanoid control. Navigation, obstacle and detour runners still use the Microduck-specific path.
