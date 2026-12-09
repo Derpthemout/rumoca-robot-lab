@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Updated the robot lab's fidelity boundaries to describe the configurable LiDAR noise, latency and dropout, the trained and pinned ONNX policies, and what is still missing (roadmap F1).
+
 - Added a robot lab roadmap (`docs/plans/robot-lab-roadmap.md`). It covers seven tracks (balance robustness, perception, navigation, learning infrastructure, more robots, housekeeping and a hardware gate), each objective with planned acceptance criteria, plus a suggested order.
 
 - Added hand-back after stepping recovery. Once the robot has been calm for 0.3 s, a fresh stance controller ramps from the measured joint pose back to the standing pose. All 100 frozen held-out pushes and all 64 grid pushes up to 0.45 m/s recovered, handed back with at least 2 s of stance control and ended within 0.0052 rad of the standing pose, with no falls or limit violations. The browser push-recovery comparison includes hand-back and matches Node.

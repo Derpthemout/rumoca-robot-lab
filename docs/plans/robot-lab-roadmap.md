@@ -83,7 +83,7 @@ validation notes before that run.
 
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
-| F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". It still says there is no policy optimizer or learned policy. | The text matches the validation notes; no stale claims. |
+| F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". Done 2026-12-09. | The text matches the validation notes; no stale claims. |
 | F2 | Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
 

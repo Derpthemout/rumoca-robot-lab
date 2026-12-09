@@ -36,9 +36,9 @@ The generic versioned JSON profile supports revolute trees, offset pivots, frame
 
 In the joint lab, the root is fixed. Each joint has independent, approximate inertia and servo parameters; these are teaching defaults, not identified Microduck motors or coupled rigid-body dynamics. Stops are compliant and may briefly overshoot. Excessive penetration faults the simulation until reset. The joint lab has no gravity or ground contact. The separate reduced-order stepping experiment below adds free translational and rotational body/contact dynamics, but not coupled multibody dynamics, collision-aware IK or orientation IK.
 
-Ideal depth/LiDAR rays intersect a demonstration scene. Ranges are radial metres, with +X forward / +Y left / +Z up. There is no noise, latency, robot self-occlusion or calibrated hardware sensor model. Convert radial to axial depth before using an axial-depth SLAM contract.
+Depth and LiDAR rays intersect a demonstration scene. Ranges are radial metres, with +X forward / +Y left / +Z up. Joint-lab sensors are ideal. In the coupled simulation, the configurable level LiDAR adds seeded range noise, dropout, scan rate and latency. Neither has robot self-occlusion or a calibrated hardware sensor model. Convert radial to axial depth before using an axial-depth SLAM contract.
 
-The reaching reset/step interface is a foundation for training experiments. No policy optimizer, learned policy, SLAM connection, Spot model or real-robot control is included. The existing UAV estimator is not connected to this page.
+The reaching reset/step interface and `RobotEpisode` are the episode contracts. A Node evolution-strategies trainer produced the push-recovery residual policy. That policy and the pinned VelStand gait policy run through ONNX in Node and in the browser, and both are evaluated only in simulation. There is no SLAM connection, second real robot (the synthetic sled is a test fixture), or real-robot control. The existing UAV estimator is not connected to this page. Planned work is in [the robot lab roadmap](docs/plans/robot-lab-roadmap.md).
 
 ## Validation
 
