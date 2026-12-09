@@ -1,3 +1,4 @@
+import {VirtualLidar,type VirtualLidarConfig} from './virtual-lidar';
 import type {ReplayRoute} from './lidar-replay';
 import {BoxGeometry, Mesh, MeshBasicMaterial} from 'three';
 import {COUPLED_STEP, type CoupledMicroduck, type CoupledSnapshot, type StandingPlacement} from './coupled';
@@ -35,13 +36,13 @@ const scanScene = labBoxes.map(box => {
 
 const replayObstacleMesh=new Mesh(new BoxGeometry(...replayObstacleSize),new MeshBasicMaterial());
 
-function scanAt(state: CoupledSnapshot, rangeError?: () => number) {
+function scanAt(state: CoupledSnapshot, rangeError?: () => number,config?:VirtualLidarConfig) {
   if(state.testObstacle){
     replayObstacleMesh.position.set(...state.testObstacle.position);
     replayObstacleMesh.updateMatrixWorld(true);
   }
   const scene=state.testObstacle?[...scanScene,replayObstacleMesh]:scanScene;
-  const scan = sampleSensor(levelLidarFrame(state.root.position, state.imu.orientation), 'lidar', scene);
+  const scan = sampleSensor(levelLidarFrame(state.root.position,state.imu.orientation,config?.heightMetres), 'lidar', scene,config?.rangeMetres,config?.rays);
   if (rangeError) scan.ranges = scan.ranges.map(range => range === null ? null : Math.max(.005, Math.min(scan.maxRange, range + rangeError())));
   return scan;
 }
@@ -56,7 +57,7 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming' | 'plan-refused';
 export interface ScheduledObstacle {position:Point2;appearAtSeconds:number}
 interface Obstruction {detectedAtSeconds:number;hit:Point2}
 interface Detour {
@@ -76,7 +77,8 @@ export interface NavigationStatus {
   detail?: string;
   replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
     brakingHoldSeconds:number; insertionClearanceMetres?:number;
-    detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number};
+    detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number;
+    lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null}};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -87,6 +89,7 @@ interface NavigationOptions {
   replayRoute?: ReplayRoute;
   obstacle?:ScheduledObstacle;
   resumeAfterObstacle?:boolean;
+  lidarConfig?:VirtualLidarConfig;
 }
 
 export class NavigationTrial {
@@ -101,6 +104,10 @@ export class NavigationTrial {
   private waypoints: Point2[];
   private current: NavigationSnapshot;
   private scanTick = 0;
+  private readonly lidar?:VirtualLidar<ReturnType<typeof scanAt>>;
+  private lidarReady=true;
+  private lidarScansUsed=0;
+  private lidarTiming:{lastCaptureSeconds:number;lastDeliverySeconds:number}|undefined;
   private visited = 0;
   private stopUntil = .45;
   private turning = false;
@@ -118,11 +125,17 @@ export class NavigationTrial {
     this.mapping.reset('estimated');
     const initial = this.gait.snapshot();
     try {
-      const anchor = this.mapping.integrate(scanAt(initial, options.rangeError), initial.time)!;
-      this.estimate = anchor.estimate;
-      const replay = options.replayRoute;
+      const replay=options.replayRoute;
+      if(options.lidarConfig){
+        if(!replay||!options.initial)throw Error('Configured navigation requires a replay with a known initial pose.');
+        this.lidar=new VirtualLidar(options.lidarConfig);
+        this.lidarReady=false;
+        this.estimate={x:options.initial.x,y:options.initial.y,yaw:options.initial.yaw};
+      }else{
+        this.estimate=this.mapping.integrate(scanAt(initial,options.rangeError),initial.time)!.estimate;
+      }
       if (replay) {
-        this.mapping.map.assertRouteClearance(replay.points, replay.footprintRadiusMetres);
+        if(this.lidarReady)this.mapping.map.assertRouteClearance(replay.points,replay.footprintRadiusMetres);
         this.waypoints = corners(replay.points);
         if (!this.waypoints.length || this.waypoints.length > 3) throw Error('Choose a route with up to three turning or goal waypoints.');
       } else {
@@ -159,18 +172,33 @@ export class NavigationTrial {
         return this.finish(state,'stop-failed','Microduck contacted the test block.');
       }
     }
-    if (this.scanTick++ % SCAN_TICKS === 0 && (!this.obstruction || this.options.resumeAfterObstacle)) {
+    if(!this.obstruction||this.options.resumeAfterObstacle){
       try {
-        const observation=scanAt(state,this.options.rangeError);
-        const scan = this.mapping.integrate(observation, state.time)!;
-        this.estimate = scan.estimate;
-        this.localizationError = scan.positionError;
-        if(route&&!this.obstruction){
-          const hit=blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
-          if(hit){
-            this.obstruction={detectedAtSeconds:state.time,hit};
-            this.scansAtDetection=this.mapping.history.length;
-            this.brakeHoldTicks=0;
+        const observations=this.lidar
+          ? this.lidar.advance(state.time,()=>scanAt(state,undefined,this.lidar!.config))
+          : this.scanTick++%SCAN_TICKS===0
+            ? [{...scanAt(state,this.options.rangeError),captureTimeSeconds:state.time,deliveryTimeSeconds:state.time}]
+            : [];
+        for(const observation of observations){
+          const scan=this.mapping.integrate(observation,observation.captureTimeSeconds)!;
+          this.estimate=scan.estimate;
+          this.localizationError=scan.positionError;
+          if(this.lidar){
+            this.lidarScansUsed++;
+            this.lidarTiming={lastCaptureSeconds:observation.captureTimeSeconds,lastDeliverySeconds:observation.deliveryTimeSeconds};
+            if(!this.lidarReady&&route){
+              try {this.mapping.map.assertRouteClearance(route.points,route.footprintRadiusMetres);}
+              catch(error){return this.finish(state,'plan-refused',error instanceof Error?error.message:String(error));}
+              this.lidarReady=true;
+            }
+          }
+          if(route&&!this.obstruction){
+            const hit=blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
+            if(hit){
+              this.obstruction={detectedAtSeconds:state.time,hit};
+              this.scansAtDetection=this.mapping.history.length;
+              this.brakeHoldTicks=0;
+            }
           }
         }
       } catch (error) {
@@ -199,7 +227,7 @@ export class NavigationTrial {
     let forward = 0, yaw = 0;
     let phase: RoutePhase = 'settling';
     const waypoint = this.waypoints[this.visited];
-    if (waypoint && state.time > this.stopUntil) {
+    if (waypoint && this.lidarReady && state.time > this.stopUntil) {
       const dx = waypoint[0] - this.estimate.x, dy = waypoint[1] - this.estimate.y;
       if (Math.hypot(dx, dy) < (this.visited === this.waypoints.length - 1 ? FINAL_APPROACH_RADIUS : WAYPOINT_TOLERANCE)) {
         this.visited++;
@@ -268,14 +296,16 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused' || phase === 'plan-refused';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
         obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial},
         brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres,
         contactSubsteps:this.sim.obstacleSubstepEvidence().contactSubsteps,detour:this.detour,
-        liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined}} : {}),
+        liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined,
+        lidar:this.lidar?{config:this.lidar.config,scansUsed:this.lidarScansUsed,
+          lastCaptureSeconds:this.lidarTiming?.lastCaptureSeconds??null,lastDeliverySeconds:this.lidarTiming?.lastDeliverySeconds??null}:undefined}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

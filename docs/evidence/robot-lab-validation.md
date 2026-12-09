@@ -222,3 +222,21 @@ The browser used the level-LiDAR replay of the bundled reference walk to plan a 
 The three passes fused 5, 8 and 8 scans during braking. The runner checked continuity on every step and the interactive trace remained identical before and after. Planner tests separately rejected a blocked goal, a shortcut across unknown cells and a route sealed by occupied cells. Ideal scanner geometry, known starting placement, and a scripted collidable obstacle remain simulation assumptions. These results establish contact outcomes for the listed cases, not full-body clearance.
 
 All 32 targeted coupled, detour, odometry, mapping and route tests passed, along with TypeScript, the production Vite build and the Edge smoke test. Run `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` to reproduce.
+
+
+## Configurable level virtual LiDAR — 2026-12-08
+
+The level virtual LiDAR now uses a versioned configuration (`version: 1`, `mount: level-root`) covering height, range, 64/128/256 rays, 5/10/25 Hz capture rate, seed, uniform range noise, dropout and delivery latency. Automatic recording, replay and coupled replay navigation all read the same configuration. Configured navigation starts from the recorded known initial pose and waits for the first delivered scan before checking route clearance. Ground truth is used only for the initial anchor (as before) and for evaluation.
+
+Fixture: the bundled reference walk recorded with 64 rays, 10 Hz, 2.5 m range, 14 cm height, seed 42, ±1 mm noise, 2% dropout and 40 ms latency, followed by a replay route to `(0.128, -0.126)` m with a 10 cm footprint, the pinned VelStand v8 ONNX policy, MuJoCo 4.0.1 and the Rumoca geometry gate.
+
+| Profile | Result | Simulated time | True goal error | Scans used | Capture → delivery |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 64 rays, 10 Hz | Passed, 2.0 s hold | 7.40 s | 1.27 cm | 74 | 40 ms |
+| 64 rays, 5 Hz | Tracking lost at the corner | 2.64 s | Not applicable | 13 | 40 ms |
+
+- Edge (production build, headless) recorded 65 configured scans, of which replay fused all 65 with no skips or loss and 0.66 mm final replay position error. Missing (dropped) rays were excluded from occupancy evidence. The configured navigation in Edge matched the Node WASM test exactly: 74 scans, 1.27 cm true goal error, 2-second hold. Two consecutive Edge runs produced byte-identical reports, and the six obstacle scenarios and four detour cases still matched their declared outcomes.
+- The 5 Hz result is a known limitation, now asserted as an explicit `tracking-lost` outcome in `tests/robot-detour.test.ts`. An earlier, unverified turn-rate reduction for 5 Hz was removed. Tracking bounds, goal tolerance, hold time and deadlines were not changed.
+- Unit tests cover same-seed reproduction, distinct capture and delivery timestamps, separate and combined noise/dropout/latency, missing rays kept distinct from valid no-hit rays, and rejection of unsupported resolutions and mounts. Replay rejects tilted scans, heights or geometry that differ from the recorded configuration, and invalid delivery times.
+- All 62 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. Reproduce with `node scripts/assets.mjs`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist`.
+- Limits: the scanner remains an ideal level slice at a fixed world height with stabilization assumed; only one navigation profile is verified; noise is uniform and independent per ray; there is no motion distortion within a sweep.

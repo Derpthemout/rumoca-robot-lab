@@ -1,3 +1,4 @@
+import {isLidarResolution,readVirtualLidarConfig,type VirtualLidarConfig} from './virtual-lidar';
 import {MappingSession} from './localization';
 import {OccupancyMap, type PlanarScan, type Point2} from './mapping';
 import {routeMap} from './route';
@@ -11,16 +12,20 @@ function vector(value: unknown, length: number): value is number[] {
   return Array.isArray(value) && value.length === length && value.every(Number.isFinite);
 }
 
-function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mountKey: string; placement?: 'level-root'} {
+function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mountKey: string; placement?: 'level-root'; config?:VirtualLidarConfig} {
   const {kind, maxRange, ranges, width, height, rangeConvention, placement, missingRays} = value;
   const frame = object(value.frame), mount = object(value.mount);
-  if (kind !== 'lidar' || width !== 128 || height !== 1 || rangeConvention !== 'radial-metres' ||
-      !Array.isArray(ranges) || ranges.length !== 128 || typeof maxRange !== 'number' ||
+  if (kind !== 'lidar' || !isLidarResolution(width) || height !== 1 || rangeConvention !== 'radial-metres' ||
+      !Array.isArray(ranges) || ranges.length !== width || typeof maxRange !== 'number' ||
       !ranges.every(range => range === null || (Number.isFinite(range) && range > 0 && range <= maxRange)) ||
       !vector(frame?.position, 3) || !vector(frame?.rotation, 9) ||
       typeof mount?.name !== 'string' || !vector(mount.offset, 3) || !vector(mount.rpyDegrees, 3) ||
       (missingRays !== undefined && !Array.isArray(missingRays)) ||
       (placement !== undefined && placement !== 'level-root')) throw Error('Invalid LiDAR observation');
+  const config=value.lidarConfig===undefined?undefined:readVirtualLidarConfig(value.lidarConfig);
+  if(!config&&width!==128)throw Error('A non-default resolution needs a LiDAR configuration');
+  if(config&&(placement!=='level-root'||width!==config.rays||maxRange!==config.rangeMetres||
+    Math.abs(frame.position[2]-config.heightMetres)>1e-6))throw Error('Scan does not match its LiDAR configuration');
   const r = frame.rotation;
   if (Math.abs(r[6]) > 1e-4 || Math.abs(r[7]) > 1e-4 || Math.abs(r[8] - 1) > 1e-4) {
     throw Error('Scan is tilted');
@@ -31,8 +36,8 @@ function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mou
   }
   return {
     scan: {kind, maxRange, ranges, missingRays, frame: {position: frame.position as Vec3, rotation:r}},
-    placement,
-    mountKey: JSON.stringify([placement, mount.name, mount.offset, mount.rpyDegrees, maxRange]),
+    placement,config,
+    mountKey: JSON.stringify([placement, mount.name, mount.offset, mount.rpyDegrees, maxRange,width,config]),
   };
 }
 
@@ -57,6 +62,7 @@ export function replayLidarTrace(value: unknown,
   let previousTime = -Infinity;
   let activeMount: string | undefined;
   let scannerPlacement: 'level-root' | 'mounted' | null = null;
+  let lidarConfig:VirtualLidarConfig|undefined;
   for (const [index, value] of trace.sensors.entries()) {
     const capture = object(value);
     const rawTime = capture?.simulationTime;
@@ -71,6 +77,13 @@ export function replayLidarTrace(value: unknown,
     let candidate;
     try {
       candidate = readObservation(capture);
+      if(candidate.config){
+        const delivered=capture.deliveryTimeSeconds;
+        if(capture.captureTimeSeconds!==time||typeof delivered!=='number'||!Number.isFinite(delivered)||!sampleTimes.has(delivered)||
+          delivered-time<candidate.config.latencySeconds-1e-9){
+          throw Error('Invalid configured LiDAR capture or delivery time');
+        }
+      }
       map.validateScan(candidate.scan);
       if (activeMount !== undefined && candidate.mountKey !== activeMount) throw Error('Scanner configuration changed');
     } catch(error) {
@@ -83,13 +96,14 @@ export function replayLidarTrace(value: unknown,
       session.integrate(observed, time);
       activeMount = candidate.mountKey;
       scannerPlacement ??= candidate.placement ?? 'mounted';
+      lidarConfig ??= candidate.config;
       previousTime = time;
     } catch(error) {
       loss = {index, time, detail: error instanceof Error ? error.message : String(error)};
     }
   }
   return {
-    format: 'microduck-lidar-replay', version: 1, observations: trace.sensors.length, scannerPlacement, skipped, loss: loss ?? null,
+    format: 'microduck-lidar-replay', version: 1, observations: trace.sensors.length, scannerPlacement, lidarConfig, skipped, loss: loss ?? null,
     map: {...session.export(), poseSource: 'range-only LiDAR odometry; first pose anchored to simulation truth',
       limitations: 'horizontal slice and local odometry; no loop closure or relocalization'},
   };
@@ -119,11 +133,11 @@ export type ReplayRoute = ReturnType<typeof planReplayRoute>;
 
 /** First execution milestone uses the same virtual scan rig and a known starting pose. */
 export function prepareReplayNavigation(report: LidarReplayReport, goal: Point2, radius: number, limit=.40) {
-  if (report.scannerPlacement !== 'level-root' || Math.abs((report.map.height ?? 0) - .135) > 1e-6) {
+  if (report.scannerPlacement !== 'level-root' || Math.abs((report.map.height ?? 0) - (report.lidarConfig?.heightMetres??.135)) > 1e-6) {
     throw Error('Record the coupled level virtual LiDAR to run a replay route.');
   }
   const route = planReplayRoute(report, 'first', goal, radius);
   if (route.distanceMetres > limit+1e-6) throw Error(`Coupled replay routes are limited to ${limit.toFixed(2)} m.`);
   const {x,y,yaw} = report.map.history[0].estimate;
-  return {route, initial:{x,y,yaw,roll:0}};
+  return {route, initial:{x,y,yaw,roll:0},lidarConfig:report.lidarConfig};
 }

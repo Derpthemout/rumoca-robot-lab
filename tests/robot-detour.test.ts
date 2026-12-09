@@ -6,7 +6,9 @@ import {expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {prepareDetourScenarios,runDetourScenarios} from '../src/robotics/detour-scenarios';
 import {labBoxes} from '../src/robotics/lab-scene';
-import {replayLidarTrace} from '../src/robotics/lidar-replay';
+import {prepareReplayNavigation,replayLidarTrace} from '../src/robotics/lidar-replay';
+import {NavigationTrial} from '../src/robotics/navigation';
+import {VirtualLidar,defaultVirtualLidar} from '../src/robotics/virtual-lidar';
 import {validateProfile} from '../src/robotics/model';
 import {levelLidarFrame,sampleSensor} from '../src/robotics/sensors';
 import {REFERENCE_POLICY_PATH,WalkingTrial} from '../src/robotics/walking';
@@ -47,6 +49,43 @@ it('executes three detours and refuses a blocked goal using real WASM physics an
       samples:sensors.map(sensor=>({time:sensor.simulationTime}))});
     const report=await runDetourScenarios(sim,profile,infer,prepareDetourScenarios(replay));
     expect(report.passed,JSON.stringify(report.results,null,2)).toBe(true);
+    const runConfigured=async(rateHz:5|10)=>{
+      const config={...defaultVirtualLidar,heightMetres:.14,rateHz,rays:64 as const,rangeMetres:2.5,
+        noiseHalfWidthMetres:.001,dropoutProbability:.02,latencySeconds:.04};
+      const lidar=new VirtualLidar<ReturnType<typeof sampleSensor>>(config);
+      const configuredWalk=new WalkingTrial(sim,profile,infer,'walk');
+      let current=configuredWalk.snapshot();
+      const observations=[],samples=[];
+      while(true){
+        samples.push({time:current.time});
+        const frame=levelLidarFrame(current.root.position,current.imu.orientation,config.heightMetres);
+        for(const shot of lidar.advance(current.time,()=>sampleSensor(frame,'lidar',scene,config.rangeMetres,config.rays))){
+          observations.push({...shot,simulationTime:shot.captureTimeSeconds,placement:'level-root',
+            mount:{name:'virtual_level_lidar',offset:[0,0,0],rpyDegrees:[0,0,0]}});
+        }
+        if(current.walking.done)break;
+        current=await configuredWalk.step();
+      }
+      const configuredReplay=replayLidarTrace({format:'microduck-coupled-trace',version:1,source:'simulation',sensors:observations,samples});
+      const setup=prepareReplayNavigation(configuredReplay,[.128,-.126],.1);
+      expect(setup.lidarConfig).toEqual(config);
+      const navigation=new NavigationTrial(sim,profile,infer,{initial:setup.initial,replayRoute:setup.route,lidarConfig:setup.lidarConfig});
+      let moved=navigation.snapshot();
+      while(!moved.navigation.done)moved=await navigation.step();
+      expect(moved.navigation.replay?.lidar?.config).toEqual(config);
+      return moved;
+    };
+    // Supported corner profile: 64 rays at 10 Hz with seeded noise, dropout and delivery latency.
+    const supported=await runConfigured(10);
+    expect(supported.navigation.phase,JSON.stringify(supported.navigation)).toBe('passed');
+    expect(supported.navigation.holdTime).toBe(2);
+    expect(supported.navigation.replay!.trueGoalErrorMetres).toBeLessThanOrEqual(.038);
+    const timing=supported.navigation.replay!.lidar!;
+    expect(timing.lastDeliverySeconds!-timing.lastCaptureSeconds!).toBeCloseTo(.04,6);
+    // Known limitation: the same geometry at 5 Hz loses scan tracking at the corner and must say so.
+    const limited=await runConfigured(5);
+    expect(limited.navigation.phase,JSON.stringify(limited.navigation)).toBe('tracking-lost');
+
   } finally {
     sim.free();await policy.release();
   }

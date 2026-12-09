@@ -79,8 +79,16 @@
 <h3>Sensor mount</h3><label for="mount">Attach to frame</label><select id="mount"></select><label for="sensor">Sensor</label><select id="sensor"><option value="depth">Depth · 48 × 32 rays</option><option value="lidar">LiDAR · 128 rays</option></select>
 <div class="triple"><label>Offset X<input id="sx" type="number" step=".005" value="0"></label><label>Offset Y<input id="sy" type="number" step=".005" value="0"></label><label>Offset Z<input id="sz" type="number" step=".005" value="0"></label></div>
 <div class="triple"><label>Roll °<input id="sr" type="number" value="0"></label><label>Pitch °<input id="sp" type="number" value="0"></label><label>Yaw °<input id="sw" type="number" value="0"></label></div>
-<label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures at 5 Hz in simulation time</label>
+<label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures automatically</label>
 <label class="toggle"><input id="levelLidar" type="checkbox" disabled>Use level virtual mount for coupled LiDAR</label>
+<details id="virtualLidarSettings"><summary>Level LiDAR settings</summary>
+<label class="toggle"><input id="configuredLidar" type="checkbox" disabled>Apply settings to automatic recording</label>
+<div class="row"><label>Height (m)<input id="lidarHeight" type="number" step=".005" value=".135"></label><label>Range (m)<input id="lidarRange" type="number" step=".25" value="3"></label></div>
+<div class="row"><label>Rays<select id="lidarRays"><option>64</option><option selected>128</option><option>256</option></select></label><label>Rate (Hz)<select id="lidarRate"><option>5</option><option selected>10</option><option>25</option></select></label></div>
+<div class="row"><label>Noise (mm)<input id="lidarNoise" type="number" step=".5" value="0"></label><label>Dropout (%)<input id="lidarDropout" type="number" step="1" value="0"></label></div>
+<div class="row"><label>Latency (ms)<input id="lidarLatency" type="number" step="10" value="0"></label><label>Seed<input id="lidarSeed" type="number" step="1" value="42"></label></div>
+<p class="note">Turn on automatic recording and start a new coupled trial to apply changes. Recorded data is delivered in simulation time.</p>
+</details>
 <button id="capture">Capture sensor</button><canvas id="sensor-view" width="288" height="192" aria-label="Ideal sensor range image"></canvas><p id="sensor-status">Attach a sensor, then capture its range observations.</p><p id="coupledSensorStatus" role="status"></p>
 <details id="lidarReplay"><summary>Replay recorded LiDAR</summary>
 <p class="note">Choose a coupled simulation trace containing level LiDAR scans. Cyan shows the recorded path and pink shows the estimated path.</p>

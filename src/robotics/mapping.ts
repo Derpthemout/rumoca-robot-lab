@@ -1,3 +1,4 @@
+import {isLidarResolution} from './virtual-lidar';
 import type {Frame} from './model';
 export type Point2=[number,number];
 export interface PlanarScan {
@@ -18,7 +19,7 @@ export class OccupancyMap {
   center(x:number,y:number):Point2{return [this.origin[0]+(x+.5)*this.resolution,this.origin[1]+(y+.5)*this.resolution];}
   validateScan(scan:PlanarScan){
     const {frame,ranges,maxRange}=scan,r=frame.rotation;
-    if(scan.kind!=='lidar'||ranges.length!==128||!Number.isFinite(maxRange)||maxRange<=0||maxRange>10||frame.position.length!==3||!frame.position.every(Number.isFinite)||r.length!==9||!r.every(Number.isFinite)||ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>maxRange)))throw Error('Invalid planar LiDAR scan');
+    if(scan.kind!=='lidar'||!isLidarResolution(ranges.length)||!Number.isFinite(maxRange)||maxRange<=0||maxRange>10||frame.position.length!==3||!frame.position.every(Number.isFinite)||r.length!==9||!r.every(Number.isFinite)||ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>maxRange)))throw Error('Invalid planar LiDAR scan');
     const missing=scan.missingRays;
     if(missing!==undefined&&(!Array.isArray(missing)||missing.length>ranges.length||
       new Set(missing).size!==missing.length||[...missing].some(i=>!Number.isInteger(i)||i<0||i>=ranges.length||ranges[i]!==null))){

@@ -209,12 +209,55 @@ try {
   assert.equal(detourScenarios.results.filter(result=>result.actual==='passed').length,3);
   assert.deepEqual(await exportTrace(),interactiveBeforeBatch);
 
+  await page.locator('#virtualLidarSettings summary').click();
+  await page.locator('#configuredLidar').check();
+  await page.locator('#lidarRays').selectOption('64');
+  await page.locator('#lidarRate').selectOption('10');
+  await page.locator('#lidarHeight').fill('.14');
+  await page.locator('#lidarRange').fill('2.5');
+  await page.locator('#lidarNoise').fill('1');
+  await page.locator('#lidarDropout').fill('2');
+  await page.locator('#lidarLatency').fill('40');
+  await page.locator('#coupledWalk').click();
+  await page.waitForFunction(() => document.querySelector('#walkStatus').textContent.startsWith('Passed'), {}, {timeout:45000});
+  const configuredWalk=await exportTrace();
+  const config=configuredWalk.sensors[0].lidarConfig;
+  assert.equal(config.rays,64);
+  assert.equal(config.rateHz,10);
+  assert.equal(config.rangeMetres,2.5);
+  assert.equal(config.heightMetres,.14);
+  assert.equal(config.noiseHalfWidthMetres,.001);
+  assert.equal(config.dropoutProbability,.02);
+  assert.ok(configuredWalk.sensors.length>10);
+  assert.ok(configuredWalk.sensors.some(scan=>scan.missingRays.length));
+  assert.ok(configuredWalk.sensors.every(scan=>scan.ranges.length===64&&
+    Math.abs(scan.deliveryTimeSeconds-scan.captureTimeSeconds-.04)<1e-9));
+  await page.locator('#replayFile').setInputFiles({name:'configured-walk.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(configuredWalk))});
+  const configuredReplay=await replayWalk();
+  assert.deepEqual(configuredReplay.lidarConfig,config);
+  assert.equal(configuredReplay.loss,null);
+  assert.equal(configuredReplay.skipped.length,0);
+  assert.equal(configuredReplay.map.scans,configuredWalk.sensors.length);
+  await page.locator('#replayGX').fill('.128');
+  await page.locator('#replayGY').fill('-.126');
+  await page.locator('#planReplayRoute').click();
+  await page.locator('#replayTestBlock').uncheck();
+  await page.locator('#runReplayRoute').click();
+  await page.waitForFunction(()=>/^(Passed|Route clearance refused|True goal tolerance missed|Route timed out|Tracking lost|Fall detected)/
+    .test(document.querySelector('#replayRunStatus').textContent),{}, {timeout:45000});
+  const configuredExecution=(await exportTrace()).navigation;
+  assert.equal(configuredExecution.phase,'passed',JSON.stringify(configuredExecution));
+  const sensorUse=configuredExecution.replay.lidar;
+  assert.deepEqual(sensorUse.config,config);
+  assert.ok(sensorUse.scansUsed>10);
+  assert.ok(Math.abs(sensorUse.lastDeliverySeconds-sensorUse.lastCaptureSeconds-.04)<1e-9);
+
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -224,6 +267,10 @@ try {
     obstacleStop: {phase:blocked.phase, ...obstacle, ...obstruction, stoppedAtSeconds:blockedTrace.samples.at(-1).time},
     obstacleScenarios:scenarios,
     detourScenarios,
+    configuredReplay:{config,scans:configuredReplay.map.scans,missingRaysIgnored:configuredReplay.map.missingRaysIgnored,
+      finalErrorMetres:configuredReplay.map.history.at(-1).positionError},
+    configuredNavigation:{...sensorUse,trueGoalErrorMetres:configuredExecution.replay.trueGoalErrorMetres,
+      goalHoldSeconds:configuredExecution.holdTime},
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

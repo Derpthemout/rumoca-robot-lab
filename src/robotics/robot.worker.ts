@@ -109,7 +109,7 @@ async function execute(data:any){
   if(data.type==='startReplayRoute'){
     if(!coupled||!lastLidarReplay)throw Error('Open the coupled simulation and replay a trace first');
     if(!Array.isArray(data.goal)||data.goal.length!==2)throw Error('Invalid replay goal');
-    const {route,initial}=prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
+    const {route,initial,lidarConfig}=prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
     const injectObstacle=data.injectObstacle===true;
     if(injectObstacle&&route.distanceMetres<.199999)throw Error('Preview a route of at least 0.20 m for the test block.');
     const infer=await getReferencePolicy();
@@ -117,7 +117,7 @@ async function execute(data:any){
     let trial:NavigationTrial;
     try {
       const obstacle=injectObstacle?{position:route.points.at(-1)!,appearAtSeconds:.8}:undefined;
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,resumeAfterObstacle:data.resumeAfterObstacle===true});
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

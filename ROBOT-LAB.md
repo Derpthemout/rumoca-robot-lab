@@ -146,7 +146,7 @@ The demonstration uses an ideal level 2D LiDAR at a fixed 13.5 cm height. The si
 
 ### Record observations from a mounted sensor
 
-In the coupled simulation, choose a frame and either depth or LiDAR under **Sensor mount**. Set the local offset in metres and roll, pitch and yaw in degrees. **Capture sensor** records one observation at the current simulation time. Select **Record sensor captures at 5 Hz in simulation time** before playing or stepping to sample as the robot moves. Resetting or starting a new trial clears the previous recording.
+In the coupled simulation, choose a frame and either depth or LiDAR under **Sensor mount**. Set the local offset in metres and roll, pitch and yaw in degrees. **Capture sensor** records one observation at the current simulation time. Select **Record sensor captures automatically** before playing or stepping to sample as the robot moves. Resetting or starting a new trial clears the previous recording.
 
 **Export simulation trace** includes up to 200 observations in `sensors`. Join an observation's `simulationTime` to `samples[].time` in the same file. Each observation carries its frame name, local mount settings, world position and row-major rotation, sensor mode, ray dimensions and radial ranges in metres. A null range represents a valid no-hit ray by default. An imported LiDAR scan can use the optional `missingRays` array of zero-based indices to identify null ranges that were never measured. The depth model has a 60-degree horizontal field of view. LiDAR uses one 360-degree sweep. Both use +X forward, +Y left, +Z up and a 3 m maximum range. The exported ranges and pose are sufficient to reconstruct the displayed point cloud. Multiple manual observations can share the same physics timestamp.
 
@@ -154,9 +154,17 @@ MuJoCo supplies the moving link and site frames after Rumoca verifies the model 
 
 ### Replay a walking LiDAR trace
 
-Open the coupled simulation and select **LiDAR**, **Use level virtual mount for coupled LiDAR**, and **Record sensor captures at 5 Hz in simulation time**. Run the reference walk and export the simulation trace. In **Replay recorded LiDAR**, select that file and click **Replay LiDAR**. The map shows the recorded scanner trajectory in cyan and the scan-matched trajectory in pink. Export the replay report for the occupancy grid, per-scan errors and reasons for any skipped observations.
+Open the coupled simulation and select **LiDAR**, **Use level virtual mount for coupled LiDAR**, and **Record sensor captures automatically**. Run the reference walk and export the simulation trace. In **Replay recorded LiDAR**, select that file and click **Replay LiDAR**. The map shows the recorded scanner trajectory in cyan and the scan-matched trajectory in pink. Export the replay report for the occupancy grid, per-scan errors and reasons for any skipped observations.
 
 The level virtual LiDAR follows simulated root XY and IMU yaw at a fixed 13.5 cm world height. This is an ideal scanner with stabilization and height control assumed. Replay also accepts compatible horizontal mounted LiDAR observations. It uses one scan configuration and a consistent height slice within 5 mm of the first fused scan. The first scan anchors the map to simulation truth. Successive scans supply range-only local odometry. Recorded pose measures drift, and tracking loss freezes the map. Replay operates on the saved observations and has no loop closure or relocalization.
+
+### Configure the level virtual LiDAR
+
+In the coupled lab, select **LiDAR**, **Use level virtual mount for coupled LiDAR**, and **Record sensor captures automatically**. Open **Level LiDAR settings** and enable **Apply settings to automatic recording**. Set the fixed world height, maximum range, ray count (64, 128, or 256), capture rate (5, 10, or 25 Hz), seed, and noise, dropout and latency. Start a new trial to apply the settings. The default recorder still captures at 5 Hz when the settings are off.
+
+Configured captures record separate simulation timestamps for capture and delivery. The seed controls independent uniform range noise and dropped measurements. A dropped hit is listed in `missingRays` and supplies no occupancy evidence. Replay uses the capture time to reconstruct the trajectory from the delivered samples, checks their recorded configuration, and continues to reject tilted or changing-height observations. Coupled replay navigation inherits the configuration from the trace. It waits for the first delivered scan to check clearance and exports the configuration and the latest capture and delivery times it actually consumed. The configurator models only the ideal level virtual mount. Manual and depth captures continue to use their existing controls.
+
+The verified navigation profile is 64 rays at 10 Hz, 2.5 m range and 14 cm height, with 1 mm noise, 2% dropout and 40 ms latency. At 5 Hz the same route loses scan tracking at its corner, and navigation stops with **Tracking lost** rather than continuing on a degraded estimate. Other combinations are untested for navigation.
 
 ### Preview a route on the replay map
 

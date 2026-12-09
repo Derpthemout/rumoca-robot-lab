@@ -1,11 +1,12 @@
+import {isLidarResolution} from './virtual-lidar';
 import type {Point2} from './mapping';
 export interface Pose2 {x:number;y:number;yaw:number}
 export interface RangeScan {ranges:(number|null)[];maxRange:number}
 export interface TrackingResult {pose:Pose2;rmse:number;overlap:number;matches:number;status:'initialized'|'tracked'}
 const transform=(p:Point2,t:Pose2):Point2=>[t.x+Math.cos(t.yaw)*p[0]-Math.sin(t.yaw)*p[1],t.y+Math.sin(t.yaw)*p[0]+Math.cos(t.yaw)*p[1]];
 function points(scan:RangeScan):Point2[]{
- if(scan.ranges.length!==128||!Number.isFinite(scan.maxRange)||scan.maxRange<=0||scan.maxRange>10||scan.ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<=0||v>scan.maxRange)))throw Error('Invalid odometry ranges');
- return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*Math.cos(2*Math.PI*i/128),v*Math.sin(2*Math.PI*i/128)] as Point2]);
+ if(!isLidarResolution(scan.ranges.length)||!Number.isFinite(scan.maxRange)||scan.maxRange<=0||scan.maxRange>10||scan.ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<=0||v>scan.maxRange)))throw Error('Invalid odometry ranges');
+ return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*Math.cos(2*Math.PI*i/scan.ranges.length),v*Math.sin(2*Math.PI*i/scan.ranges.length)] as Point2]);
 }
 function spread(p:Point2[]){
  const mean=p.reduce((s,v)=>[s[0]+v[0]/p.length,s[1]+v[1]/p.length],[0,0]);let xx=0,xy=0,yy=0;
