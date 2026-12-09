@@ -229,6 +229,10 @@ A pass requires the controller to complete its two-second hold and finish within
 
 Microduck legs have hip yaw, roll and pitch, knee and ankle pitch, but no ankle roll. A foot that keeps its orientation moves only within its leg plane, so lateral trunk shifts with level feet are unreachable, and crouch targets follow each leg plane. The preview is static and does not execute poses dynamically.
 
+### Supported stance execution (developers)
+
+`executeStance` in `src/robotics/stance-execution.ts` previews a target first. Only a feasible target reaches the live simulator. It then runs `SupportedStanceController` through `RobotEpisode`, ramping from the standing pose over 2 s and holding for 3 s. The controller commands the IK joint targets plus three terms: holding torque divided by servo stiffness, ankle-pitch and hip-roll balance from the simulated IMU (the same gains as `balanceCommand`), and a slow integral trim from joint encoders. The preview obtains holding torques with `CoupledMicroduck.staticHoldTorques`, which settles the pose in the preview instance with temporarily stiffened actuators and then restores the published gains. Execution counts physics substeps with any self or non-sole scene contact through `auditProhibitedContacts`.
+
 ### Rumoca geometry check for coupled simulation
 
 Opening a coupled model now checks all 22 link/site frames against the existing Rumoca Modelica tree at three joint configurations. The check accounts for the free root's translation and rotation. The model status shows **Rumoca geometry checked (3 poses)** after success. A position discrepancy over 1 micrometre or a rotation-matrix element discrepancy over 1e-6 blocks that coupled instance with a geometry-mismatch error. Trace and navigation-benchmark exports include `model.modelAgreement`. The checks use a new coupled instance and leave the current joint-lab episode unchanged.

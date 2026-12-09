@@ -7,6 +7,10 @@ import {footPoses,solveStance,type StanceTarget} from './stance';
 const SUPPORT_HEIGHT=.003;
 /** Sole normal (foot z axis) tilt from vertical. The verified standing stance rests at 5.0°. */
 export const MAX_SOLE_TILT_DEGREES=6;
+/** Minimum distance from the centre of mass to the sole support polygon edge. */
+export const MIN_SUPPORT_MARGIN=.005;
+/** Holding torque must stay within this fraction of each actuator's force limit. */
+const TORQUE_FRACTION=.5;
 const deg=180/Math.PI;
 
 export type StanceVerdict='feasible'|'unreachable'|'colliding'|'unsupported';
@@ -18,7 +22,8 @@ export interface StancePreview {
   /** Rumoca FK pose errors of the IK solution. */
   ik:{left:FootErrors&{iterations:number};right:FootErrors&{iterations:number}};
   /** The same joint pose placed in MuJoCo: foot errors against the target, sole heights and contacts. */
-  mujoco?:{left:FootErrors;right:FootErrors;soleHeightsMetres:[number,number];soleTiltDegrees:[number,number];selfContacts:number;nonSoleSceneContacts:number};
+  mujoco?:{left:FootErrors;right:FootErrors;soleHeightsMetres:[number,number];soleTiltDegrees:[number,number];selfContacts:number;nonSoleSceneContacts:number;
+    centreOfMass:[number,number];supportMarginMetres:number|null;holdTorques?:number[];peakTorqueFraction?:number};
 }
 
 const errors=(actual:FramePose,target:FramePose):FootErrors=>({
@@ -48,7 +53,8 @@ export function previewStance(previewSim:CoupledMicroduck,profile:RobotProfile,f
   };
   const mujoco={left:errors(feet.left,target.left),right:errors(feet.right,target.right),
     soleHeightsMetres:evidence.soleHeights,soleTiltDegrees:[tilt('left_foot'),tilt('right_foot')] as [number,number],
-    selfContacts:evidence.selfContacts,nonSoleSceneContacts:evidence.nonSoleSceneContacts};
+    selfContacts:evidence.selfContacts,nonSoleSceneContacts:evidence.nonSoleSceneContacts,
+    centreOfMass:evidence.centreOfMass,supportMarginMetres:evidence.supportMarginMetres};
   if(evidence.selfContacts||evidence.nonSoleSceneContacts){
     return {...base,mujoco,verdict:'colliding',reason:`${evidence.selfContacts} self and ${evidence.nonSoleSceneContacts} non-sole scene contacts at the placed pose`};
   }
@@ -61,5 +67,19 @@ export function previewStance(previewSim:CoupledMicroduck,profile:RobotProfile,f
   if(steep>MAX_SOLE_TILT_DEGREES){
     return {...base,mujoco,verdict:'unsupported',reason:`sole tilted ${steep.toFixed(1)}° from the floor exceeds ${MAX_SOLE_TILT_DEGREES}°`};
   }
-  return {...base,mujoco,verdict:'feasible',reason:'IK within tolerance, no prohibited contact, both soles on the floor and level'};
+  const margin=evidence.supportMarginMetres;
+  if(margin===null||margin<MIN_SUPPORT_MARGIN){
+    return {...base,mujoco,verdict:'unsupported',reason:`centre of mass ${margin===null?'has no support polygon':`${(margin*1000).toFixed(1)} mm from the support edge`}; at least ${MIN_SUPPORT_MARGIN*1000} mm is required`};
+  }
+  const hold=previewSim.staticHoldTorques(solution.q);
+  const limits=previewSim.actuatorLimits();
+  const fraction=Math.max(...hold.torques.map((t,i)=>Math.abs(t)/limits[i].forceLimit));
+  const loaded={...mujoco,holdTorques:hold.torques,peakTorqueFraction:fraction};
+  if(!hold.support.every(Boolean)||hold.tilt>MAX_SOLE_TILT_DEGREES/deg){
+    return {...base,mujoco:loaded,verdict:'unsupported',reason:'the pose does not settle on both feet even with stiff actuators'};
+  }
+  if(fraction>TORQUE_FRACTION){
+    return {...base,mujoco:loaded,verdict:'unsupported',reason:`holding torque reaches ${(fraction*100).toFixed(0)}% of an actuator limit; at most ${TORQUE_FRACTION*100}% is allowed`};
+  }
+  return {...base,mujoco:loaded,verdict:'feasible',reason:'IK within tolerance, no prohibited contact, level two-foot support with centre-of-mass margin, holding torque within limits'};
 }

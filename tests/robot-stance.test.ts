@@ -8,6 +8,7 @@ import {RobotRuntime} from '../src/robotics/motion';
 import {previewStance,type StancePreview,type StanceVerdict} from '../src/robotics/stance-preview';
 import {footPoses,offsetStance,type StanceOffset,type StanceTarget} from '../src/robotics/stance';
 import {StandingTrial,standingPose} from '../src/robotics/standing';
+import {executeStance,type StanceExecution} from '../src/robotics/stance-execution';
 
 const profile=validateProfile(JSON.parse(readFileSync('public/robots/microduck.json','utf8').replace(/^﻿/,'')));
 const xml=readFileSync('public/robots/microduck-walk.xml','utf8');
@@ -25,6 +26,16 @@ const reachable:[string,StanceOffset][]=[
   ['crouch 1 cm',offset(0,.01)],['crouch 2 cm',offset(0,.02)],
   ['back 1 cm, crouch 1 cm',offset(-.01,.01)],['forward 1 cm, crouch 1 cm',offset(.01,.01)],
   ['back 2 cm, crouch 1 cm',offset(-.02,.01)],['forward 2 cm, crouch 1 cm',offset(.02,.01)],
+];
+// The centre-of-mass support check (at least 5 mm margin) was added after these IK targets were declared.
+// Declared before its first run: the four trunk-back targets lie too close to the heel edge.
+const comUnsupported=new Set(['trunk back 2 cm','trunk back 1 cm','back 1 cm, crouch 1 cm','back 2 cm, crouch 1 cm']);
+// Declared execution targets, chosen from the supported range measured in exploration.
+const executable:[string,StanceOffset][]=[
+  ['forward 0.5 cm',offset(.005,0)],['forward 1 cm',offset(.01,0)],['forward 1.5 cm',offset(.015,0)],['forward 2 cm',offset(.02,0)],
+  ['crouch 1 cm',offset(0,.01)],['crouch 2 cm',offset(0,.02)],
+  ['forward 0.5 cm, crouch 1 cm',offset(.005,.01)],['forward 1 cm, crouch 1 cm',offset(.01,.01)],
+  ['forward 1.5 cm, crouch 1 cm',offset(.015,.01)],['forward 1 cm, crouch 2 cm',offset(.01,.02)],
 ];
 const rejectedOffsets:[string,StanceOffset,StanceVerdict][]=[
   ['lateral 1 cm (no ankle roll)',{forward:0,lateral:.01,down:0,yawDegrees:0},'unreachable'],
@@ -49,10 +60,11 @@ const jointTarget=(name:string,changes:Record<string,number>):StanceTarget=>{
   return {name,...footPoses(profile,fk(q))};
 };
 
-it('solves ten declared supported foot pose targets within 1 mm and 1 degree in Rumoca and MuJoCo',()=>{
+it('solves ten declared foot pose targets within 1 mm and 1 degree in Rumoca and MuJoCo',()=>{
   const previews=reachable.map(([name,o])=>previewStance(previewSim,profile,fk,start,offsetStance(base(),[0,0,1],o,name)));
   for(const p of previews){
-    expect(p.verdict,`${p.target.name}: ${p.reason}`).toBe('feasible');
+    if(comUnsupported.has(p.target.name))expect(p.reason,p.target.name).toMatch(/^centre of mass/);
+    else expect(p.verdict,`${p.target.name}: ${p.reason}`).toBe('feasible');
     for(const side of ['left','right'] as const){
       expect(p.ik[side].positionMetres).toBeLessThanOrEqual(.001);
       expect(p.ik[side].angleDegrees).toBeLessThanOrEqual(1);
@@ -85,3 +97,23 @@ it('rejects unreachable, colliding and unsupported targets without disturbing a 
     expect(trial.snapshot().standing.phase).not.toBe('fallen');
   } finally {control.free();live.free();}
 },120000);
+
+it('settles ten declared supported stances within 5 mm and 3 degrees without falls or prohibited contact',async()=>{
+  const live=CoupledMicroduck.create(engine,profile,xml,meshes);
+  try {
+    const results:StanceExecution[]=[];
+    for(const [name,o] of executable)results.push(await executeStance(live,previewSim,profile,fk,start,offsetStance(base(),[0,0,1],o,name)));
+    for(const r of results){
+      expect(r.outcome,`${r.target}: ${r.reason}`).toBe('settled');
+      expect(r.settle!.positionMetres).toBeLessThanOrEqual(.005);
+      expect(r.settle!.angleDegrees).toBeLessThanOrEqual(3);
+      expect(r.contactAudit!.prohibitedSubsteps).toBe(0);
+      expect(r.contactAudit!.checkedSubsteps).toBe(2500);
+    }
+    const back=await executeStance(live,previewSim,profile,fk,start,offsetStance(base(),[0,0,1],offset(-.01,0),'trunk back 1 cm'));
+    expect(back.outcome).toBe('rejected');
+    expect(back.reason).toMatch(/^centre of mass/);
+    const again=await executeStance(live,previewSim,profile,fk,start,offsetStance(base(),[0,0,1],executable[3][1],executable[3][0]));
+    expect(again).toEqual(results[3]);
+  } finally {live.free();}
+},300000);

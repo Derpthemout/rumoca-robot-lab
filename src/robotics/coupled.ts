@@ -75,6 +75,23 @@ export async function loadCoupledAssets(base: URL) {
 }
 
 type JointIndex = {position: number; velocity: number; actuator: number};
+
+/** Counter-clockwise convex hull (monotone chain). */
+function convexHull(input: [number, number][]) {
+  const points = [...input].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (points.length < 3) return points;
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: [number, number][] = [], upper: [number, number][] = [];
+  for (const p of points) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  for (const p of points.reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
 type FrameIndex = {site: boolean; id: number};
 const read = (values: Float64Array, start: number, count: number) => Array.from(values.subarray(start, start + count));
 
@@ -84,6 +101,7 @@ export class CoupledMicroduck {
   private readonly joints: JointIndex[];
   private readonly frames: FrameIndex[];
   private readonly rootPosition: number;
+  private readonly rootJoint: number;
   private readonly rootVelocity: number;
   private readonly soles: [number, number];
   private readonly floor: number;
@@ -94,6 +112,9 @@ export class CoupledMicroduck {
   private obstacleActive=false;
   private checkedObstacleSubsteps=0;
   private obstacleContactSubsteps=0;
+  private contactAudit=false;
+  private auditedSubsteps=0;
+  private prohibitedSubsteps=0;
 
   static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false) {
     const vfs = new engine.MjVFS();
@@ -137,6 +158,7 @@ export class CoupledMicroduck {
     this.floor = lookup(mjOBJ_GEOM.value, 'lab_floor');
     this.orientationAddress = model.sensor_adr[lookup(mjOBJ_SENSOR.value, 'orientation')];
     this.gyroAddress = model.sensor_adr[lookup(mjOBJ_SENSOR.value, 'angular-velocity')];
+    this.rootJoint = root;
     this.rootPosition = model.jnt_qposadr[root];
     this.rootVelocity = model.jnt_dofadr[root];
     this.joints = profile.joints.map(joint => {
@@ -195,8 +217,61 @@ export class CoupledMicroduck {
     return lowest;
   }
 
-  /** Static support evidence at the current state: lowest sole heights and contacts other than sole-on-floor. */
-  supportEvidence() {
+  /** Count physics substeps with any self contact or non-sole scene contact. Off by default; reset clears counts. */
+  auditProhibitedContacts(enabled: boolean) {
+    this.contactAudit = enabled;
+  }
+
+  prohibitedContactEvidence() {
+    return {checkedSubsteps: this.auditedSubsteps, prohibitedSubsteps: this.prohibitedSubsteps};
+  }
+
+  private auditSubstep() {
+    this.auditedSubsteps++;
+    const {selfContacts, nonSoleSceneContacts} = this.contactCounts();
+    if (selfContacts || nonSoleSceneContacts) this.prohibitedSubsteps++;
+  }
+
+  /** Position-actuator stiffness (N m/rad) and force limit for each profile joint, read from the model. */
+  actuatorLimits() {
+    return this.joints.map(joint => ({
+      stiffness: this.model.actuator_gainprm[10 * joint.actuator],
+      forceLimit: this.model.actuator_forcelimited[joint.actuator] ? this.model.actuator_forcerange[2 * joint.actuator + 1] : Infinity,
+    }));
+  }
+
+  /**
+   * Inverse statics by settling: temporarily stiffen every position actuator, hold `q` from a standing
+   * placement for `seconds`, and read the joint torques. The published gains are always restored.
+   * Use on a preview instance only: this resets its state.
+   */
+  staticHoldTorques(q: number[], seconds = 1) {
+    const {model} = this;
+    const saved = {gain: model.actuator_gainprm.slice(), bias: model.actuator_biasprm.slice(), range: model.actuator_forcerange.slice()};
+    try {
+      for (const joint of this.joints) {
+        const a = joint.actuator;
+        model.actuator_gainprm[10 * a] = 20;
+        model.actuator_biasprm[10 * a + 1] = -20;
+        model.actuator_biasprm[10 * a + 2] = -1;
+        model.actuator_forcerange[2 * a] = -20;
+        model.actuator_forcerange[2 * a + 1] = 20;
+      }
+      let state = this.resetStanding(q, 0);
+      for (let i = 0; i < Math.round(seconds / COUPLED_STEP); i++) {
+        this.setCommand(q);
+        state = this.step();
+      }
+      const [, x, y] = state.imu.orientation;
+      return {torques: state.torque.slice(), tilt: Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (x * x + y * y)))), support: state.support};
+    } finally {
+      model.actuator_gainprm.set(saved.gain);
+      model.actuator_biasprm.set(saved.bias);
+      model.actuator_forcerange.set(saved.range);
+    }
+  }
+
+  private contactCounts() {
     const {model, data} = this;
     let selfContacts = 0, nonSoleSceneContacts = 0;
     if (data.ncon) {
@@ -220,7 +295,42 @@ export class CoupledMicroduck {
         contacts.delete();
       }
     }
-    return {soleHeights: this.soles.map(sole => this.lowestSoleVertex(sole)) as [number, number], selfContacts, nonSoleSceneContacts};
+    return {selfContacts, nonSoleSceneContacts};
+  }
+
+  /** Static support evidence at the current state: lowest sole heights and contacts other than sole-on-floor. */
+  supportEvidence() {
+    const {selfContacts, nonSoleSceneContacts} = this.contactCounts();
+    return {soleHeights: this.soles.map(sole => this.lowestSoleVertex(sole)) as [number, number], selfContacts, nonSoleSceneContacts,
+      ...this.supportMargin()};
+  }
+
+  /**
+   * Whole-robot centre of mass and its signed distance to the convex hull of sole vertices within
+   * 2.5 mm of the floor (positive inside). A static pose is balanced only with a positive margin.
+   */
+  private supportMargin() {
+    const {model, data} = this;
+    const body = model.jnt_bodyid[this.rootJoint];
+    const com: [number, number] = [data.subtree_com[3 * body], data.subtree_com[3 * body + 1]];
+    const points: [number, number][] = [];
+    for (const sole of this.soles) {
+      const mesh = model.geom_dataid[sole], first = model.mesh_vertadr[mesh], end = first + model.mesh_vertnum[mesh];
+      const r = read(data.geom_xmat, sole * 9, 9), p = read(data.geom_xpos, sole * 3, 3);
+      for (let i = first; i < end; i++) {
+        const v = model.mesh_vert.subarray(3 * i, 3 * i + 3);
+        const z = p[2] + r[6] * v[0] + r[7] * v[1] + r[8] * v[2];
+        if (z <= .0025) points.push([p[0] + r[0] * v[0] + r[1] * v[1] + r[2] * v[2], p[1] + r[3] * v[0] + r[4] * v[1] + r[5] * v[2]]);
+      }
+    }
+    const hull = convexHull(points);
+    if (hull.length < 3) return {centreOfMass: com, supportMarginMetres: null};
+    let margin = Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length], ex = b[0] - a[0], ey = b[1] - a[1];
+      margin = Math.min(margin, (ex * (com[1] - a[1]) - ey * (com[0] - a[0])) / Math.hypot(ex, ey));
+    }
+    return {centreOfMass: com, supportMarginMetres: margin};
   }
 
   private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement) {
@@ -228,6 +338,8 @@ export class CoupledMicroduck {
     engine.mj_resetData(model, data);
     this.obstacleActive=false;
     this.checkedObstacleSubsteps=0;
+    this.auditedSubsteps=0;
+    this.prohibitedSubsteps=0;
     this.obstacleContactSubsteps=0;
     if (placement) data.qpos.set([placement.x, placement.y], this.rootPosition);
     data.qpos[this.rootPosition + 2] = height;
@@ -294,6 +406,7 @@ export class CoupledMicroduck {
       engine.mj_step(model, data);
       // mj_step leaves the contacts of this constraint solve available until the next solve.
       if(this.obstacleActive)this.checkObstacleSubstep();
+      if(this.contactAudit)this.auditSubstep();
     }
     if (Math.abs(data.time - expected) > 1e-8) throw Error('MuJoCo simulation time reset unexpectedly');
     // mj_step integrates qpos after computing transforms. Refresh derived state at the new time.

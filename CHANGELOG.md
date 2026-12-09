@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added supported stance execution. A controller adapter holds IK foot poses on Microduck's soft position servos by combining static holding-torque feedforward, ankle-strategy balance from the simulated IMU, and a slow joint trim. Ten declared stances settle within 0.41 mm and 0.31° with no forbidden contact at any audited physics substep. The feasibility preview now also rejects stances whose centre of mass is within 5 mm of the support edge, or whose holding torque exceeds half an actuator limit.
+
 - Added two-foot position and orientation targets for stationary Microduck stances. A damped least-squares solver uses Rumoca FK, and a feasibility preview in a separate MuJoCo instance rejects targets that are unreachable, colliding or unsupported, without touching the running episode. Executing these poses in MuJoCo still needs a stance controller and is a separate objective.
 
 - Added a shared robot episode interface (robot description with joint order and sensor/control capabilities, reset, step, observe and export) with controller adapters. Microduck runs its reference walk through it unchanged, and a small synthetic two-skid MuJoCo robot resets, steps, senses and exports through the same loop. Controllers that need a capability the robot lacks are refused before the episode starts.

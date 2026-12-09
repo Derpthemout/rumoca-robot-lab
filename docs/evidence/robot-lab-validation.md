@@ -284,3 +284,33 @@ Fixtures were declared in `tests/robot-stance.test.ts` before the final run. The
 Exploratory execution measurements, not acceptance evidence, come from a temporary probe that was not committed. Holding the standing or VelStand reference pose with joint-position commands alone fell (tilt about 1.45 rad within 1.5 s), and so did trunk offsets from −3 to +2 cm. Ramping to IK targets over 1 s while applying the existing `balanceCommand` stabilizer gave foot-pose errors relative to the trunk of 10.6 mm and 3.5° at zero offset after 3 s. Other targets gave 7 to 65 mm, and several fell. Settling within 5 mm and 3° therefore needs a stance controller that holds the IK foot poses while balancing. That controller is a prerequisite objective. The targets were not relaxed.
 
 Limits: the preview is static. It checks contacts at one placed configuration, not along the motion, and it does not check center-of-mass support. Targets cover stationary two-foot stances at the lab origin.
+
+## Supported stance execution — 2026-12-08
+
+This completes objective 5. Diagnosis came first, with exploratory probes that were not committed:
+
+- With temporarily stiff actuators (kp 20 N·m/rad), held stances with at least 10 mm centre-of-mass margin stood at 0.2–0.4° tilt, and a 2.5 mm-margin stance fell. The static support analysis is therefore sound.
+- With the published servos (kp 0.55 N·m/rad, 0.96 N·m limit), joint stiffness is comparable to the gravitational toppling stiffness. Pure position hold sagged and fell. Joint-encoder integral correction alone removed the sag but tipped the robot as a rigid body during transitions.
+- Static holding-torque feedforward, ankle-strategy IMU balance and a slow joint trim held every supported target tested.
+
+Declared execution fixtures in `tests/robot-stance.test.ts` start from the standing pose. Each ramps for 2 s and holds for 3 s. The final 0.5 s must keep both feet supporting, root speed under 0.04 m/s, and foot poses relative to the trunk within 5 mm and 3°. There must be no fall (tilt under 45°) and zero substeps with self or non-sole scene contact across all 2,500 audited 2 ms substeps.
+
+| Target (trunk relative to feet) | Settled foot error | Peak tilt | CoM margin | Peak holding torque | Prohibited substeps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forward 0.5 cm | 0.23 mm, 0.11° | 0.22° | 14.9 mm | 6.6% | 0 / 2,500 |
+| Forward 1 cm | 0.29 mm, 0.14° | 0.37° | 19.1 mm | 7.2% | 0 / 2,500 |
+| Forward 1.5 cm | 0.33 mm, 0.17° | 0.46° | 23.4 mm | 7.6% | 0 / 2,500 |
+| Forward 2 cm | 0.41 mm, 0.31° | 0.59° | 19.8 mm | 8.1% | 0 / 2,500 |
+| Crouch 1 cm | 0.16 mm, 0.12° | 0.28° | 10.3 mm | 7.9% | 0 / 2,500 |
+| Crouch 2 cm | 0.25 mm, 0.17° | 0.35° | 10.0 mm | 9.2% | 0 / 2,500 |
+| Forward 0.5 cm, crouch 1 cm | 0.20 mm, 0.13° | 0.47° | 14.4 mm | 8.6% | 0 / 2,500 |
+| Forward 1 cm, crouch 1 cm | 0.20 mm, 0.12° | 0.60° | 18.7 mm | 9.3% | 0 / 2,500 |
+| Forward 1.5 cm, crouch 1 cm | 0.23 mm, 0.15° | 0.87° | 23.0 mm | 9.5% | 0 / 2,500 |
+| Forward 1 cm, crouch 2 cm | 0.28 mm, 0.17° | 0.64° | 18.4 mm | 10.7% | 0 / 2,500 |
+
+Peak holding torque is shown as a percentage of the actuator force limit.
+
+- A trunk-back 1 cm target was rejected before execution because its centre of mass is within 5 mm of the support edge. Repeating the forward 2 cm execution reproduced the full record. The earlier rejection fixtures and the non-disturbance check still pass.
+- New preview checks: centre-of-mass margin of at least 5 mm, settlement with stiff actuators, and holding torque at most 50% of each actuator limit. Of the ten earlier IK targets, the four trunk-back ones are now `unsupported` for centre-of-mass margin, as declared in the test before the check's first run. IK accuracy for all ten is unchanged.
+- All 68 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. In Edge, `node scripts/check-robot-model-agreement.mjs dist` passed with unchanged navigation and obstacle results. The contact audit is off by default.
+- Limits: the stances are quasi-static two-foot poses on flat ground at the lab origin, with no disturbances. Holding torques come from a stiffened copy of the published model, and the servos are not hardware calibrated. The IMU balance assumes the planned trunk attitude is level. Single-foot tasks and swing-foot targets are not covered.
