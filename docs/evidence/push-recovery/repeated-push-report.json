@@ -1,0 +1,3227 @@
+{
+ "format": "push-recovery-repeated",
+ "version": 1,
+ "repeatedPush": {
+  "calmBeforeSecondSeconds": 1,
+  "episodeSeconds": 10
+ },
+ "handBack": {
+  "calmSeconds": 0.3,
+  "tiltRad": 0.08726646259971647,
+  "gyroRadPerSecond": 0.3,
+  "speedMetresPerSecond": 0.05,
+  "episodeSeconds": 6,
+  "minStanceSeconds": 2
+ },
+ "seeds": [
+  2000000,
+  100
+ ],
+ "summary": {
+  "episodes": 100,
+  "successRate": 1,
+  "falls": 0,
+  "limitViolationEpisodes": 0,
+  "meanEffort": 0.023640867428778956,
+  "meanReturn": -2.028758947533409
+ },
+ "secondPushDelivered": 100,
+ "maxSwitches": 2,
+ "latestSecondPushSeconds": 4.759999999999698,
+ "maxFinalJointErrorRad": 0.004923560645331726,
+ "maxDriftMetres": 0.23023153745146682,
+ "outcomes": [
+  {
+   "seed": 2000000,
+   "push": {
+    "speed": 0.2118604954681359,
+    "headingRad": 3.0763882165118357
+   },
+   "steps": 500,
+   "return": -2.9503113545200677,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02861991694873478,
+   "finalTiltDeg": 0.06733757415348456,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.33782312212279064,
+     "headingRad": 1.5179072432037017
+    },
+    "secondPushAtSeconds": 4.339999999999744,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.359999999999742
+    ],
+    "handBacksAtSeconds": [
+     1.340000000000001,
+     4.799999999999693
+    ],
+    "finalStanceSeconds": 5.2000000000003155,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.002708362254979113,
+    "driftMetres": 0.07622936194820573
+   }
+  },
+  {
+   "seed": 2000001,
+   "push": {
+    "speed": 0.30729700045194475,
+    "headingRad": 1.4121643747716468
+   },
+   "steps": 500,
+   "return": -1.3868956224744295,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017651271176160863,
+   "finalTiltDeg": 0.12996065163164366,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29211876025656236,
+     "headingRad": 0.2340237980419665
+    },
+    "secondPushAtSeconds": 3.819999999999801,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.8399999999997987
+    ],
+    "handBacksAtSeconds": [
+     0.8200000000000006,
+     4.37999999999974
+    ],
+    "finalStanceSeconds": 5.620000000000269,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.004271629295434343,
+    "driftMetres": 0.006855892031935006
+   }
+  },
+  {
+   "seed": 2000002,
+   "push": {
+    "speed": 0.1535034706699662,
+    "headingRad": 4.018224747715232
+   },
+   "steps": 500,
+   "return": -2.5473386893293757,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.024428409243789372,
+   "finalTiltDeg": 0.1312493877768683,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.175400021742098,
+     "headingRad": 0.8693853407033568
+    },
+    "secondPushAtSeconds": 4.37999999999974,
+    "switchesAtSeconds": [
+     0.5800000000000004,
+     4.3999999999997375
+    ],
+    "handBacksAtSeconds": [
+     1.380000000000001,
+     4.779999999999696
+    ],
+    "finalStanceSeconds": 5.220000000000313,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.00406903885069998,
+    "driftMetres": 0.04489965980068783
+   }
+  },
+  {
+   "seed": 2000003,
+   "push": {
+    "speed": 0.10561741896672175,
+    "headingRad": 4.181290599628209
+   },
+   "steps": 500,
+   "return": -1.6906286307365723,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02164675046929329,
+   "finalTiltDeg": 0.027679653801218847,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.20165180155308915,
+     "headingRad": 3.972523963728426
+    },
+    "secondPushAtSeconds": 1.9600000000000015,
+    "switchesAtSeconds": [
+     1.9800000000000015
+    ],
+    "handBacksAtSeconds": [
+     2.8599999999999066
+    ],
+    "finalStanceSeconds": 7.140000000000102,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0019548852465013367,
+    "driftMetres": 0.04822962948225962
+   }
+  },
+  {
+   "seed": 2000004,
+   "push": {
+    "speed": 0.2746717803762294,
+    "headingRad": 3.7109143173794363
+   },
+   "steps": 500,
+   "return": -3.0824771151385155,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03291326683028505,
+   "finalTiltDeg": 0.13065998398677645,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.28160387681564314,
+     "headingRad": 0.6793585449588502
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     4.839999999999689
+    ],
+    "finalStanceSeconds": 5.16000000000032,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.004288694467834753,
+    "driftMetres": 0.09971772321034736
+   }
+  },
+  {
+   "seed": 2000005,
+   "push": {
+    "speed": 0.19341180656338108,
+    "headingRad": 1.7419624336474344
+   },
+   "steps": 500,
+   "return": -0.7290164897200632,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015033257887952834,
+   "finalTiltDeg": 0.03056178747560667,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21953864240786058,
+     "headingRad": 5.550996365051209
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.480000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.8200000000000014
+    ],
+    "finalStanceSeconds": 8.180000000000007,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0023011063362850526,
+    "driftMetres": 0.0019030508526008043
+   }
+  },
+  {
+   "seed": 2000006,
+   "push": {
+    "speed": 0.28075390270678324,
+    "headingRad": 0.8500310105863924
+   },
+   "steps": 500,
+   "return": -1.3300448938633354,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017822046625815477,
+   "finalTiltDeg": 0.07716013529604626,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.28018109537661073,
+     "headingRad": 5.013282049925936
+    },
+    "secondPushAtSeconds": 3.799999999999803,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.819999999999801
+    ],
+    "handBacksAtSeconds": [
+     0.8000000000000006,
+     4.179999999999762
+    ],
+    "finalStanceSeconds": 5.820000000000247,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.00309021737536308,
+    "driftMetres": 0.003357210378957372
+   }
+  },
+  {
+   "seed": 2000007,
+   "push": {
+    "speed": 0.22421419343445448,
+    "headingRad": 4.465398229051356
+   },
+   "steps": 500,
+   "return": -1.710527237420292,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.020894673248700965,
+   "finalTiltDeg": 0.040537999894627114,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11560658338712529,
+     "headingRad": 5.991368335008512
+    },
+    "secondPushAtSeconds": 4.499999999999726,
+    "switchesAtSeconds": [
+     0.7400000000000005
+    ],
+    "handBacksAtSeconds": [
+     1.500000000000001
+    ],
+    "finalStanceSeconds": 8.500000000000007,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0022266093435999723,
+    "driftMetres": 0.03871872407824475
+   }
+  },
+  {
+   "seed": 2000008,
+   "push": {
+    "speed": 0.13560883755562828,
+    "headingRad": 1.064394291220322
+   },
+   "steps": 500,
+   "return": -0.8063175299548208,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01522063112468972,
+   "finalTiltDeg": 0.05523862658132437,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3220764442463405,
+     "headingRad": 1.2485249624190033
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.480000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.9000000000000015
+    ],
+    "finalStanceSeconds": 8.100000000000007,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0016168391151258343,
+    "driftMetres": 0.00807311322700879
+   }
+  },
+  {
+   "seed": 2000009,
+   "push": {
+    "speed": 0.12139577199704946,
+    "headingRad": 5.575180018888891
+   },
+   "steps": 500,
+   "return": -1.5605850571805018,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.019525509806223987,
+   "finalTiltDeg": 0.01857753812147724,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1246228690375574,
+     "headingRad": 1.9701683527799634
+    },
+    "secondPushAtSeconds": 1.480000000000001,
+    "switchesAtSeconds": [
+     2.0799999999999925
+    ],
+    "handBacksAtSeconds": [
+     2.7999999999999132
+    ],
+    "finalStanceSeconds": 7.200000000000095,
+    "touchdowns": 3,
+    "finalJointErrorRad": 0.0018222978861434092,
+    "driftMetres": 0.02847330246585729
+   }
+  },
+  {
+   "seed": 2000010,
+   "push": {
+    "speed": 0.3303280692431144,
+    "headingRad": 3.5290859661730525
+   },
+   "steps": 500,
+   "return": -4.166697758837947,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04410346450538271,
+   "finalTiltDeg": 0.12924974950719031,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3056360953720286,
+     "headingRad": 5.770313931868187
+    },
+    "secondPushAtSeconds": 4.579999999999718,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.599999999999715
+    ],
+    "handBacksAtSeconds": [
+     1.5800000000000012,
+     5.119999999999658
+    ],
+    "finalStanceSeconds": 4.880000000000351,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004779640891708903,
+    "driftMetres": 0.15726450660364313
+   }
+  },
+  {
+   "seed": 2000011,
+   "push": {
+    "speed": 0.1701381147955544,
+    "headingRad": 0.6937657893755522
+   },
+   "steps": 500,
+   "return": -1.314716030484572,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01780896133157651,
+   "finalTiltDeg": 0.09858037838016472,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21811246478464452,
+     "headingRad": 0.16779695970260708
+    },
+    "secondPushAtSeconds": 3.799999999999803,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.819999999999801
+    ],
+    "handBacksAtSeconds": [
+     0.8000000000000006,
+     4.179999999999762
+    ],
+    "finalStanceSeconds": 5.820000000000247,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.00338838574070921,
+    "driftMetres": 0.0031342167585932577
+   }
+  },
+  {
+   "seed": 2000012,
+   "push": {
+    "speed": 0.2668394950102083,
+    "headingRad": 1.9260820203158293
+   },
+   "steps": 500,
+   "return": -4.351488152652905,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03893762598571182,
+   "finalTiltDeg": 0.10712979493839138,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.22102376506663857,
+     "headingRad": 3.157056066343003
+    },
+    "secondPushAtSeconds": 4.459999999999731,
+    "switchesAtSeconds": [
+     0.6000000000000004,
+     4.479999999999729
+    ],
+    "handBacksAtSeconds": [
+     1.460000000000001,
+     5.499999999999616
+    ],
+    "finalStanceSeconds": 4.500000000000393,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.003991897907460795,
+    "driftMetres": 0.14335815465104562
+   }
+  },
+  {
+   "seed": 2000013,
+   "push": {
+    "speed": 0.2673398520215414,
+    "headingRad": 2.082781125473963
+   },
+   "steps": 500,
+   "return": -1.0954917583470063,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01785973364993489,
+   "finalTiltDeg": 0.12062042383077752,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.12850101608783007,
+     "headingRad": 1.0008994436164855
+    },
+    "secondPushAtSeconds": 4.259999999999753,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.260000000000001
+    ],
+    "finalStanceSeconds": 8.740000000000007,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.004047685460744854,
+    "driftMetres": 0.036879613790287785
+   }
+  },
+  {
+   "seed": 2000014,
+   "push": {
+    "speed": 0.2044493302470073,
+    "headingRad": 6.258393379319135
+   },
+   "steps": 500,
+   "return": -0.7401016767879175,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014963214988571314,
+   "finalTiltDeg": 0.0912613529839258,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.17202263508224858,
+     "headingRad": 1.5828449698349556
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006
+    ],
+    "finalStanceSeconds": 9.220000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0032964798747855406,
+    "driftMetres": 0.0029962754682090827
+   }
+  },
+  {
+   "seed": 2000015,
+   "push": {
+    "speed": 0.3039464542758651,
+    "headingRad": 0.2812271715205132
+   },
+   "steps": 500,
+   "return": -1.456022465826024,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01839948737196014,
+   "finalTiltDeg": 0.11778828502481824,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2697855558013543,
+     "headingRad": 6.091829778053715
+    },
+    "secondPushAtSeconds": 4.019999999999779,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.039999999999777
+    ],
+    "handBacksAtSeconds": [
+     1.0200000000000007,
+     4.479999999999729
+    ],
+    "finalStanceSeconds": 5.52000000000028,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.00368880612739364,
+    "driftMetres": 0.0050744782954843925
+   }
+  },
+  {
+   "seed": 2000016,
+   "push": {
+    "speed": 0.17147586211794985,
+    "headingRad": 3.4992880145687617
+   },
+   "steps": 500,
+   "return": -1.6117784556571486,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02157436546965941,
+   "finalTiltDeg": 0.08953647159217898,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1779409257811494,
+     "headingRad": 4.954330111552503
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001
+    ],
+    "finalStanceSeconds": 8.700000000000008,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.003167949760589761,
+    "driftMetres": 0.04973658010241513
+   }
+  },
+  {
+   "seed": 2000017,
+   "push": {
+    "speed": 0.22349679582985116,
+    "headingRad": 0.08199061889552248
+   },
+   "steps": 500,
+   "return": -1.4883578482184554,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.018717478559632555,
+   "finalTiltDeg": 0.11396057883780447,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3215213862946257,
+     "headingRad": 0.8475730214812801
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.179999999999762
+    ],
+    "finalStanceSeconds": 5.820000000000247,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0039318467934400525,
+    "driftMetres": 0.005605824059558515
+   }
+  },
+  {
+   "seed": 2000018,
+   "push": {
+    "speed": 0.28496418464928863,
+    "headingRad": 5.626213804902352
+   },
+   "steps": 500,
+   "return": -1.3080149995319597,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017277122246599476,
+   "finalTiltDeg": 0.08586831918848678,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.299302387482021,
+     "headingRad": 1.5550549493661994
+    },
+    "secondPushAtSeconds": 3.899999999999792,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.91999999999979
+    ],
+    "handBacksAtSeconds": [
+     0.9000000000000007,
+     4.319999999999746
+    ],
+    "finalStanceSeconds": 5.680000000000263,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0029545151215214505,
+    "driftMetres": 0.004764644444336748
+   }
+  },
+  {
+   "seed": 2000019,
+   "push": {
+    "speed": 0.3148122597718611,
+    "headingRad": 0.43701755439243056
+   },
+   "steps": 500,
+   "return": -0.9168130261645653,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.016026772780339718,
+   "finalTiltDeg": 0.013811637354684688,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11761023857397959,
+     "headingRad": 6.23328082516617
+    },
+    "secondPushAtSeconds": 4.039999999999777,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.0400000000000007
+    ],
+    "finalStanceSeconds": 8.960000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0023299904463299215,
+    "driftMetres": 0.0035523230922457545
+   }
+  },
+  {
+   "seed": 2000020,
+   "push": {
+    "speed": 0.24011953928275032,
+    "headingRad": 1.9022842579349326
+   },
+   "steps": 500,
+   "return": -1.6741520239265115,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.020912753219831232,
+   "finalTiltDeg": 0.12993393871404335,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1890384869999252,
+     "headingRad": 1.3059365797175944
+    },
+    "secondPushAtSeconds": 4.419999999999735,
+    "switchesAtSeconds": [
+     0.6200000000000004
+    ],
+    "handBacksAtSeconds": [
+     1.420000000000001
+    ],
+    "finalStanceSeconds": 8.580000000000007,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0045081241648191606,
+    "driftMetres": 0.048508704951234584
+   }
+  },
+  {
+   "seed": 2000021,
+   "push": {
+    "speed": 0.31344511804636566,
+    "headingRad": 5.421035149679223
+   },
+   "steps": 500,
+   "return": -1.434233942729156,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.018324374184609565,
+   "finalTiltDeg": 0.0978979854994159,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.31737362636486066,
+     "headingRad": 5.202571321372452
+    },
+    "secondPushAtSeconds": 3.899999999999792,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.91999999999979
+    ],
+    "handBacksAtSeconds": [
+     0.9000000000000007,
+     4.279999999999751
+    ],
+    "finalStanceSeconds": 5.720000000000258,
+    "touchdowns": 2,
+    "finalJointErrorRad": 0.0034299506881597663,
+    "driftMetres": 0.009646053347707722
+   }
+  },
+  {
+   "seed": 2000022,
+   "push": {
+    "speed": 0.1580006255186163,
+    "headingRad": 1.0000789616229744
+   },
+   "steps": 500,
+   "return": -0.7822880439759781,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015596263020684457,
+   "finalTiltDeg": 0.012938603446370548,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3328294490580447,
+     "headingRad": 0.8049327630576485
+    },
+    "secondPushAtSeconds": 1.480000000000001,
+    "switchesAtSeconds": [
+     1.500000000000001
+    ],
+    "handBacksAtSeconds": [
+     2.039999999999997
+    ],
+    "finalStanceSeconds": 7.9600000000000115,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0023113264326791727,
+    "driftMetres": 0.005862450729990529
+   }
+  },
+  {
+   "seed": 2000023,
+   "push": {
+    "speed": 0.27071699711959807,
+    "headingRad": 5.365596732378046
+   },
+   "steps": 500,
+   "return": -2.7970741242601553,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.027731359497697092,
+   "finalTiltDeg": 0.13560215402819575,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.26087712242733685,
+     "headingRad": 1.9673104837953919
+    },
+    "secondPushAtSeconds": 3.7599999999998075,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.9399999999997877
+    ],
+    "handBacksAtSeconds": [
+     0.7600000000000006,
+     4.839999999999689
+    ],
+    "finalStanceSeconds": 5.16000000000032,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.004108013961482859,
+    "driftMetres": 0.06529325277759358
+   }
+  },
+  {
+   "seed": 2000024,
+   "push": {
+    "speed": 0.2806836482719518,
+    "headingRad": 2.4030526208558567
+   },
+   "steps": 500,
+   "return": -2.0419895636421135,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.024417475423030757,
+   "finalTiltDeg": 0.1323796359843848,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1957058250205591,
+     "headingRad": 0.7707837741694762
+    },
+    "secondPushAtSeconds": 4.339999999999744,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.359999999999742
+    ],
+    "handBacksAtSeconds": [
+     1.340000000000001,
+     4.7399999999997
+    ],
+    "finalStanceSeconds": 5.260000000000309,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0038841250575978314,
+    "driftMetres": 0.06612828676535223
+   }
+  },
+  {
+   "seed": 2000025,
+   "push": {
+    "speed": 0.34048178043449295,
+    "headingRad": 6.222030765698894
+   },
+   "steps": 500,
+   "return": -1.9341674168741805,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.022556667733125674,
+   "finalTiltDeg": 0.1298290537501037,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2466526353615336,
+     "headingRad": 0.6924213471798526
+    },
+    "secondPushAtSeconds": 4.539999999999722,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.55999999999972
+    ],
+    "handBacksAtSeconds": [
+     1.5400000000000011,
+     4.91999999999968
+    ],
+    "finalStanceSeconds": 5.080000000000329,
+    "touchdowns": 2,
+    "finalJointErrorRad": 0.004042395426247181,
+    "driftMetres": 0.018706946610393387
+   }
+  },
+  {
+   "seed": 2000026,
+   "push": {
+    "speed": 0.13527197317453102,
+    "headingRad": 3.41065655219831
+   },
+   "steps": 500,
+   "return": -1.4692311832875586,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02010982507889966,
+   "finalTiltDeg": 0.06340406730055066,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.15353191506583244,
+     "headingRad": 1.3424012347997014
+    },
+    "secondPushAtSeconds": 4.279999999999751,
+    "switchesAtSeconds": [
+     0.44000000000000034
+    ],
+    "handBacksAtSeconds": [
+     1.280000000000001
+    ],
+    "finalStanceSeconds": 8.720000000000008,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0016988154544875446,
+    "driftMetres": 0.0405029480547471
+   }
+  },
+  {
+   "seed": 2000027,
+   "push": {
+    "speed": 0.21975087370956314,
+    "headingRad": 2.1954656016347003
+   },
+   "steps": 500,
+   "return": -3.7446442721775446,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03386070561664369,
+   "finalTiltDeg": 0.09573600350575791,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.253241274645552,
+     "headingRad": 1.9118659895325139
+    },
+    "secondPushAtSeconds": 4.419999999999735,
+    "switchesAtSeconds": [
+     0.5400000000000004,
+     4.719999999999702
+    ],
+    "handBacksAtSeconds": [
+     1.420000000000001,
+     5.499999999999616
+    ],
+    "finalStanceSeconds": 4.500000000000393,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.004531576864861608,
+    "driftMetres": 0.11415705327109339
+   }
+  },
+  {
+   "seed": 2000028,
+   "push": {
+    "speed": 0.27064076039241625,
+    "headingRad": 5.5470888801402065
+   },
+   "steps": 500,
+   "return": -1.8753903997862482,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02152524117625103,
+   "finalTiltDeg": 0.14049005237724632,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3347198916831985,
+     "headingRad": 2.0001140137597995
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.679999999999707
+    ],
+    "finalStanceSeconds": 5.320000000000302,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.004101906585315285,
+    "driftMetres": 0.046729688149994134
+   }
+  },
+  {
+   "seed": 2000029,
+   "push": {
+    "speed": 0.34207001004833726,
+    "headingRad": 5.082434284085487
+   },
+   "steps": 500,
+   "return": -1.524906826268084,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.018188903387585977,
+   "finalTiltDeg": 0.0958080501287092,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2319199518766254,
+     "headingRad": 6.039313655186403
+    },
+    "secondPushAtSeconds": 3.799999999999803,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.819999999999801
+    ],
+    "handBacksAtSeconds": [
+     0.8000000000000006,
+     4.179999999999762
+    ],
+    "finalStanceSeconds": 5.820000000000247,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.003244078172608411,
+    "driftMetres": 0.007689982386148103
+   }
+  },
+  {
+   "seed": 2000030,
+   "push": {
+    "speed": 0.29674705492798237,
+    "headingRad": 3.667911082647813
+   },
+   "steps": 500,
+   "return": -3.100972794360168,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.035002801081023084,
+   "finalTiltDeg": 0.12879038637022333,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.27229190754005683,
+     "headingRad": 0.7304697822441816
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     4.839999999999689
+    ],
+    "finalStanceSeconds": 5.16000000000032,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0040222342250120224,
+    "driftMetres": 0.11365151772039198
+   }
+  },
+  {
+   "seed": 2000031,
+   "push": {
+    "speed": 0.16177371693775058,
+    "headingRad": 3.090743190865566
+   },
+   "steps": 500,
+   "return": -3.5359150519365055,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0322201576591308,
+   "finalTiltDeg": 0.12829186383281288,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.15798885319381953,
+     "headingRad": 2.333870197918821
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.479999999999729
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001,
+     5.339999999999634
+    ],
+    "finalStanceSeconds": 4.660000000000375,
+    "touchdowns": 8,
+    "finalJointErrorRad": 0.004519453576750876,
+    "driftMetres": 0.10583683685986228
+   }
+  },
+  {
+   "seed": 2000032,
+   "push": {
+    "speed": 0.12322235493920744,
+    "headingRad": 4.210250300635998
+   },
+   "steps": 500,
+   "return": -2.2903992452165096,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.022538828832930537,
+   "finalTiltDeg": 0.10724452477598856,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2522665905067697,
+     "headingRad": 6.1669727685408855
+    },
+    "secondPushAtSeconds": 4.639999999999711,
+    "switchesAtSeconds": [
+     0.9000000000000007,
+     4.659999999999709
+    ],
+    "handBacksAtSeconds": [
+     1.6400000000000012,
+     4.999999999999671
+    ],
+    "finalStanceSeconds": 5.0000000000003375,
+    "touchdowns": 3,
+    "finalJointErrorRad": 0.00398577350526319,
+    "driftMetres": 0.028190117932263354
+   }
+  },
+  {
+   "seed": 2000033,
+   "push": {
+    "speed": 0.29271630275761706,
+    "headingRad": 3.767820395540293
+   },
+   "steps": 500,
+   "return": -5.195376005335853,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.05208639158853093,
+   "finalTiltDeg": 0.09326403840936105,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.266754636389669,
+     "headingRad": 3.1767322296598977
+    },
+    "secondPushAtSeconds": 4.419999999999735,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.439999999999733
+    ],
+    "handBacksAtSeconds": [
+     1.420000000000001,
+     5.4799999999996185
+    ],
+    "finalStanceSeconds": 4.52000000000039,
+    "touchdowns": 11,
+    "finalJointErrorRad": 0.004077675325592667,
+    "driftMetres": 0.22732404297035036
+   }
+  },
+  {
+   "seed": 2000034,
+   "push": {
+    "speed": 0.20872504726285113,
+    "headingRad": 2.9247090255047046
+   },
+   "steps": 500,
+   "return": -2.940401418163559,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02790407705932656,
+   "finalTiltDeg": 0.12957586900865048,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29177505950210614,
+     "headingRad": 1.9071583089130058
+    },
+    "secondPushAtSeconds": 4.339999999999744,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.359999999999742
+    ],
+    "handBacksAtSeconds": [
+     1.340000000000001,
+     4.979999999999674
+    ],
+    "finalStanceSeconds": 5.020000000000335,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.004576050048820113,
+    "driftMetres": 0.07357356297859606
+   }
+  },
+  {
+   "seed": 2000035,
+   "push": {
+    "speed": 0.1420304547296837,
+    "headingRad": 6.266694506077242
+   },
+   "steps": 500,
+   "return": -2.2737204704118334,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.025284430984138094,
+   "finalTiltDeg": 0.14180505296080656,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.18297475136350838,
+     "headingRad": 3.5601742627253894
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.679999999999707
+    ],
+    "finalStanceSeconds": 5.320000000000302,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.004368062771323178,
+    "driftMetres": 0.054760977788733574
+   }
+  },
+  {
+   "seed": 2000036,
+   "push": {
+    "speed": 0.22448161223437635,
+    "headingRad": 3.3865670590828003
+   },
+   "steps": 500,
+   "return": -4.823027917682681,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04352044038377886,
+   "finalTiltDeg": 0.11013712317568719,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.22272380146896464,
+     "headingRad": 3.113903087316786
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     5.499999999999616
+    ],
+    "finalStanceSeconds": 4.500000000000393,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.004188929066152092,
+    "driftMetres": 0.16877517686460217
+   }
+  },
+  {
+   "seed": 2000037,
+   "push": {
+    "speed": 0.20443485976429654,
+    "headingRad": 2.761258930843617
+   },
+   "steps": 500,
+   "return": -2.1908651903589873,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02377924352762863,
+   "finalTiltDeg": 0.09043974381912016,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1630933344364166,
+     "headingRad": 1.8502905840754331
+    },
+    "secondPushAtSeconds": 4.319999999999746,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.320000000000001
+    ],
+    "finalStanceSeconds": 8.680000000000009,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.003122873079001165,
+    "driftMetres": 0.061649195462388756
+   }
+  },
+  {
+   "seed": 2000038,
+   "push": {
+    "speed": 0.20960769181838257,
+    "headingRad": 0.04061107255132364
+   },
+   "steps": 500,
+   "return": -0.7490394284075337,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015510428304338074,
+   "finalTiltDeg": 0.09215108466337203,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.12807410538662226,
+     "headingRad": 1.7767483916965006
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006
+    ],
+    "finalStanceSeconds": 9.220000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.003197011101336078,
+    "driftMetres": 0.0017438450160509424
+   }
+  },
+  {
+   "seed": 2000039,
+   "push": {
+    "speed": 0.23062879192875696,
+    "headingRad": 1.1744549974733678
+   },
+   "steps": 500,
+   "return": -0.2522977869342893,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.010915399313610005,
+   "finalTiltDeg": 0.08337412734083656,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.22414630304556338,
+     "headingRad": 4.865082724097728
+    },
+    "secondPushAtSeconds": 1.5200000000000011,
+    "switchesAtSeconds": [],
+    "handBacksAtSeconds": [],
+    "finalStanceSeconds": null,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.002899677642319423,
+    "driftMetres": 0.00030929928785148263
+   }
+  },
+  {
+   "seed": 2000040,
+   "push": {
+    "speed": 0.21941429279977454,
+    "headingRad": 5.902350242407645
+   },
+   "steps": 500,
+   "return": -1.287601510833506,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01782800598969977,
+   "finalTiltDeg": 0.0990308250830305,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.23956074643647296,
+     "headingRad": 5.086104338855143
+    },
+    "secondPushAtSeconds": 3.7599999999998075,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.7799999999998053
+    ],
+    "handBacksAtSeconds": [
+     0.7600000000000006,
+     4.119999999999768
+    ],
+    "finalStanceSeconds": 5.880000000000241,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0038276581791863995,
+    "driftMetres": 0.005297243096739585
+   }
+  },
+  {
+   "seed": 2000041,
+   "push": {
+    "speed": 0.2669169215019792,
+    "headingRad": 2.1920483493495686
+   },
+   "steps": 500,
+   "return": -1.8071772617484934,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.021610930359707306,
+   "finalTiltDeg": 0.12111248074263617,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.19313622157787902,
+     "headingRad": 5.770749562539668
+    },
+    "secondPushAtSeconds": 4.279999999999751,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.2999999999997485
+    ],
+    "handBacksAtSeconds": [
+     1.280000000000001,
+     4.659999999999709
+    ],
+    "finalStanceSeconds": 5.3400000000003,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.003734220791892784,
+    "driftMetres": 0.04465944931812478
+   }
+  },
+  {
+   "seed": 2000042,
+   "push": {
+    "speed": 0.20979090764885766,
+    "headingRad": 4.7617121792139
+   },
+   "steps": 500,
+   "return": -0.6946016016333375,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014991041619374514,
+   "finalTiltDeg": 0.02778540757039026,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.23345369591843335,
+     "headingRad": 0.8581608267115807
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.480000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.8600000000000014
+    ],
+    "finalStanceSeconds": 8.140000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.002258001982591129,
+    "driftMetres": 0.001684844041460926
+   }
+  },
+  {
+   "seed": 2000043,
+   "push": {
+    "speed": 0.3319527113577351,
+    "headingRad": 4.970028736663251
+   },
+   "steps": 500,
+   "return": -2.9277569023258083,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03246839020445984,
+   "finalTiltDeg": 0.14324877773764594,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.26162918473128227,
+     "headingRad": 3.5969141117161416
+    },
+    "secondPushAtSeconds": 3.8599999999997965,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.8799999999997943
+    ],
+    "handBacksAtSeconds": [
+     0.8600000000000007,
+     4.899999999999682
+    ],
+    "finalStanceSeconds": 5.1000000000003265,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004410840311286468,
+    "driftMetres": 0.10366761033952392
+   }
+  },
+  {
+   "seed": 2000044,
+   "push": {
+    "speed": 0.2661626184941269,
+    "headingRad": 3.892178257235822
+   },
+   "steps": 500,
+   "return": -2.586939456247842,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.028150306558570502,
+   "finalTiltDeg": 0.1250625196740401,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.13998633939772845,
+     "headingRad": 5.87634008122003
+    },
+    "secondPushAtSeconds": 4.419999999999735,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.439999999999733
+    ],
+    "handBacksAtSeconds": [
+     1.420000000000001,
+     4.799999999999693
+    ],
+    "finalStanceSeconds": 5.2000000000003155,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.003871656601448281,
+    "driftMetres": 0.07810516193936808
+   }
+  },
+  {
+   "seed": 2000045,
+   "push": {
+    "speed": 0.26850795480422673,
+    "headingRad": 3.829861529745417
+   },
+   "steps": 500,
+   "return": -2.825743259319014,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.030012235045595612,
+   "finalTiltDeg": 0.1312020595259417,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3139791951049119,
+     "headingRad": 0.3985662375407437
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     5.039999999999667
+    ],
+    "finalStanceSeconds": 4.960000000000342,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004707076517582287,
+    "driftMetres": 0.08488801790483
+   }
+  },
+  {
+   "seed": 2000046,
+   "push": {
+    "speed": 0.3005482924869284,
+    "headingRad": 3.959928957358713
+   },
+   "steps": 500,
+   "return": -3.9928614453327103,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.036965204997871606,
+   "finalTiltDeg": 0.1045488085257237,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.239586434350349,
+     "headingRad": 4.20305281536899
+    },
+    "secondPushAtSeconds": 4.37999999999974,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.539999999999722
+    ],
+    "handBacksAtSeconds": [
+     1.380000000000001,
+     5.419999999999625
+    ],
+    "finalStanceSeconds": 4.580000000000384,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.004812394025915934,
+    "driftMetres": 0.14282854484858198
+   }
+  },
+  {
+   "seed": 2000047,
+   "push": {
+    "speed": 0.22652355822501702,
+    "headingRad": 2.764932002150352
+   },
+   "steps": 500,
+   "return": -3.0453595116129013,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02839728331563778,
+   "finalTiltDeg": 0.12356980734340088,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.16643398129381237,
+     "headingRad": 5.921031957901796
+    },
+    "secondPushAtSeconds": 4.339999999999744,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.359999999999742
+    ],
+    "handBacksAtSeconds": [
+     1.340000000000001,
+     4.7399999999997
+    ],
+    "finalStanceSeconds": 5.260000000000309,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.003925979792842482,
+    "driftMetres": 0.06954482453728177
+   }
+  },
+  {
+   "seed": 2000048,
+   "push": {
+    "speed": 0.11367867621593178,
+    "headingRad": 3.3654981099793586
+   },
+   "steps": 500,
+   "return": -2.6396585721104975,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02565252437147918,
+   "finalTiltDeg": 0.13307642009085122,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.285999778448604,
+     "headingRad": 5.983610713038133
+    },
+    "secondPushAtSeconds": 4.37999999999974,
+    "switchesAtSeconds": [
+     0.5600000000000004,
+     4.3999999999997375
+    ],
+    "handBacksAtSeconds": [
+     1.380000000000001,
+     4.879999999999685
+    ],
+    "finalStanceSeconds": 5.120000000000324,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.004378074607901961,
+    "driftMetres": 0.04815695894507143
+   }
+  },
+  {
+   "seed": 2000049,
+   "push": {
+    "speed": 0.11831683568889276,
+    "headingRad": 4.935110582021953
+   },
+   "steps": 500,
+   "return": -0.11147354722535323,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012752505967834976,
+   "finalTiltDeg": 0.034992855792242906,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.12034882421139628,
+     "headingRad": 1.036006019180558
+    },
+    "secondPushAtSeconds": 1.420000000000001,
+    "switchesAtSeconds": [],
+    "handBacksAtSeconds": [],
+    "finalStanceSeconds": null,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.001121282156092751,
+    "driftMetres": 0.00043099503758475176
+   }
+  },
+  {
+   "seed": 2000050,
+   "push": {
+    "speed": 0.13275803558062763,
+    "headingRad": 4.292943971627891
+   },
+   "steps": 500,
+   "return": -1.5906690939839987,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01759997677124162,
+   "finalTiltDeg": 0.040816385455863295,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.26489720594836397,
+     "headingRad": 4.78704163876756
+    },
+    "secondPushAtSeconds": 4.759999999999698,
+    "switchesAtSeconds": [
+     1.0400000000000007
+    ],
+    "handBacksAtSeconds": [
+     1.7600000000000013
+    ],
+    "finalStanceSeconds": 8.240000000000007,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.004923560645331726,
+    "driftMetres": 0.031029659497650852
+   }
+  },
+  {
+   "seed": 2000051,
+   "push": {
+    "speed": 0.3008746901992708,
+    "headingRad": 1.0153230317539692
+   },
+   "steps": 500,
+   "return": -1.8985650823323614,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01934222560525396,
+   "finalTiltDeg": 0.12977888161797774,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.28494230636861173,
+     "headingRad": 4.526980287859861
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.659999999999709
+    ],
+    "finalStanceSeconds": 5.3400000000003,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.00402765917237502,
+    "driftMetres": 0.007743100690594946
+   }
+  },
+  {
+   "seed": 2000052,
+   "push": {
+    "speed": 0.22784967554034663,
+    "headingRad": 5.748170601098151
+   },
+   "steps": 500,
+   "return": -2.24594244786154,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02286064154431807,
+   "finalTiltDeg": 0.14516922125573928,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.24194254466565324,
+     "headingRad": 4.561718088108676
+    },
+    "secondPushAtSeconds": 3.7599999999998075,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.179999999999762
+    ],
+    "handBacksAtSeconds": [
+     0.7600000000000006,
+     4.91999999999968
+    ],
+    "finalStanceSeconds": 5.080000000000329,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0042940491940737235,
+    "driftMetres": 0.03604119057299449
+   }
+  },
+  {
+   "seed": 2000053,
+   "push": {
+    "speed": 0.10957663130247966,
+    "headingRad": 0.12826592592209057
+   },
+   "steps": 500,
+   "return": -0.22320050045091597,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012621124189957799,
+   "finalTiltDeg": 0.10524428381919938,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.17581554900389162,
+     "headingRad": 4.553368004797047
+    },
+    "secondPushAtSeconds": 1.500000000000001,
+    "switchesAtSeconds": [],
+    "handBacksAtSeconds": [],
+    "finalStanceSeconds": null,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0032955819204278924,
+    "driftMetres": 0.0026814874527321306
+   }
+  },
+  {
+   "seed": 2000054,
+   "push": {
+    "speed": 0.17091761735500766,
+    "headingRad": 2.7807229900569532
+   },
+   "steps": 500,
+   "return": -1.733393470704663,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.021471032330692728,
+   "finalTiltDeg": 0.11602404813820233,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.15333805142436177,
+     "headingRad": 1.850650301001944
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001
+    ],
+    "finalStanceSeconds": 8.700000000000008,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.00452189479579157,
+    "driftMetres": 0.05004207436362872
+   }
+  },
+  {
+   "seed": 2000055,
+   "push": {
+    "speed": 0.11497600605944172,
+    "headingRad": 5.356296055138936
+   },
+   "steps": 500,
+   "return": -2.054713039072391,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023526516974392887,
+   "finalTiltDeg": 0.013742148653982374,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.12630443108500913,
+     "headingRad": 3.3427049290547406
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.5800000000000012
+    ],
+    "handBacksAtSeconds": [
+     2.439999999999953
+    ],
+    "finalStanceSeconds": 7.560000000000056,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0018640204355200862,
+    "driftMetres": 0.05422349330648062
+   }
+  },
+  {
+   "seed": 2000056,
+   "push": {
+    "speed": 0.19438128396868704,
+    "headingRad": 3.3327541836862546
+   },
+   "steps": 500,
+   "return": -4.0429577886262855,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.035550396740647874,
+   "finalTiltDeg": 0.117480456994797,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2273941065301187,
+     "headingRad": 4.337343693328801
+    },
+    "secondPushAtSeconds": 4.319999999999746,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.479999999999729
+    ],
+    "handBacksAtSeconds": [
+     1.320000000000001,
+     5.359999999999632
+    ],
+    "finalStanceSeconds": 4.640000000000377,
+    "touchdowns": 9,
+    "finalJointErrorRad": 0.004663174061794395,
+    "driftMetres": 0.12206418075512597
+   }
+  },
+  {
+   "seed": 2000057,
+   "push": {
+    "speed": 0.2974539546645246,
+    "headingRad": 1.5053455269978002
+   },
+   "steps": 500,
+   "return": -1.3047826265752953,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017369888463124296,
+   "finalTiltDeg": 0.09996252932626008,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21387892358470706,
+     "headingRad": 5.833129871375633
+    },
+    "secondPushAtSeconds": 3.819999999999801,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.8399999999997987
+    ],
+    "handBacksAtSeconds": [
+     0.8200000000000006,
+     4.1999999999997595
+    ],
+    "finalStanceSeconds": 5.800000000000249,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.003541585379243317,
+    "driftMetres": 0.005735176393743471
+   }
+  },
+  {
+   "seed": 2000058,
+   "push": {
+    "speed": 0.2566975446185097,
+    "headingRad": 1.834813196065812
+   },
+   "steps": 500,
+   "return": -5.077587637318885,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04584797605850459,
+   "finalTiltDeg": 0.08303491299022779,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.28038476962829006,
+     "headingRad": 3.216340256818926
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.6600000000000005,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     5.539999999999612
+    ],
+    "finalStanceSeconds": 4.460000000000397,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.0035798436879377338,
+    "driftMetres": 0.1784468288048057
+   }
+  },
+  {
+   "seed": 2000059,
+   "push": {
+    "speed": 0.320098668243736,
+    "headingRad": 4.616272957017944
+   },
+   "steps": 500,
+   "return": -1.457710852796532,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.017512542553306545,
+   "finalTiltDeg": 0.12176560795900343,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2915118953329511,
+     "headingRad": 1.6942776489390348
+    },
+    "secondPushAtSeconds": 4.059999999999775,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.079999999999773
+    ],
+    "handBacksAtSeconds": [
+     1.0600000000000007,
+     4.639999999999711
+    ],
+    "finalStanceSeconds": 5.360000000000298,
+    "touchdowns": 2,
+    "finalJointErrorRad": 0.0038860734197251334,
+    "driftMetres": 0.008534959936408452
+   }
+  },
+  {
+   "seed": 2000060,
+   "push": {
+    "speed": 0.17483429880812762,
+    "headingRad": 3.6268530096256972
+   },
+   "steps": 500,
+   "return": -1.7411375540168443,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.022272290171802395,
+   "finalTiltDeg": 0.013027839719707224,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11698999822838232,
+     "headingRad": 0.02135229878037889
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001
+    ],
+    "finalStanceSeconds": 8.700000000000008,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0022906908671763704,
+    "driftMetres": 0.04863605890709881
+   }
+  },
+  {
+   "seed": 2000061,
+   "push": {
+    "speed": 0.15591180687770248,
+    "headingRad": 2.854843699242004
+   },
+   "steps": 500,
+   "return": -2.2672973299596184,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023942542991155346,
+   "finalTiltDeg": 0.13950650294179168,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29280359148979185,
+     "headingRad": 5.40802125280961
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.319999999999746
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001,
+     4.679999999999707
+    ],
+    "finalStanceSeconds": 5.320000000000302,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0044948311829627885,
+    "driftMetres": 0.04313686165274774
+   }
+  },
+  {
+   "seed": 2000062,
+   "push": {
+    "speed": 0.17254778081551192,
+    "headingRad": 4.69810974422576
+   },
+   "steps": 500,
+   "return": -0.12342331391991858,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012437278248911174,
+   "finalTiltDeg": 0.07514209755408782,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1041614686488174,
+     "headingRad": 4.2777869363451035
+    },
+    "secondPushAtSeconds": 1.440000000000001,
+    "switchesAtSeconds": [],
+    "handBacksAtSeconds": [],
+    "finalStanceSeconds": null,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0024663327262505197,
+    "driftMetres": 0.003829312923587209
+   }
+  },
+  {
+   "seed": 2000063,
+   "push": {
+    "speed": 0.2694867072510533,
+    "headingRad": 3.764634546174022
+   },
+   "steps": 500,
+   "return": -3.487576446743072,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.035007082572679295,
+   "finalTiltDeg": 0.12392199216140318,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2405809996067546,
+     "headingRad": 2.119380502144908
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     5.299999999999638
+    ],
+    "finalStanceSeconds": 4.7000000000003705,
+    "touchdowns": 11,
+    "finalJointErrorRad": 0.004669302707611012,
+    "driftMetres": 0.13311963977576943
+   }
+  },
+  {
+   "seed": 2000064,
+   "push": {
+    "speed": 0.3458180003450252,
+    "headingRad": 1.6447384195341415
+   },
+   "steps": 500,
+   "return": -2.2268631825540255,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02209186107832573,
+   "finalTiltDeg": 0.1323324394461577,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.24774700551060957,
+     "headingRad": 1.5901980730126462
+    },
+    "secondPushAtSeconds": 4.019999999999779,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.0200000000000007,
+     5.219999999999647
+    ],
+    "finalStanceSeconds": 4.780000000000362,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0041166827518686055,
+    "driftMetres": 0.046987929943837006
+   }
+  },
+  {
+   "seed": 2000065,
+   "push": {
+    "speed": 0.1790079342550598,
+    "headingRad": 3.4715403689850897
+   },
+   "steps": 500,
+   "return": -4.712234078484108,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04609788261957777,
+   "finalTiltDeg": 0.10882097466522132,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3089169648825191,
+     "headingRad": 2.963597402298835
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.319999999999746
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001,
+     5.399999999999627
+    ],
+    "finalStanceSeconds": 4.600000000000382,
+    "touchdowns": 10,
+    "finalJointErrorRad": 0.004075390976485016,
+    "driftMetres": 0.18270853668552373
+   }
+  },
+  {
+   "seed": 2000066,
+   "push": {
+    "speed": 0.2882434228318743,
+    "headingRad": 0.789890697043793
+   },
+   "steps": 500,
+   "return": -0.7765172597327317,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01544763011178649,
+   "finalTiltDeg": 0.1021585114420464,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1746301341569051,
+     "headingRad": 4.962853366328847
+    },
+    "secondPushAtSeconds": 3.799999999999803,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.8000000000000006
+    ],
+    "finalStanceSeconds": 9.200000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0032067696063931006,
+    "driftMetres": 0.002104660714585803
+   }
+  },
+  {
+   "seed": 2000067,
+   "push": {
+    "speed": 0.34748516984982414,
+    "headingRad": 2.2846739950080726
+   },
+   "steps": 500,
+   "return": -5.248772184190293,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.05132741352851867,
+   "finalTiltDeg": 0.08721859225968544,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.294123534951359,
+     "headingRad": 3.1611482227177414
+    },
+    "secondPushAtSeconds": 4.37999999999974,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.3999999999997375
+    ],
+    "handBacksAtSeconds": [
+     1.380000000000001,
+     5.55999999999961
+    ],
+    "finalStanceSeconds": 4.440000000000399,
+    "touchdowns": 11,
+    "finalJointErrorRad": 0.004192008531184954,
+    "driftMetres": 0.23023153745146682
+   }
+  },
+  {
+   "seed": 2000068,
+   "push": {
+    "speed": 0.3276992325787432,
+    "headingRad": 2.760961073408088
+   },
+   "steps": 500,
+   "return": -3.893152833333824,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04289588845286066,
+   "finalTiltDeg": 0.1114236192483497,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29130044820485634,
+     "headingRad": 4.1496556720322095
+    },
+    "secondPushAtSeconds": 4.499999999999726,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.519999999999724
+    ],
+    "handBacksAtSeconds": [
+     1.500000000000001,
+     5.459999999999621
+    ],
+    "finalStanceSeconds": 4.540000000000388,
+    "touchdowns": 11,
+    "finalJointErrorRad": 0.004153268830197732,
+    "driftMetres": 0.19143720030599312
+   }
+  },
+  {
+   "seed": 2000069,
+   "push": {
+    "speed": 0.2676327040768228,
+    "headingRad": 6.0994480673174705
+   },
+   "steps": 500,
+   "return": -2.6888949070760173,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.030342733503015792,
+   "finalTiltDeg": 0.14054186467233265,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2921092965058051,
+     "headingRad": 3.8621957760708487
+    },
+    "secondPushAtSeconds": 3.8599999999997965,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.8799999999997943
+    ],
+    "handBacksAtSeconds": [
+     0.8600000000000007,
+     4.859999999999687
+    ],
+    "finalStanceSeconds": 5.140000000000322,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.00410752520274571,
+    "driftMetres": 0.09076318713346121
+   }
+  },
+  {
+   "seed": 2000070,
+   "push": {
+    "speed": 0.12717363485135139,
+    "headingRad": 1.2462783839942801
+   },
+   "steps": 500,
+   "return": -0.6797212458965264,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015231644424067662,
+   "finalTiltDeg": 0.03341363843074116,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.14754630330717192,
+     "headingRad": 6.15437461104563
+    },
+    "secondPushAtSeconds": 1.440000000000001,
+    "switchesAtSeconds": [
+     1.460000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.8200000000000014
+    ],
+    "finalStanceSeconds": 8.180000000000007,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0024458208367829637,
+    "driftMetres": 0.0016275629360192577
+   }
+  },
+  {
+   "seed": 2000071,
+   "push": {
+    "speed": 0.11869700616225601,
+    "headingRad": 2.560937440135172
+   },
+   "steps": 500,
+   "return": -3.2934418325204113,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.032961382622294505,
+   "finalTiltDeg": 0.11681332163159852,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.31565250697312874,
+     "headingRad": 2.4460706983543123
+    },
+    "secondPushAtSeconds": 4.359999999999742,
+    "switchesAtSeconds": [
+     0.5800000000000004,
+     4.37999999999974
+    ],
+    "handBacksAtSeconds": [
+     1.360000000000001,
+     5.339999999999634
+    ],
+    "finalStanceSeconds": 4.660000000000375,
+    "touchdowns": 9,
+    "finalJointErrorRad": 0.004552221752547103,
+    "driftMetres": 0.12769167582577415
+   }
+  },
+  {
+   "seed": 2000072,
+   "push": {
+    "speed": 0.23972140668192876,
+    "headingRad": 1.5709779597777822
+   },
+   "steps": 500,
+   "return": -0.7152230074828426,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014829994164650036,
+   "finalTiltDeg": 0.032386867228466676,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.16973646272672338,
+     "headingRad": 5.944915731088246
+    },
+    "secondPushAtSeconds": 1.500000000000001,
+    "switchesAtSeconds": [
+     1.5200000000000011
+    ],
+    "handBacksAtSeconds": [
+     1.8800000000000014
+    ],
+    "finalStanceSeconds": 8.120000000000008,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0025097003535544116,
+    "driftMetres": 0.004629516119039596
+   }
+  },
+  {
+   "seed": 2000073,
+   "push": {
+    "speed": 0.10926263647852466,
+    "headingRad": 1.9522921521644543
+   },
+   "steps": 500,
+   "return": -0.7924517562235046,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01562714742034124,
+   "finalTiltDeg": 0.03403939908469808,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29330984918633474,
+     "headingRad": 5.93934419734293
+    },
+    "secondPushAtSeconds": 1.420000000000001,
+    "switchesAtSeconds": [
+     1.440000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.9600000000000015
+    ],
+    "finalStanceSeconds": 8.040000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.002383296647326727,
+    "driftMetres": 0.0016262669262920547
+   }
+  },
+  {
+   "seed": 2000074,
+   "push": {
+    "speed": 0.17014525978593154,
+    "headingRad": 5.223572704141485
+   },
+   "steps": 500,
+   "return": -0.7993964419591166,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015490750847886642,
+   "finalTiltDeg": 0.036604175559872075,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21887649976415557,
+     "headingRad": 0.5401112420297576
+    },
+    "secondPushAtSeconds": 1.500000000000001,
+    "switchesAtSeconds": [
+     1.5200000000000011
+    ],
+    "handBacksAtSeconds": [
+     1.9000000000000015
+    ],
+    "finalStanceSeconds": 8.100000000000007,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.002475538174054437,
+    "driftMetres": 0.0021991875759690607
+   }
+  },
+  {
+   "seed": 2000075,
+   "push": {
+    "speed": 0.2097354319063015,
+    "headingRad": 4.774400987890855
+   },
+   "steps": 500,
+   "return": -1.728734975201912,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.021376516422824517,
+   "finalTiltDeg": 0.02319314499016208,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.17532743079354984,
+     "headingRad": 2.695312179873878
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.480000000000001
+    ],
+    "handBacksAtSeconds": [
+     2.339999999999964
+    ],
+    "finalStanceSeconds": 7.6600000000000446,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0021991439191383355,
+    "driftMetres": 0.04847567592451423
+   }
+  },
+  {
+   "seed": 2000076,
+   "push": {
+    "speed": 0.24424354158109052,
+    "headingRad": 4.2772345179975195
+   },
+   "steps": 500,
+   "return": -2.81611867457487,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.026493655492698918,
+   "finalTiltDeg": 0.13929821500584946,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.31959408721886573,
+     "headingRad": 1.0811839738008509
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.5800000000000004,
+     4.459999999999731
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001,
+     4.839999999999689
+    ],
+    "finalStanceSeconds": 5.16000000000032,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004345110483751413,
+    "driftMetres": 0.05599345792261989
+   }
+  },
+  {
+   "seed": 2000077,
+   "push": {
+    "speed": 0.20823765367968006,
+    "headingRad": 0.1039381834311094
+   },
+   "steps": 500,
+   "return": -2.615954434095654,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.030583257691864412,
+   "finalTiltDeg": 0.143313972744859,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.29890331721398977,
+     "headingRad": 3.8193059423599762
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.779999999999696
+    ],
+    "finalStanceSeconds": 5.220000000000313,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0041826058418326095,
+    "driftMetres": 0.0960879404201982
+   }
+  },
+  {
+   "seed": 2000078,
+   "push": {
+    "speed": 0.2755142203182913,
+    "headingRad": 3.686852215942043
+   },
+   "steps": 500,
+   "return": -2.5224875143041032,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.030742638488928956,
+   "finalTiltDeg": 0.08078676596775775,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.13094149992102758,
+     "headingRad": 5.455729790918863
+    },
+    "secondPushAtSeconds": 4.439999999999733,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     1.440000000000001
+    ],
+    "finalStanceSeconds": 8.560000000000008,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0037430899457633338,
+    "driftMetres": 0.10268644152852112
+   }
+  },
+  {
+   "seed": 2000079,
+   "push": {
+    "speed": 0.2834715865552425,
+    "headingRad": 6.1260506503475485
+   },
+   "steps": 500,
+   "return": -0.7888977514113339,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015147505277871317,
+   "finalTiltDeg": 0.10966572358830817,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1950865692575462,
+     "headingRad": 4.883507302481086
+    },
+    "secondPushAtSeconds": 3.91999999999979,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.9200000000000007
+    ],
+    "finalStanceSeconds": 9.080000000000009,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.003620441260173135,
+    "driftMetres": 0.0042659480927474
+   }
+  },
+  {
+   "seed": 2000080,
+   "push": {
+    "speed": 0.20148145334096623,
+    "headingRad": 1.7438477093424487
+   },
+   "steps": 500,
+   "return": -0.8099918710096454,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015426486513872698,
+   "finalTiltDeg": 0.03243821118214395,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.30421019359491763,
+     "headingRad": 5.873199234139713
+    },
+    "secondPushAtSeconds": 1.460000000000001,
+    "switchesAtSeconds": [
+     1.480000000000001
+    ],
+    "handBacksAtSeconds": [
+     2.039999999999997
+    ],
+    "finalStanceSeconds": 7.9600000000000115,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0023247235719708326,
+    "driftMetres": 0.0019629722794930827
+   }
+  },
+  {
+   "seed": 2000081,
+   "push": {
+    "speed": 0.2867254815297201,
+    "headingRad": 5.7446947209080745
+   },
+   "steps": 500,
+   "return": -0.7618580152271037,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01554262762059163,
+   "finalTiltDeg": 0.05830887353844023,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.12788409835193307,
+     "headingRad": 1.3306651910206564
+    },
+    "secondPushAtSeconds": 3.91999999999979,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.9200000000000007
+    ],
+    "finalStanceSeconds": 9.080000000000009,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0016810943852703132,
+    "driftMetres": 0.002219633926813006
+   }
+  },
+  {
+   "seed": 2000082,
+   "push": {
+    "speed": 0.15204770667478443,
+    "headingRad": 2.9964309176951134
+   },
+   "steps": 500,
+   "return": -3.873297553265528,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.034261918149917164,
+   "finalTiltDeg": 0.11953764057212493,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2298255850560963,
+     "headingRad": 2.7298705005552195
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.319999999999746
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001,
+     5.239999999999645
+    ],
+    "finalStanceSeconds": 4.760000000000364,
+    "touchdowns": 8,
+    "finalJointErrorRad": 0.004510626163040432,
+    "driftMetres": 0.11755424482115562
+   }
+  },
+  {
+   "seed": 2000083,
+   "push": {
+    "speed": 0.15800973786972464,
+    "headingRad": 5.4332747152319705
+   },
+   "steps": 500,
+   "return": -0.8482288733543084,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01558708195412333,
+   "finalTiltDeg": 0.03664206300110241,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21704752163495866,
+     "headingRad": 5.623176198876726
+    },
+    "secondPushAtSeconds": 1.500000000000001,
+    "switchesAtSeconds": [
+     1.5200000000000011
+    ],
+    "handBacksAtSeconds": [
+     1.8600000000000014
+    ],
+    "finalStanceSeconds": 8.140000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.002201498449063366,
+    "driftMetres": 0.0032358893954304697
+   }
+  },
+  {
+   "seed": 2000084,
+   "push": {
+    "speed": 0.25983138867886735,
+    "headingRad": 2.339204216673541
+   },
+   "steps": 500,
+   "return": -2.8737861316515962,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.027937994075767966,
+   "finalTiltDeg": 0.11151498394139335,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11154943415895105,
+     "headingRad": 2.2168851639254457
+    },
+    "secondPushAtSeconds": 4.2999999999997485,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.619999999999713
+    ],
+    "handBacksAtSeconds": [
+     1.300000000000001,
+     5.359999999999632
+    ],
+    "finalStanceSeconds": 4.640000000000377,
+    "touchdowns": 8,
+    "finalJointErrorRad": 0.003886288892827938,
+    "driftMetres": 0.08926296117229869
+   }
+  },
+  {
+   "seed": 2000085,
+   "push": {
+    "speed": 0.10450077373534442,
+    "headingRad": 5.618500572255252
+   },
+   "steps": 500,
+   "return": -0.8504578995255604,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015871085715150567,
+   "finalTiltDeg": 0.026605062870988187,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2881518461741507,
+     "headingRad": 5.47313090157354
+    },
+    "secondPushAtSeconds": 1.480000000000001,
+    "switchesAtSeconds": [
+     1.500000000000001
+    ],
+    "handBacksAtSeconds": [
+     1.8600000000000014
+    ],
+    "finalStanceSeconds": 8.140000000000008,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0022642704089245735,
+    "driftMetres": 0.004496486726776842
+   }
+  },
+  {
+   "seed": 2000086,
+   "push": {
+    "speed": 0.27804501706268636,
+    "headingRad": 2.1034759362044686
+   },
+   "steps": 500,
+   "return": -1.7094149861583094,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0208004752317522,
+   "finalTiltDeg": 0.12227871908255615,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.18974553184816612,
+     "headingRad": 0.5489603925295384
+    },
+    "secondPushAtSeconds": 4.259999999999753,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.279999999999751
+    ],
+    "handBacksAtSeconds": [
+     1.260000000000001,
+     4.659999999999709
+    ],
+    "finalStanceSeconds": 5.3400000000003,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0038005508945360145,
+    "driftMetres": 0.039649637034116364
+   }
+  },
+  {
+   "seed": 2000087,
+   "push": {
+    "speed": 0.19896285942522807,
+    "headingRad": 6.162389411088508
+   },
+   "steps": 500,
+   "return": -3.233294373800801,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03194478227791681,
+   "finalTiltDeg": 0.13724767890981834,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.226403663365636,
+     "headingRad": 3.1253945165637966
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.799999999999803
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006,
+     4.819999999999691
+    ],
+    "finalStanceSeconds": 5.180000000000318,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.004044285959943661,
+    "driftMetres": 0.08823944219821483
+   }
+  },
+  {
+   "seed": 2000088,
+   "push": {
+    "speed": 0.19905216383049262,
+    "headingRad": 5.274322290522604
+   },
+   "steps": 500,
+   "return": -0.9468212753876319,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.016059563265648787,
+   "finalTiltDeg": 0.019568897437857648,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.3063302075839601,
+     "headingRad": 5.322917487187602
+    },
+    "secondPushAtSeconds": 1.5200000000000011,
+    "switchesAtSeconds": [
+     1.5400000000000011
+    ],
+    "handBacksAtSeconds": [
+     1.9000000000000015
+    ],
+    "finalStanceSeconds": 8.100000000000007,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0024804051597830945,
+    "driftMetres": 0.007330756995807342
+   }
+  },
+  {
+   "seed": 2000089,
+   "push": {
+    "speed": 0.17837856252444906,
+    "headingRad": 3.931172462986725
+   },
+   "steps": 500,
+   "return": -2.4598984454334674,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.025285713445834586,
+   "finalTiltDeg": 0.0847344886928392,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1400047924485989,
+     "headingRad": 0.8843407639310497
+    },
+    "secondPushAtSeconds": 4.419999999999735,
+    "switchesAtSeconds": [
+     0.5400000000000004
+    ],
+    "handBacksAtSeconds": [
+     1.420000000000001
+    ],
+    "finalStanceSeconds": 8.580000000000007,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.003423329769229322,
+    "driftMetres": 0.061044900718012565
+   }
+  },
+  {
+   "seed": 2000090,
+   "push": {
+    "speed": 0.10944933481514454,
+    "headingRad": 2.280611844546058
+   },
+   "steps": 500,
+   "return": -2.1401747122447614,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.022394641343290125,
+   "finalTiltDeg": 0.1213053335072654,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2035729025606997,
+     "headingRad": 0.4021335413332655
+    },
+    "secondPushAtSeconds": 4.459999999999731,
+    "switchesAtSeconds": [
+     0.7200000000000005,
+     4.479999999999729
+    ],
+    "handBacksAtSeconds": [
+     1.460000000000001,
+     4.839999999999689
+    ],
+    "finalStanceSeconds": 5.16000000000032,
+    "touchdowns": 3,
+    "finalJointErrorRad": 0.0038654059794775986,
+    "driftMetres": 0.03154985480532554
+   }
+  },
+  {
+   "seed": 2000091,
+   "push": {
+    "speed": 0.3137841457733884,
+    "headingRad": 1.6140981855311225
+   },
+   "steps": 500,
+   "return": -2.84567628767375,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.026463664158899367,
+   "finalTiltDeg": 0.13714298728190655,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.21934012855635954,
+     "headingRad": 2.4693241835267354
+    },
+    "secondPushAtSeconds": 3.9799999999997833,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     3.999999999999781
+    ],
+    "handBacksAtSeconds": [
+     0.9800000000000008,
+     4.91999999999968
+    ],
+    "finalStanceSeconds": 5.080000000000329,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004219303391410856,
+    "driftMetres": 0.06512481969172218
+   }
+  },
+  {
+   "seed": 2000092,
+   "push": {
+    "speed": 0.2923015989596024,
+    "headingRad": 2.330883717954229
+   },
+   "steps": 500,
+   "return": -2.1325999233410884,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023948210748830842,
+   "finalTiltDeg": 0.1370877537290362,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.334544554783497,
+     "headingRad": 1.6044950119432535
+    },
+    "secondPushAtSeconds": 4.339999999999744,
+    "switchesAtSeconds": [
+     0.4200000000000003,
+     4.359999999999742
+    ],
+    "handBacksAtSeconds": [
+     1.340000000000001,
+     4.999999999999671
+    ],
+    "finalStanceSeconds": 5.0000000000003375,
+    "touchdowns": 6,
+    "finalJointErrorRad": 0.004635558086409697,
+    "driftMetres": 0.07242849490992757
+   }
+  },
+  {
+   "seed": 2000093,
+   "push": {
+    "speed": 0.3214785062242299,
+    "headingRad": 5.255822768308963
+   },
+   "steps": 500,
+   "return": -0.9094447209896367,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014249398296453587,
+   "finalTiltDeg": 0.03363755127718354,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2579376693116501,
+     "headingRad": 1.3104229515529893
+    },
+    "secondPushAtSeconds": 3.7799999999998053,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.7800000000000006
+    ],
+    "finalStanceSeconds": 9.220000000000008,
+    "touchdowns": 2,
+    "finalJointErrorRad": 0.004106750673242496,
+    "driftMetres": 0.0018258641792484786
+   }
+  },
+  {
+   "seed": 2000094,
+   "push": {
+    "speed": 0.1698390651377849,
+    "headingRad": 4.752758018991471
+   },
+   "steps": 500,
+   "return": -1.740642739648985,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.025018497057921165,
+   "finalTiltDeg": 0.01532455529360702,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.2937563990941271,
+     "headingRad": 3.9640810611905035
+    },
+    "secondPushAtSeconds": 1.440000000000001,
+    "switchesAtSeconds": [
+     1.460000000000001
+    ],
+    "handBacksAtSeconds": [
+     2.419999999999955
+    ],
+    "finalStanceSeconds": 7.580000000000053,
+    "touchdowns": 5,
+    "finalJointErrorRad": 0.0018070515853795266,
+    "driftMetres": 0.08080014887941031
+   }
+  },
+  {
+   "seed": 2000095,
+   "push": {
+    "speed": 0.2362981531419791,
+    "headingRad": 5.036180579970195
+   },
+   "steps": 500,
+   "return": -0.7444505399219428,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015013632090224731,
+   "finalTiltDeg": 0.018190075533492014,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.24486719167325643,
+     "headingRad": 5.038350890623774
+    },
+    "secondPushAtSeconds": 1.5400000000000011,
+    "switchesAtSeconds": [
+     1.5600000000000012
+    ],
+    "handBacksAtSeconds": [
+     1.9000000000000015
+    ],
+    "finalStanceSeconds": 8.100000000000007,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.0024735858787861553,
+    "driftMetres": 0.008596106106833014
+   }
+  },
+  {
+   "seed": 2000096,
+   "push": {
+    "speed": 0.28596719845663754,
+    "headingRad": 4.736899141445565
+   },
+   "steps": 500,
+   "return": -0.6254960710099925,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013677834470046252,
+   "finalTiltDeg": 0.09934612085852601,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.1994939055526629,
+     "headingRad": 1.5141973487859939
+    },
+    "secondPushAtSeconds": 3.799999999999803,
+    "switchesAtSeconds": [
+     0.4200000000000003
+    ],
+    "handBacksAtSeconds": [
+     0.8000000000000006
+    ],
+    "finalStanceSeconds": 9.200000000000008,
+    "touchdowns": 1,
+    "finalJointErrorRad": 0.003113800540727407,
+    "driftMetres": 0.0041195664751075105
+   }
+  },
+  {
+   "seed": 2000097,
+   "push": {
+    "speed": 0.15209023947827519,
+    "headingRad": 0.7971218016311812
+   },
+   "steps": 500,
+   "return": -0.22132484837411737,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01310430977107023,
+   "finalTiltDeg": 0.08633451206742633,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11741924870293588,
+     "headingRad": 0.9953625824925667
+    },
+    "secondPushAtSeconds": 1.500000000000001,
+    "switchesAtSeconds": [],
+    "handBacksAtSeconds": [],
+    "finalStanceSeconds": null,
+    "touchdowns": 0,
+    "finalJointErrorRad": 0.0028919531786003594,
+    "driftMetres": 0.002464412032617028
+   }
+  },
+  {
+   "seed": 2000098,
+   "push": {
+    "speed": 0.22165967799955977,
+    "headingRad": 5.067527109358966
+   },
+   "steps": 500,
+   "return": -1.9327834531606523,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02215773049488017,
+   "finalTiltDeg": 0.01688173238859493,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.11800077105872334,
+     "headingRad": 3.6663862026732987
+    },
+    "secondPushAtSeconds": 1.5200000000000011,
+    "switchesAtSeconds": [
+     1.7000000000000013
+    ],
+    "handBacksAtSeconds": [
+     2.4999999999999463
+    ],
+    "finalStanceSeconds": 7.500000000000062,
+    "touchdowns": 4,
+    "finalJointErrorRad": 0.0017615151035267895,
+    "driftMetres": 0.047317601710943694
+   }
+  },
+  {
+   "seed": 2000099,
+   "push": {
+    "speed": 0.24893685723654924,
+    "headingRad": 1.2334659645912984
+   },
+   "steps": 500,
+   "return": -0.8755418017869704,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.015053523078159773,
+   "finalTiltDeg": 0.011409614419529387,
+   "repeated": {
+    "secondPush": {
+     "speed": 0.30917174406349657,
+     "headingRad": 1.625774534937943
+    },
+    "secondPushAtSeconds": 1.5400000000000011,
+    "switchesAtSeconds": [
+     1.5600000000000012
+    ],
+    "handBacksAtSeconds": [
+     2.0999999999999903
+    ],
+    "finalStanceSeconds": 7.900000000000018,
+    "touchdowns": 2,
+    "finalJointErrorRad": 0.0026080191823900645,
+    "driftMetres": 0.011825343089401464
+   }
+  }
+ ]
+}

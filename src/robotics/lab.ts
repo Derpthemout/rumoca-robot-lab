@@ -763,7 +763,7 @@ $('recoveryRun').onclick=()=>action(async()=>{
     const report:RecoveryComparison=await call('runRecoveryComparison');
     recoveryReport=report;
     const count=(list:typeof report.baseline)=>`${list.filter(o=>o.success).length} recovered, ${list.filter(o=>o.fallen).length} fell`;
-    status.textContent=`${report.seeds.length} held-out pushes: baseline ${count(report.baseline)}; trained policy ${count(report.candidate)}; stepping ${count(report.stepping)}; stepping then back to stance ${count(report.handBack)}.`;
+    status.textContent=`${report.seeds.length} held-out pushes: baseline ${count(report.baseline)}; trained policy ${count(report.candidate)}; stepping ${count(report.stepping)}; stepping then back to stance ${count(report.handBack)}; two pushes ${count(report.repeated)}.`;
   } catch(error) {status.textContent=error instanceof Error?error.message:String(error);}
 });
 $('recoveryExport').onclick=()=>{

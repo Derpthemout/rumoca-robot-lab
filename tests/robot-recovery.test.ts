@@ -6,7 +6,7 @@ import {afterAll,beforeAll,expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {validateProfile} from '../src/robotics/model';
 import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
-import {ACTION_SIZE,HAND_BACK,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {ACTION_SIZE,HAND_BACK,REPEATED_PUSH,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
 import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
@@ -150,3 +150,29 @@ it('hands back to the stance controller after stepping and returns to the standi
     }
   }
 },600000);
+
+it('recovers from a second push after handing back to stance',async()=>{
+  const seeds=Array.from({length:100},(_,i)=>2_000_000+i);
+  type Repeated=Awaited<ReturnType<RecoveryEnvironment['runRepeatedPushes']>>;
+  const outcomes:Repeated[]=[];for(const seed of seeds)outcomes.push(await environment.runRepeatedPushes(seed,gait));
+  expect(await environment.runRepeatedPushes(seeds[0],gait)).toEqual(outcomes[0]);
+  const summary=summarize(outcomes);
+  const record={format:'push-recovery-repeated',version:1,repeatedPush:REPEATED_PUSH,handBack:HAND_BACK,seeds:[seeds[0],seeds.length],summary,
+    secondPushDelivered:outcomes.filter(o=>o.repeated.secondPushAtSeconds!==null).length,
+    maxSwitches:Math.max(...outcomes.map(o=>o.repeated.switchesAtSeconds.length)),
+    latestSecondPushSeconds:Math.max(...outcomes.map(o=>o.repeated.secondPushAtSeconds??0)),
+    maxFinalJointErrorRad:Math.max(...outcomes.map(o=>o.repeated.finalJointErrorRad)),
+    maxDriftMetres:Math.max(...outcomes.map(o=>o.repeated.driftMetres)),outcomes};
+  const fixture=evidence+'repeated-push-report.json';
+  if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
+  expect(JSON.parse(JSON.stringify(record))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+  // Acceptance declared before the frozen run (roadmap A1).
+  expect(summary.successRate).toBeGreaterThanOrEqual(.95);
+  expect(summary.limitViolationEpisodes).toBe(0);
+  for(const o of outcomes.filter(x=>x.success)){
+    expect(o.repeated.secondPushAtSeconds).not.toBeNull();
+    expect(o.repeated.finalJointErrorRad).toBeLessThanOrEqual(.01);
+    // No stepping switch fires during a hand-back ramp.
+    for(const h of o.repeated.handBacksAtSeconds)expect(o.repeated.switchesAtSeconds.some(t=>t>h&&t<h+2-1e-9)).toBe(false);
+  }
+},900000);

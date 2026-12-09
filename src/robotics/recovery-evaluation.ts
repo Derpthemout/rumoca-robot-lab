@@ -18,8 +18,9 @@ export async function compareRecovery(sim:CoupledMicroduck,preview:CoupledMicrod
   for(const seed of RECOVERY_COMPARISON_SEEDS)candidate.push(await environment.run(seed,policy));
   const stepping=[];for(const seed of RECOVERY_COMPARISON_SEEDS)stepping.push(await environment.runStepping(seed,gait));
   const handBack=[];for(const seed of RECOVERY_COMPARISON_SEEDS)handBack.push(await environment.runSteppingHandBack(seed,gait));
-  return {format:'push-recovery-comparison',version:3,contract:RECOVERY_CONTRACT.format,policy:RECOVERY_POLICY_PATH,
-    seeds:RECOVERY_COMPARISON_SEEDS,baseline,candidate,stepping,handBack,
-    summary:{baseline:summarize(baseline),candidate:summarize(candidate),stepping:summarize(stepping),handBack:summarize(handBack)}};
+  const repeated=[];for(const seed of RECOVERY_COMPARISON_SEEDS)repeated.push(await environment.runRepeatedPushes(seed,gait));
+  return {format:'push-recovery-comparison',version:4,contract:RECOVERY_CONTRACT.format,policy:RECOVERY_POLICY_PATH,
+    seeds:RECOVERY_COMPARISON_SEEDS,baseline,candidate,stepping,handBack,repeated,
+    summary:{baseline:summarize(baseline),candidate:summarize(candidate),stepping:summarize(stepping),handBack:summarize(handBack),repeated:summarize(repeated)}};
 }
 export type RecoveryComparison=Awaited<ReturnType<typeof compareRecovery>>;

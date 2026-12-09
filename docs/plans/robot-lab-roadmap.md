@@ -41,7 +41,7 @@ validation notes before that run.
 
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
-| A1 | **Repeated pushes.** A second seeded push after hand-back, separated by a declared interval. | On a new frozen seed set, both pushes ≤ 0.45 m/s: ≥ 95% success, 0 limit violations, every stepped episode hands back after each push. |
+| A1 | **Repeated pushes.** Done 2026-12-09. A second seeded push after hand-back, separated by a declared interval. | On a new frozen seed set, both pushes ≤ 0.45 m/s: ≥ 95% success, 0 limit violations, every stepped episode hands back after each push. |
 | A2 | **Backward-push recovery.** Feed an IMU-estimated push direction into the gait's velocity command, or train a gait residual. | Clean boundary at 180° rises from 0.50 to ≥ 0.60 m/s on the fixed grid. No other heading's boundary drops, and held-out success stays 100/100. |
 | A3 | **Return to start.** After hand-back, walk back to the pre-push position with the existing route follower. | Held-out final drift ≤ 3 cm (now up to 18 cm). No falls, and the episode ends under stance control. |
 | A4 | **Model variation.** Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |

@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — roadmap objective F1**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective A2**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -17,9 +17,10 @@ in `models/Libraries/CogniPilot`.
 - The commit after `529c144` adds stepping push recovery (first "Later" item). The VelStand gait takes over on an IMU trigger, and held-out success is 100/100 with 0 falls. Edge matches Node, and all 73 tests pass.
 - The commit after `98b4284` measures the stepping push boundary: clean at all 16 headings up to 0.45 m/s, half up to 0.70 m/s, with backward pushes failing first; 74 tests pass.
 - The commit after `3e88a40` adds hand-back to stance after stepping: 100/100 held-out and 64/64 grid pushes up to 0.45 m/s hand back and end within 0.0052 rad of the standing pose; 75 tests pass.
+- Roadmap F1 (fidelity boundaries) and A1 (repeated pushes: 100/100 on frozen seeds 2,000,000–2,000,099) are done. Edge matches Node exactly on discrete two-push outcomes; continuous values differ by up to 3.3e-4 relative.
 
 The six roadmap objectives are complete.
 
 ## Next concrete action
 
-Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). Its suggested order starts with F1, refreshing the stale "Fidelity boundaries" in `ROBOT-LAB.md`, then A1, repeated pushes after hand-back. Confirm each objective's acceptance with the user before running its frozen seeds.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done; the next objective is A2, backward-push recovery. Confirm each objective's acceptance with the user before running its frozen seeds.

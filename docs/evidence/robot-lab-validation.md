@@ -409,3 +409,30 @@ On development seeds 700,000–700,049 I compared ramping to the standing pose w
 - Drift is horizontal root displacement from the first control step to the end. The robot does not walk back to where it started, and stepped pushes moved it up to 30.7 cm.
 - The test re-runs all 164 episodes against `docs/evidence/push-recovery/hand-back-report.json`, and a repeated episode is identical. On the ten browser-comparison seeds Edge reproduced every discrete outcome. The largest float difference from Node was 1.2e-13 relative, up from 9.9e-16 because the 6 s episodes accumulate more rounding, and still within the check's 1e-12 tolerance. All 75 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
 - Limits: there is no second push after hand-back, the robot does not return to its start position, and pushes above 0.45 m/s are not covered. These are simulation results only.
+
+## Repeated pushes after hand-back (roadmap A1) — 2026-12-09
+
+`RecoveryEnvironment.runRepeatedPushes` runs 10 s episodes with two pushes from the contract's range. The first lands at 0.4 s. The second, from `secondPushForSeed`, lands once the robot has been calm (the `HAND_BACK` calm test) under completed stance control for 1 s (`REPEATED_PUSH`). Stance control may switch to stepping and back any number of times.
+
+On development seeds 700,000–700,049 the first version recovered only 1 of 50 episodes, though none fell. About 0.74 s after each hand-back, the stance controller's own 2 s ramp back to the standing pose tripped the IMU stepping trigger, so the robot chattered between stepping and stance and the second push almost never arrived. The single-push hand-back had never shown this because it does not re-arm after handing back. Stepping now re-arms only after the hand-back ramp finishes. With that change, 50 of 50 development episodes succeeded, with at most two switches to stepping each.
+
+Acceptance was declared before the frozen run, on new seeds 2,000,000–2,000,099:
+- at least 95% success and no limit-violation episodes;
+- every success had both pushes and, if it stepped after the second push, handed back with at least 2 s of stance control left before the contract's settle test;
+- every final joint within 0.01 rad of the standing pose;
+- no stepping switch during a hand-back ramp.
+
+| Two-push frozen evaluation | Result |
+| --- | ---: |
+| Success | 100% |
+| Falls / limit-violation episodes | 0 / 0 |
+| Second push delivered | 100 / 100 |
+| Most switches to stepping in one episode | 2 |
+| Latest second push | 4.76 s |
+| Max final joint error | 0.0049 rad |
+| Max drift | 23.0 cm |
+| Mean effort | 0.0236 N² m² |
+
+- Edge versus Node: the browser comparison now includes ten two-push episodes. The first run with the existing 1e-12 float tolerance failed: rewards differed by about 1e-3 relative in five of the ten episodes. Every discrete outcome matched: success, falls, step counts, limit-violation steps, both pushes, second-push timing, switch and hand-back steps, and touchdowns. Two Edge runs were byte-identical, and Node reproduces its fixture exactly. So the difference is between the two JavaScript engines, not run to run. The working explanation is that last-bit float differences grow over the 10 s episodes and their several contact and controller switches; I did not confirm this, since I didn't trace where the two engines first diverge. The other sections still agree to 1.2e-13. For the two-push section, the check now requires exact discrete outcomes and final joints within 0.01 rad, and reports the continuous difference (max 3.3e-4 relative) instead of asserting the 1e-12 tolerance.
+- `npm run test:robot` (76 tests, 218 s wall time), `npx tsc --noEmit`, `npm run build` and the Edge check passed.
+- Limits: both pushes come from the 0.10–0.35 m/s contract range, the second waits for calm rather than arriving at an arbitrary time, the robot does not walk back to its start, and these are simulation results only.

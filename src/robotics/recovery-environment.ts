@@ -1,7 +1,7 @@
 import {COUPLED_STEP,type CoupledMicroduck,type CoupledSnapshot} from './coupled';
 import type {RobotProfile} from './model';
 import {seededRandom} from './seeded-random';
-import {SupportedStanceController} from './stance-execution';
+import {STANCE_RAMP_SECONDS,SupportedStanceController} from './stance-execution';
 import {readOrientation,standingPose} from './standing';
 import {ReferenceGait,type GaitInference} from './walking';
 
@@ -145,7 +145,67 @@ export class RecoveryEnvironment {
         driftMetres:Math.hypot(end.root.position[0]-start[0],end.root.position[1]-start[1])}};
   }
 
-  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void,override?:Push,episodeSteps=STEPS):Promise<RecoveryOutcome>{
+  /**
+   * Two seeded pushes. The first lands at the contract's push time. The second lands once the robot has
+   * been under completed stance control (no hand-back ramp in progress) and calm for REPEATED_PUSH.calmBeforeSecondSeconds.
+   * The stance controller may switch to stepping and back any number of times. Success needs both pushes
+   * delivered, no fall, and, if the robot stepped after the last push, a hand-back with at least
+   * HAND_BACK.minStanceSeconds of stance control left before the contract's settle test.
+   */
+  async runRepeatedPushes(seed:number,infer:GaitInference,pushes?:[Push,Push]):Promise<RecoveryOutcome&{repeated:RepeatedPushRecord}>{
+    const second=pushes?.[1]??secondPushForSeed(seed);
+    if(!(Number.isFinite(second.speed)&&second.speed>=0&&Number.isFinite(second.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
+    let mode='stance' as 'stance'|'gait'|'back',gait:ReferenceGait|undefined,back:SupportedStanceController|undefined,backAt=0;
+    let calm=0,stanceCalm=0,due=false,secondAt:number|null=null,lastSwitch:number|null=null;
+    const switches:number[]=[],handBacks:number[]=[];
+    const airborne=[0,0];let touchdowns=0,last:CoupledSnapshot|undefined,start:number[]=[];
+    const calmSteps=Math.round(HAND_BACK.calmSeconds/COUPLED_STEP),secondSteps=Math.round(REPEATED_PUSH.calmBeforeSecondSeconds/COUPLED_STEP);
+    const isCalm=(state:CoupledSnapshot)=>state.support.every(Boolean)&&readOrientation(state).tilt<HAND_BACK.tiltRad&&
+      Math.hypot(...state.imu.angularVelocity)<HAND_BACK.gyroRadPerSecond&&Math.hypot(...state.root.linearVelocity)<HAND_BACK.speedMetresPerSecond;
+    const outcome=await this.episode(seed,async state=>{
+      // The hand-back ramp's own motion trips the IMU trigger, so stepping re-arms only once the ramp has finished.
+      const armed=mode==='stance'?state.time>=STEPPING_TRIGGER.armSeconds-1e-9:mode==='back'&&state.time-backAt>=STANCE_RAMP_SECONDS-1e-9;
+      if(armed){
+        const {tilt}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
+        if(Math.hypot(wx,wy)>STEPPING_TRIGGER.gyroRadPerSecond||tilt>STEPPING_TRIGGER.tiltRad){
+          mode='gait';gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switches.push(state.time);lastSwitch=state.time;calm=0;stanceCalm=0;
+        }
+      }
+      if(mode==='gait'){
+        calm=isCalm(state)?calm+1:0;
+        if(calm<calmSteps)return gait!.command(0,0,state);
+        mode='back';backAt=state.time;handBacks.push(backAt);calm=0;
+        back=new SupportedStanceController(this.profile,{start:state.q.slice(),startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness});
+        back.reset();
+      }
+      const settledStance=mode==='stance'||state.time-backAt>=STANCE_RAMP_SECONDS-1e-9;
+      stanceCalm=settledStance&&isCalm(state)?stanceCalm+1:0;
+      if(secondAt===null&&state.time>RECOVERY_CONTRACT.pushAtSeconds&&stanceCalm>=secondSteps)due=true;
+      return mode==='back'?back!.act({...state,time:state.time-backAt}):this.controller.act(state);
+    },state=>{
+      if(!start.length)start=state.root.position.slice(0,2);
+      last=state;
+      for(const foot of [0,1]){
+        const other=1-foot;
+        if(!state.support[foot]&&state.support[other])airborne[foot]++;
+        else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
+      }
+    },()=>{mode='stance';gait=undefined;back=undefined;},pushes?.[0],Math.round(REPEATED_PUSH.episodeSeconds/COUPLED_STEP),state=>{
+      if(!due)return null;
+      due=false;secondAt=state.time;return second;
+    });
+    const end=last!;
+    const steppedAfterLast=secondAt!==null&&lastSwitch!==null&&lastSwitch>=secondAt;
+    const finalStanceSeconds=mode==='gait'?0:mode==='back'?end.time-backAt:null;
+    const handedBack=!steppedAfterLast||(mode==='back'&&finalStanceSeconds!>=HAND_BACK.minStanceSeconds-1e-9);
+    return {...outcome,success:outcome.success&&secondAt!==null&&handedBack,
+      repeated:{secondPush:{speed:second.speed,headingRad:second.headingRad},secondPushAtSeconds:secondAt,switchesAtSeconds:switches,
+        handBacksAtSeconds:handBacks,finalStanceSeconds,touchdowns,
+        finalJointErrorRad:Math.max(...end.q.map((q,i)=>Math.abs(q-this.stand[i]))),
+        driftMetres:Math.hypot(end.root.position[0]-start[0],end.root.position[1]-start[1])}};
+  }
+
+  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void,override?:Push,episodeSteps=STEPS,extraPush?:(state:CoupledSnapshot)=>Push|null):Promise<RecoveryOutcome>{
     if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
     if(override&&!(Number.isFinite(override.speed)&&override.speed>=0&&Number.isFinite(override.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
     const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
@@ -158,6 +218,8 @@ export class RecoveryEnvironment {
       this.sim.setCommand(clamped);
       state=this.sim.step();
       if(step===PUSH_STEP)state=this.sim.pushRoot(push.speed*Math.cos(push.headingRad),push.speed*Math.sin(push.headingRad));
+      const extra=step>PUSH_STEP?extraPush?.(state):null;
+      if(extra)state=this.sim.pushRoot(extra.speed*Math.cos(extra.headingRad),extra.speed*Math.sin(extra.headingRad));
       observe?.(state);
       const {roll,pitch,tilt}=readOrientation(state);
       const torque=state.torque.reduce((s,t)=>s+t*t,0);
@@ -181,6 +243,13 @@ export interface SteppingRecord {switchedAtSeconds:number|null;touchdowns:number
 /** Calm test for handing back from the gait to the stance controller, and the longer hand-back episode. */
 export const HAND_BACK={calmSeconds:.3,tiltRad:5*Math.PI/180,gyroRadPerSecond:.3,speedMetresPerSecond:.05,episodeSeconds:6,minStanceSeconds:2} as const;
 /** Drift is measured from the root position after the first control step to the final one. */
+/** Repeated-push episode: the second push waits for this much calm, completed stance control. */
+export const REPEATED_PUSH={calmBeforeSecondSeconds:1,episodeSeconds:10} as const;
+/** Second push for a seed, drawn from the same contract range with a derived seed. */
+export function secondPushForSeed(seed:number):Push{return pushForSeed((seed+0x9e3779b9)>>>0);}
+/** finalStanceSeconds is null when the robot never left the original stance controller. */
+export interface RepeatedPushRecord {secondPush:Push;secondPushAtSeconds:number|null;switchesAtSeconds:number[];handBacksAtSeconds:number[];
+  finalStanceSeconds:number|null;touchdowns:number;finalJointErrorRad:number;driftMetres:number}
 export interface HandBackRecord {handedBackAtSeconds:number|null;stanceSeconds:number|null;finalJointErrorRad:number;driftMetres:number}
 
 export interface EvaluationSummary {episodes:number;successRate:number;falls:number;limitViolationEpisodes:number;meanEffort:number;meanReturn:number}

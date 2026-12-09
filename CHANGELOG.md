@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added repeated-push recovery (roadmap A1). A second seeded push arrives once the robot has been calm under completed stance control for 1 s, and the stance controller can step again after a hand-back. The IMU trigger now waits for the hand-back ramp to finish, because the ramp's own motion tripped it and caused chatter. All 100 frozen two-push episodes succeeded, with no falls or limit violations.
+
 - Updated the robot lab's fidelity boundaries to describe the configurable LiDAR noise, latency and dropout, the trained and pinned ONNX policies, and what is still missing (roadmap F1).
 
 - Added a robot lab roadmap (`docs/plans/robot-lab-roadmap.md`). It covers seven tracks (balance robustness, perception, navigation, learning infrastructure, more robots, housekeeping and a hardware gate), each objective with planned acceptance criteria, plus a suggested order.
