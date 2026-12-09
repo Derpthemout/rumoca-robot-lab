@@ -9,6 +9,8 @@ import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-ml
 import {ACTION_SIZE,OBSERVATION_SIZE,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
+import {compareRecovery} from '../src/robotics/recovery-evaluation';
+import {writeFileSync} from 'node:fs';
 
 const profile=validateProfile(JSON.parse(readFileSync('public/robots/microduck.json','utf8').replace(/^﻿/,'')));
 const xml=readFileSync('public/robots/microduck-walk.xml','utf8');
@@ -73,3 +75,16 @@ it('reproduces the frozen held-out evaluation and improves on the baseline witho
   expect(viaOnnx.falls).toBeLessThanOrEqual(baseline.falls);
   expect(viaOnnx.limitViolationEpisodes).toBeLessThanOrEqual(baseline.limitViolationEpisodes);
 },300000);
+
+it('records the Node outcomes the browser comparison must reproduce, from the served policy file',async()=>{
+  expect(readFileSync('public/robots/push-recovery-policy.onnx')).toEqual(onnxBytes);
+  const engine=await createMuJoCo();
+  const a=CoupledMicroduck.create(engine,profile,xml,meshes),b=CoupledMicroduck.create(engine,profile,xml,meshes);
+  try {
+    const comparison=await compareRecovery(a,b,profile,onnxPolicy);
+    const fixture=evidence+'browser-comparison-node.json';
+    if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(comparison,null,1));
+    expect(JSON.parse(JSON.stringify(comparison))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+    expect(comparison.candidate.filter(o=>o.success).length).toBeGreaterThan(comparison.baseline.filter(o=>o.success).length);
+  } finally {a.free();b.free();}
+},120000);

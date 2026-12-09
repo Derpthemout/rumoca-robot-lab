@@ -331,3 +331,16 @@ Training ran `npm run train:recovery` with seed 1: 30 iterations, 16 candidates 
 - ONNX: the 612-byte model's SHA-256 matches `policy.json`. Over 200 random observations the worst difference from the float64 training runtime is below 1e-5 (a pre-training probe measured 2.4e-7). Driving all 100 held-out episodes through onnxruntime-web gives the same success, falls and limit violations; effort differs in the sixth decimal place.
 - `CoupledMicroduck.pushRoot` adds a horizontal root velocity change. All 71 tests in `npm run test:robot`, `npx tsc --noEmit` (plus a standalone strict check of the trainer script), `npm run build` and the Edge check passed.
 - Limits: training and evaluation run in Node with the same MuJoCo WebAssembly and onnxruntime-web packages the browser uses. The policy is not yet evaluated in the browser UI. Half of the held-out pushes still end in a fall; recovering from the larger pushes probably needs stepping, which this residual on a fixed stance cannot do. The result covers one robot, one push model, flat ground and uncalibrated actuators.
+
+## Browser evaluation of the push-recovery policy — 2026-12-08
+
+This completes objective 6's browser evaluation. The worker action `runRecoveryComparison` loads the served ONNX policy with the same onnxruntime-web WASM runtime as the reference gait. It runs `compareRecovery` (`src/robotics/recovery-evaluation.ts`) on held-out seeds 1,000,000–1,000,009 with two dedicated MuJoCo instances. Node writes the expected outcomes to `docs/evidence/push-recovery/browser-comparison-node.json`, and `tests/robot-recovery.test.ts` checks them against the committed file.
+
+| Ten held-out pushes | Recovered | Fell | Limit-violation episodes |
+| --- | ---: | ---: | ---: |
+| Baseline stance controller | 1 | 9 | 0 |
+| With trained policy (ONNX) | 5 | 5 | 0 |
+
+- Production headless Edge reproduced every seed, push, step count, success, fall and limit-violation count exactly. Continuous values (return, effort, final tilt) differed by at most 9.9e-16 relative, in the last floating-point bits, which is consistent with different V8 builds in Edge and Node. The check requires exact equality for discrete values and a 1e-12 relative tolerance for floats. Two consecutive Edge runs produced identical reports. The interactive trace export was identical before and after the comparison.
+- The served `public/robots/push-recovery-policy.onnx` is byte-identical to `docs/evidence/push-recovery/policy.onnx`. All 72 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` passed.
+- Limits: the browser check covers ten of the hundred held-out seeds. The full 100-episode evaluation runs in Node.

@@ -1,6 +1,7 @@
 import {VirtualLidar,defaultVirtualLidar,type TimedLidarObservation} from './virtual-lidar';
 import type {DetourScenariosReport} from './detour-scenarios';
 import type {ObstacleScenariosReport} from './obstacle-scenarios';
+import type {RecoveryComparison} from './recovery-evaluation';
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
 import {planReplayRoute,type LidarReplayReport,type ReplayRoute} from './lidar-replay';
@@ -68,6 +69,7 @@ let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
 let replayRoute:ReplayRoute|undefined;
 let obstacleReport:ObstacleScenariosReport|undefined;
+let recoveryReport:RecoveryComparison|undefined;
 let detourReport:DetourScenariosReport|undefined;
 let lidarStress:LidarReplayStressReport|undefined;
 type CoupledTraceSample=Pick<CoupledSnapshot,'time'|'q'|'velocity'|'torque'|'command'|'root'|'support'|'imu'|'testObstacle'>;
@@ -147,6 +149,8 @@ function controls(){
   $<HTMLInputElement>('lidarStressSeed').disabled=$<HTMLInputElement>('replayFile').disabled;
   $<HTMLButtonElement>('exportLidarStress').disabled=busy||!lidarStress;
   const benchmarkIdle=ready&&bundledProfile&&!busy&&!running&&!steppingPreview;
+  $<HTMLButtonElement>('recoveryRun').disabled=!benchmarkIdle;
+  $<HTMLButtonElement>('recoveryExport').disabled=busy||!recoveryReport;
   $<HTMLButtonElement>('navBenchmarkRun').disabled=!benchmarkIdle;
   $<HTMLInputElement>('navBenchmarkSeed').disabled=!benchmarkIdle;
   $<HTMLButtonElement>('navBenchmarkStop').disabled=!benchmarkRunning;
@@ -751,6 +755,20 @@ $('runReplayRoute').onclick=()=>action(async()=>{
     await playCoupled();
   } catch(error) {$('replayRunStatus').textContent=error instanceof Error?error.message:String(error);}
 });
+$('recoveryRun').onclick=()=>action(async()=>{
+  recoveryReport=undefined;
+  const status=$('recoveryStatus');
+  status.textContent='Running push-recovery episodes in a separate simulation…';
+  try {
+    const report:RecoveryComparison=await call('runRecoveryComparison');
+    recoveryReport=report;
+    const count=(list:typeof report.baseline)=>`${list.filter(o=>o.success).length} recovered, ${list.filter(o=>o.fallen).length} fell`;
+    status.textContent=`${report.seeds.length} held-out pushes: baseline ${count(report.baseline)}; trained policy ${count(report.candidate)}.`;
+  } catch(error) {status.textContent=error instanceof Error?error.message:String(error);}
+});
+$('recoveryExport').onclick=()=>{
+  if(recoveryReport)download('microduck-push-recovery.json',JSON.stringify(recoveryReport,null,2));
+};
 $('obstacleScenariosRun').onclick=()=>action(async()=>{
   clearObstacleScenarios();
   const status=$('obstacleScenariosStatus');

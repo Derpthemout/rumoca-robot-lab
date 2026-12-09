@@ -252,12 +252,38 @@ try {
   assert.ok(sensorUse.scansUsed>10);
   assert.ok(Math.abs(sensorUse.lastDeliverySeconds-sensorUse.lastCaptureSeconds-.04)<1e-9);
 
+  const beforeRecovery=await exportTrace();
+  await page.locator('#recoveryRun').click();
+  await page.waitForFunction(()=>!document.querySelector('#recoveryStatus').textContent.startsWith('Running'),{}, {timeout:120000});
+  assert.match(await page.locator('#recoveryStatus').innerText(),/held-out pushes/);
+  const recoveryDownload=page.waitForEvent('download');
+  await page.locator('#recoveryExport').click();
+  const recovery=JSON.parse(await readFile(await(await recoveryDownload).path(),'utf8'));
+  const nodeRecovery=JSON.parse(await readFile(new URL('../docs/evidence/push-recovery/browser-comparison-node.json',import.meta.url),'utf8'));
+  // Discrete outcomes must match exactly; floats may differ only in their last bits between V8 builds.
+  let recoveryMaxRelative=0;
+  const sameRecovery=(a,b,path)=>{
+    if(typeof a==='number'&&typeof b==='number'){
+      if(Number.isInteger(a)&&Number.isInteger(b)){assert.equal(a,b,path);return;}
+      const relative=Math.abs(a-b)/Math.max(1e-12,Math.abs(a),Math.abs(b));
+      recoveryMaxRelative=Math.max(recoveryMaxRelative,relative);
+      assert.ok(relative<=1e-12,`${path}: ${a} vs ${b}`);return;
+    }
+    if(a&&typeof a==='object'){
+      assert.deepEqual(Object.keys(a),Object.keys(b),path);
+      for(const key of Object.keys(a))sameRecovery(a[key],b[key],path+'.'+key);return;
+    }
+    assert.equal(a,b,path);
+  };
+  sameRecovery(recovery,nodeRecovery,'recovery');
+  assert.deepEqual(await exportTrace(),beforeRecovery);
+
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'return to Rumoca'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -271,6 +297,7 @@ try {
       finalErrorMetres:configuredReplay.map.history.at(-1).positionError},
     configuredNavigation:{...sensorUse,trueGoalErrorMetres:configuredExecution.replay.trueGoalErrorMetres,
       goalHoldSeconds:configuredExecution.holdTime},
+    pushRecovery:{...recovery.summary,maxRelativeDifferenceFromNode:recoveryMaxRelative},
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

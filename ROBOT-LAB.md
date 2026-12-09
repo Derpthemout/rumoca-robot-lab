@@ -239,6 +239,10 @@ Microduck legs have hip yaw, roll and pitch, knee and ankle pitch, but no ankle 
 
 `npm run train:recovery -- --out <checkpoint dir> --evidence <dir>` bundles `scripts/train-stance-recovery.ts` with esbuild into a task directory under the system temporary folder. It then trains a 5-8-3 tanh MLP with antithetic evolution strategies (seed 1, 30 iterations, 8 pairs, 8 episodes per candidate). A checkpoint is written after every iteration. The iteration selected on 32 validation seeds is evaluated against the baseline on the frozen held-out seeds 1,000,000–1,000,099 and exported as ONNX opset 13 by `exportMlpOnnx` in `src/robotics/policy-mlp.ts`. The committed policy, ONNX file and training report are in `docs/evidence/push-recovery/`.
 
+### Run the push-recovery policy in the browser
+
+Under **Push recovery policy**, **Run push recovery** compares the stance controller with and without the trained residual policy (`public/robots/push-recovery-policy.onnx`, identical to the evidence copy). It uses the first ten frozen held-out pushes and runs them in a separate MuJoCo instance, so the interactive simulation and its recording are unchanged. **Export recovery report** saves the per-push outcomes and summaries.
+
 ### Rumoca geometry check for coupled simulation
 
 Opening a coupled model now checks all 22 link/site frames against the existing Rumoca Modelica tree at three joint configurations. The check accounts for the free root's translation and rotation. The model status shows **Rumoca geometry checked (3 poses)** after success. A position discrepancy over 1 micrometre or a rotation-matrix element discrepancy over 1e-6 blocks that coupled instance with a geometry-mismatch error. Trace and navigation-benchmark exports include `model.modelAgreement`. The checks use a new coupled instance and leave the current joint-lab episode unchanged.

@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added browser evaluation of the trained push-recovery policy. **Run push recovery** compares the stance controller with and without the served ONNX policy on ten frozen held-out pushes, in a separate simulation, and exports the report. Edge reproduces the Node outcomes for every push.
+
 - Added a seeded Microduck push-recovery training loop. It has versioned observation and action contracts, a Node evolution-strategies trainer with checkpoints, a dependency-free ONNX export, and a frozen 100-episode held-out evaluation. The trained residual policy raises held-out recovery from 27% to 50% over the verified stance controller and cuts falls from 73 to 50, with no limit violations.
 
 - Added supported stance execution. A controller adapter holds IK foot poses on Microduck's soft position servos by combining static holding-torque feedforward, ankle-strategy balance from the simulated IMU, and a slow joint trim. Ten declared stances settle within 0.41 mm and 0.31° with no forbidden contact at any audited physics substep. The feasibility preview now also rejects stances whose centre of mass is within 5 mm of the support edge, or whose holding torque exceeds half an actuator limit.

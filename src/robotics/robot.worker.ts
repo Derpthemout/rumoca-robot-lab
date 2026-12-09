@@ -15,6 +15,7 @@ import {SteppingExperiment} from './stepping';
 import {sensorSweep} from './sensor-sweep';
 import {RobotRuntime} from './motion';
 import {runReachBaseline} from './reach-environment';
+import {RECOVERY_POLICY_PATH,compareRecovery} from './recovery-evaluation';
 let navBenchmark:NavigationBenchmark|undefined;
 let navigation:NavigationTrial|undefined;
 let lastLidarReplay:LidarReplayReport|undefined;
@@ -97,6 +98,16 @@ async function execute(data:any){
     const candidate=await createCoupled(runtime.profile,true);
     try {return await runObstacleScenarios(candidate,runtime.profile,infer,setup);}
     finally {candidate.free();}
+  }
+  if(data.type==='runRecoveryComparison'){
+    const {loadRecoveryPolicy}=await import('./reference-policy');
+    const policy=await loadRecoveryPolicy(assetBase,RECOVERY_POLICY_PATH);
+    const sim=await createCoupled(runtime.profile);
+    try {
+      const preview=await createCoupled(runtime.profile);
+      try {return await compareRecovery(sim,preview,runtime.profile,policy);}
+      finally {preview.free();}
+    } finally {sim.free();}
   }
   if(data.type==='runDetourScenarios'){
     if(!lastLidarReplay)throw Error('Replay a reference walk first');
