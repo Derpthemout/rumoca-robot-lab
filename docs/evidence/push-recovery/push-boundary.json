@@ -1,0 +1,590 @@
+{
+ "format": "push-recovery-boundary",
+ "version": 1,
+ "grid": {
+  "speeds": [
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95,
+   1
+  ],
+  "headings": 16
+ },
+ "stepping": {
+  "rows": [
+   {
+    "speed": 0.3,
+    "recovered": 16,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": []
+   },
+   {
+    "speed": 0.35,
+    "recovered": 16,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": []
+   },
+   {
+    "speed": 0.4,
+    "recovered": 16,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": []
+   },
+   {
+    "speed": 0.45,
+    "recovered": 16,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": []
+   },
+   {
+    "speed": 0.5,
+    "recovered": 16,
+    "falls": 0,
+    "limitViolationEpisodes": 1,
+    "failedHeadingsDeg": []
+   },
+   {
+    "speed": 0.55,
+    "recovered": 15,
+    "falls": 1,
+    "limitViolationEpisodes": 1,
+    "failedHeadingsDeg": [
+     180
+    ]
+   },
+   {
+    "speed": 0.6,
+    "recovered": 14,
+    "falls": 2,
+    "limitViolationEpisodes": 3,
+    "failedHeadingsDeg": [
+     180,
+     270
+    ]
+   },
+   {
+    "speed": 0.65,
+    "recovered": 11,
+    "falls": 5,
+    "limitViolationEpisodes": 4,
+    "failedHeadingsDeg": [
+     90,
+     180,
+     202.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 0.7,
+    "recovered": 11,
+    "falls": 5,
+    "limitViolationEpisodes": 5,
+    "failedHeadingsDeg": [
+     90,
+     180,
+     202.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 0.75,
+    "recovered": 7,
+    "falls": 6,
+    "limitViolationEpisodes": 6,
+    "failedHeadingsDeg": [
+     90,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315
+    ]
+   },
+   {
+    "speed": 0.8,
+    "recovered": 7,
+    "falls": 9,
+    "limitViolationEpisodes": 9,
+    "failedHeadingsDeg": [
+     67.5,
+     90,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 0.85,
+    "recovered": 5,
+    "falls": 11,
+    "limitViolationEpisodes": 9,
+    "failedHeadingsDeg": [
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 0.9,
+    "recovered": 5,
+    "falls": 11,
+    "limitViolationEpisodes": 9,
+    "failedHeadingsDeg": [
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 0.95,
+    "recovered": 5,
+    "falls": 11,
+    "limitViolationEpisodes": 9,
+    "failedHeadingsDeg": [
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5
+    ]
+   },
+   {
+    "speed": 1,
+    "recovered": 5,
+    "falls": 11,
+    "limitViolationEpisodes": 9,
+    "failedHeadingsDeg": [
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5
+    ]
+   }
+  ],
+  "cleanUpTo": 0.45,
+  "allHeadingsUpTo": 0.5,
+  "halfHeadingsUpTo": 0.7,
+  "anyHeadingUpTo": 1
+ },
+ "stance": {
+  "rows": [
+   {
+    "speed": 0.3,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.35,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.4,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.45,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.5,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.55,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.6,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 2,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.65,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 4,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.7,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 5,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.75,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 6,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.8,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 6,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.85,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 6,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.9,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 7,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 0.95,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 8,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   },
+   {
+    "speed": 1,
+    "recovered": 0,
+    "falls": 16,
+    "limitViolationEpisodes": 8,
+    "failedHeadingsDeg": [
+     0,
+     22.5,
+     45,
+     67.5,
+     90,
+     112.5,
+     135,
+     157.5,
+     180,
+     202.5,
+     225,
+     247.5,
+     270,
+     292.5,
+     315,
+     337.5
+    ]
+   }
+  ],
+  "cleanUpTo": null,
+  "allHeadingsUpTo": null,
+  "halfHeadingsUpTo": null,
+  "anyHeadingUpTo": null
+ }
+}

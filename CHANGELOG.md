@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- Measured the push boundary of stepping recovery on a fixed grid of 16 headings from 0.30 to 1.00 m/s. Every heading recovers without limit violations up to 0.45 m/s, at least half recover up to 0.70 m/s, and forward pushes still recover at 1.00 m/s. The stance controller alone recovers none of the grid.
+
 ## 2026-12-08
 
 - Added stepping push recovery. When the IMU detects a push, the pinned VelStand gait policy takes over from the stance controller with a zero velocity command and steps to regain balance. It recovered all 100 frozen held-out pushes, against 50% for the residual policy and 27% for the stance controller, with no falls or limit violations and about 1.8 times the stance controller's effort. The browser push-recovery comparison now includes stepping and matches Node.

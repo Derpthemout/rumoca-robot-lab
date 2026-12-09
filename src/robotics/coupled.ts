@@ -219,7 +219,7 @@ export class CoupledMicroduck {
 
   /** Add a horizontal velocity change to the free root, as from an instantaneous push. */
   pushRoot(dx: number, dy: number) {
-    if (![dx, dy].every(Number.isFinite) || Math.hypot(dx, dy) > 1) throw Error('Invalid push');
+    if (![dx, dy].every(Number.isFinite) || Math.hypot(dx, dy) > 1 + 1e-12) throw Error('Invalid push');
     this.data.qvel[this.rootVelocity] += dx;
     this.data.qvel[this.rootVelocity + 1] += dy;
     this.engine.mj_forward(this.model, this.data);

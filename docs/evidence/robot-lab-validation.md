@@ -360,3 +360,36 @@ The variants were explored only on development seeds 700,000–700,049. VelStand
 - The switch fired in 84 of 100 episodes, never before the 0.4 s push. The stance controller recovered the other 16 unaided. There were 196 touchdowns in total, counting a foot regaining support after at least two airborne control steps while the other foot supports. The hardest recovered push was 0.345 m/s, near the top of the declared 0.10–0.35 m/s range.
 - A repeated seeded episode is identical, and the test re-runs all 100 held-out episodes against the committed record. On the ten browser-comparison seeds, Edge reproduced every stepping outcome exactly; floats matched to within 9.9e-16 relative. All 73 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
 - Limits: the declared range tops out at 0.35 m/s, so the stepping controller's own failure boundary was not measured. Effort is about 1.8 times the stance controller's. Recovery is judged after 2.4 s, so whether the robot returns to the stance controller and to its original position was not tested. The result covers one robot on flat ground with uncalibrated actuators, and makes no hardware claim.
+
+## Stepping push-recovery boundary — 2026-12-09
+
+`sweepPushes` (`src/robotics/recovery-sweep.ts`) replaces the seeded push with a fixed grid: 0.30–1.00 m/s in 0.05 m/s steps, each at 16 headings 22.5° apart. Heading 0° pushes the robot forward along +x, and 90° pushes it to its left. Each push uses the contract's episode, timing, success, fall and limit definitions. The 1 m/s ceiling is the existing `pushRoot` safety cap, which now has a 1e-12 tolerance because a 1.00 m/s push at an oblique heading rounded fractionally above it. A boundary is the highest grid speed such that the criterion holds at that speed and every lower one.
+
+| Boundary criterion | Stepping recovery | Stance controller |
+| --- | ---: | ---: |
+| Every heading recovers, no limit violations | 0.45 m/s | none (all fall at 0.30) |
+| Every heading recovers | 0.50 m/s | none |
+| At least 8 of 16 headings recover | 0.70 m/s | none |
+| At least one heading recovers | 1.00 m/s (grid ceiling) | none |
+
+| Stepping push speed (m/s) | Recovered | Falls | Limit-violation episodes | Failed headings (°) |
+| ---: | ---: | ---: | ---: | --- |
+| 0.30 | 16/16 | 0 | 0 | — |
+| 0.35 | 16/16 | 0 | 0 | — |
+| 0.40 | 16/16 | 0 | 0 | — |
+| 0.45 | 16/16 | 0 | 0 | — |
+| 0.50 | 16/16 | 0 | 1 | — |
+| 0.55 | 15/16 | 1 | 1 | 180 |
+| 0.60 | 14/16 | 2 | 3 | 180, 270 |
+| 0.65 | 11/16 | 5 | 4 | 90, 180, 202.5, 270, 292.5 |
+| 0.70 | 11/16 | 5 | 5 | 90, 180, 202.5, 270, 292.5 |
+| 0.75 | 7/16 | 6 | 6 | 90, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315 |
+| 0.80 | 7/16 | 9 | 9 | 67.5, 90, 157.5, 180, 202.5, 225, 247.5, 270, 292.5 |
+| 0.85 | 5/16 | 11 | 9 | 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5 |
+| 0.90 | 5/16 | 11 | 9 | 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5 |
+| 0.95 | 5/16 | 11 | 9 | 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5 |
+| 1.00 | 5/16 | 11 | 9 | 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5 |
+
+- Every failure was a fall. Backward pushes (180°) fail first, at 0.55 m/s, then right (270°) and left (90°). Pushes within 45° of forward (315°–45°) recovered at every speed up to the 1 m/s cap, so the forward boundary was not reached. Limit violations begin at 0.50 m/s, in one episode that still recovered, and grow with speed. The stance controller also hits limits from 0.60 m/s while falling.
+- The grid takes about 26 s in Node. `tests/robot-recovery.test.ts` re-runs it against `docs/evidence/push-recovery/push-boundary.json` and requires stepping to cover the contract range (0.35 m/s) cleanly. All 74 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed.
+- Limits: the grid has 0.05 m/s resolution, one push timing (0.4 s), one instantaneous push model and flat ground. Handing back to the stance controller after recovery is still untested. These are simulation results only.

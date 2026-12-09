@@ -10,6 +10,7 @@ import {ACTION_SIZE,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summar
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
 import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
+import {PUSH_SWEEP,sweepPushes} from '../src/robotics/recovery-sweep';
 import {compareRecovery} from '../src/robotics/recovery-evaluation';
 import {writeFileSync} from 'node:fs';
 
@@ -108,4 +109,16 @@ it('steps to recover held-out pushes beyond the residual policy, only after the 
   expect(stepping.successRate).toBeGreaterThan(residual.successRate);
   expect(stepping.falls).toBeLessThanOrEqual(residual.falls);
   expect(stepping.limitViolationEpisodes).toBeLessThanOrEqual(0);
+},300000);
+
+it('records the stepping and stance push boundaries on a fixed speed and heading grid',async()=>{
+  const stepping=await sweepPushes(environment,'stepping',gait),stance=await sweepPushes(environment,'stance');
+  const record={format:'push-recovery-boundary',version:1,grid:PUSH_SWEEP,stepping,stance};
+  const fixture=evidence+'push-boundary.json';
+  if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
+  expect(JSON.parse(JSON.stringify(record))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+  // Stepping must cover the whole contract range (0.35 m/s) cleanly at every heading; the stance controller covers none of the grid.
+  expect(stepping.cleanUpTo).toBeGreaterThanOrEqual(.35);
+  expect(stance.anyHeadingUpTo).toBeNull();
+  await expect(environment.run(0,undefined,{speed:-.1,headingRad:0})).rejects.toThrow(/non-negative/);
 },300000);

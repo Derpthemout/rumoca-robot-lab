@@ -37,6 +37,7 @@ export interface RecoveryOutcome {
   steps:number;return:number;success:boolean;fallen:boolean;limitViolationSteps:number;effort:number;finalTiltDeg:number;
 }
 
+export type Push={speed:number;headingRad:number};
 export function pushForSeed(seed:number){
   const random=seededRandom(seed^0x5bd1e995);
   const [lo,hi]=RECOVERY_CONTRACT.pushSpeedMetresPerSecond;
@@ -64,7 +65,8 @@ export class RecoveryEnvironment {
   }
 
   /** Stance controller, optionally with a residual policy (contract v1). */
-  run(seed:number,policy?:ResidualPolicy):Promise<RecoveryOutcome>{
+  /** `push` replaces the seeded push (for boundary sweeps outside the contract's range). */
+  run(seed:number,policy?:ResidualPolicy,push?:Push):Promise<RecoveryOutcome>{
     const L=(n:string)=>this.joint(n);
     return this.episode(seed,async state=>{
       const command=await this.controller.act(state);
@@ -77,7 +79,7 @@ export class RecoveryEnvironment {
         command[L('left_hip_roll')]+=roll;command[L('right_hip_roll')]+=roll;
       }
       return command;
-    });
+    },undefined,undefined,push);
   }
 
   /**
@@ -85,7 +87,7 @@ export class RecoveryEnvironment {
    * STEPPING_TRIGGER.armSeconds), then the pinned VelStand gait policy takes over with a zero velocity
    * command for the rest of the episode. Only IMU readings decide the switch; the push itself is not known.
    */
-  async runStepping(seed:number,infer:GaitInference):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
+  async runStepping(seed:number,infer:GaitInference,push?:Push):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
     let gait:ReferenceGait|undefined,switchedAtSeconds:number|null=null;
     const airborne=[0,0];let touchdowns=0;
     const outcome=await this.episode(seed,async state=>{
@@ -102,13 +104,14 @@ export class RecoveryEnvironment {
         if(!state.support[foot]&&state.support[other])airborne[foot]++;
         else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
       }
-    },()=>{gait=undefined;});
+    },()=>{gait=undefined;},push);
     return {...outcome,stepping:{switchedAtSeconds,touchdowns}};
   }
 
-  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void):Promise<RecoveryOutcome>{
+  private async episode(seed:number,commandFor:(state:CoupledSnapshot)=>Promise<number[]>,observe?:(state:CoupledSnapshot)=>void,reset?:()=>void,override?:Push):Promise<RecoveryOutcome>{
     if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
-    const push=pushForSeed(seed);
+    if(override&&!(Number.isFinite(override.speed)&&override.speed>=0&&Number.isFinite(override.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
+    const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
     let state=this.sim.resetStanding(this.stand,0);
     this.controller.reset();reset?.();
     let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;

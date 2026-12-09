@@ -15,6 +15,7 @@ in `models/Libraries/CogniPilot`.
 - The commit after `7e4bfc5` adds browser evaluation of that policy. Edge reproduces the Node outcomes on ten held-out pushes (baseline 1/10, policy 5/10). All 72 `npm run test:robot` tests, TypeScript, the build and Edge passed.
 
 - The commit after `529c144` adds stepping push recovery (first "Later" item). The VelStand gait takes over on an IMU trigger, and held-out success is 100/100 with 0 falls. Edge matches Node, and all 73 tests pass.
+- The commit after `98b4284` measures the stepping push boundary: clean at all 16 headings up to 0.45 m/s, half up to 0.70 m/s, with backward pushes failing first; 74 tests pass.
 
 The six roadmap objectives are complete.
 
@@ -22,7 +23,7 @@ The six roadmap objectives are complete.
 
 The roadmap's "Later" list comes next. Candidates:
 
-- Measure the stepping controller's push boundary beyond 0.35 m/s, and hand back to the stance controller after recovery.
+- Hand back to the stance controller after a stepping recovery, and improve backward-push recovery (the first to fail, at 0.55 m/s).
 - Loop closure and relocalization for mapping.
 - Full-body clearance.
 - A vetted Spot model and compatible controller, chosen only after checking licences and assets. Use `RobotEpisode` and the generic MuJoCo backend.
