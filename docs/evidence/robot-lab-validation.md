@@ -314,3 +314,20 @@ Peak holding torque is shown as a percentage of the actuator force limit.
 - New preview checks: centre-of-mass margin of at least 5 mm, settlement with stiff actuators, and holding torque at most 50% of each actuator limit. Of the ten earlier IK targets, the four trunk-back ones are now `unsupported` for centre-of-mass margin, as declared in the test before the check's first run. IK accuracy for all ten is unchanged.
 - All 68 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. In Edge, `node scripts/check-robot-model-agreement.mjs dist` passed with unchanged navigation and obstacle results. The contact audit is off by default.
 - Limits: the stances are quasi-static two-foot poses on flat ground at the lab origin, with no disturbances. Holding torques come from a stiffened copy of the published model, and the servos are not hardware calibrated. The IMU balance assumes the planned trunk attitude is level. Single-foot tasks and swing-foot targets are not covered.
+
+## Push-recovery training loop — 2026-12-08
+
+This is objective 6. The task is standing push recovery on the coupled Microduck, with `SupportedStanceController` holding the standing pose as the baseline. The push range was calibrated on baseline episodes before training: it recovered all pushes up to about 0.16 m/s and none above about 0.26 m/s. The declared range is 0.10–0.35 m/s. The acceptance bar was declared before training: the candidate must exceed the baseline's held-out success with no more falls and no more limit-violation episodes.
+
+Training ran `npm run train:recovery` with seed 1: 30 iterations, 16 candidates × 8 episodes per iteration, taking 388 s single-threaded at about 60 ms per 2.4 s episode. Validation success rose from 25% (baseline) to 50%. The selected checkpoint is iteration 28.
+
+| Frozen held-out evaluation (100 seeds) | Success | Falls | Limit-violation episodes | Mean effort (N² m²) | Mean return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline stance controller | 27% | 73 | 0 | 0.0176 | -22.02 |
+| Trained residual policy (training runtime) | 50% | 50 | 0 | 0.0184 | -15.08 |
+| Trained residual policy (ONNX via onnxruntime-web) | 50% | 50 | 0 | 0.0185 | -15.07 |
+
+- Reproducibility: the test re-runs the full held-out evaluation and matches the training report exactly. A two-iteration retraining from the same seed produced bit-identical checkpoints 1 and 2. Repeated seeded episodes are equal, and a zero residual reproduces the baseline exactly.
+- ONNX: the 612-byte model's SHA-256 matches `policy.json`. Over 200 random observations the worst difference from the float64 training runtime is below 1e-5 (a pre-training probe measured 2.4e-7). Driving all 100 held-out episodes through onnxruntime-web gives the same success, falls and limit violations; effort differs in the sixth decimal place.
+- `CoupledMicroduck.pushRoot` adds a horizontal root velocity change. All 71 tests in `npm run test:robot`, `npx tsc --noEmit` (plus a standalone strict check of the trainer script), `npm run build` and the Edge check passed.
+- Limits: training and evaluation run in Node with the same MuJoCo WebAssembly and onnxruntime-web packages the browser uses. The policy is not yet evaluated in the browser UI. Half of the held-out pushes still end in a fall; recovering from the larger pushes probably needs stepping, which this residual on a fixed stance cannot do. The result covers one robot, one push model, flat ground and uncalibrated actuators.

@@ -1,0 +1,75 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import createMuJoCo from '@mujoco/mujoco';
+import {env,InferenceSession,Tensor} from 'onnxruntime-web';
+import {afterAll,beforeAll,expect,it} from 'vitest';
+import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
+import {validateProfile} from '../src/robotics/model';
+import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
+import {ACTION_SIZE,OBSERVATION_SIZE,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {seededRandom} from '../src/robotics/seeded-random';
+import {standingPose} from '../src/robotics/standing';
+
+const profile=validateProfile(JSON.parse(readFileSync('public/robots/microduck.json','utf8').replace(/^﻿/,'')));
+const xml=readFileSync('public/robots/microduck-walk.xml','utf8');
+const meshes=new Map(meshFiles(xml).map(name=>[name,readFileSync('public/robots/microduck-meshes/'+name)]));
+const evidence='docs/evidence/push-recovery/';
+const onnxBytes=readFileSync(evidence+'policy.onnx');
+const policyFile=JSON.parse(readFileSync(evidence+'policy.json','utf8')) as {shape:MlpShape;params:number[];onnxSha256:string};
+const report=JSON.parse(readFileSync(evidence+'training-report.json','utf8'));
+let sim:CoupledMicroduck,environment:RecoveryEnvironment,session:InferenceSession;
+const heldOut=Array.from({length:report.heldOut.seeds[1]},(_,i)=>report.heldOut.seeds[0]+i);
+
+beforeAll(async()=>{
+  const engine=await createMuJoCo();
+  sim=CoupledMicroduck.create(engine,profile,xml,meshes);
+  const preview=CoupledMicroduck.create(engine,profile,xml,meshes);
+  const hold=preview.staticHoldTorques(standingPose(profile));
+  preview.free();
+  environment=new RecoveryEnvironment(sim,profile,hold.torques);
+  env.wasm.numThreads=1;
+  session=await InferenceSession.create(new Uint8Array(onnxBytes),{executionProviders:['wasm']});
+},60000);
+afterAll(async()=>{sim?.free();await session?.release();});
+
+const runtimePolicy:ResidualPolicy=x=>mlpForward(policyFile.shape,policyFile.params,x);
+const onnxPolicy:ResidualPolicy=async x=>(await session.run({observation:new Tensor('float32',x,[1,OBSERVATION_SIZE])})).action.data as Float32Array;
+const evaluate=async(policy?:ResidualPolicy)=>{const out:RecoveryOutcome[]=[];for(const seed of heldOut)out.push(await environment.run(seed,policy));return out;};
+
+it('reproduces seeded episodes and treats a zero residual as the baseline',async()=>{
+  const seeds=[7,8,9];
+  const first=[];for(const s of seeds)first.push(await environment.run(s));
+  const again=[];for(const s of seeds)again.push(await environment.run(s));
+  expect(again).toEqual(first);
+  const zero=[];for(const s of seeds)zero.push(await environment.run(s,()=>[0,0,0]));
+  expect(zero).toEqual(first);
+  await expect(environment.run(1,()=>[0,0])).rejects.toThrow(/three finite values/);
+  await expect(environment.run(-1)).rejects.toThrow(/uint32/);
+},60000);
+
+it('exports ONNX that agrees with the training runtime',async()=>{
+  expect(createHash('sha256').update(onnxBytes).digest('hex')).toBe(policyFile.onnxSha256);
+  expect(policyFile.params).toHaveLength(parameterCount(policyFile.shape));
+  expect([policyFile.shape.inputs,policyFile.shape.outputs]).toEqual([OBSERVATION_SIZE,ACTION_SIZE]);
+  const random=seededRandom(11);let worst=0;
+  for(let k=0;k<200;k++){
+    const x=Float32Array.from({length:OBSERVATION_SIZE},()=>(2*random()-1)*1.5);
+    const a=await onnxPolicy(x),b=await runtimePolicy(x);
+    worst=Math.max(worst,...Array.from(a,(v,i)=>Math.abs(v-b[i])));
+  }
+  expect(worst).toBeLessThan(1e-5);
+},60000);
+
+it('reproduces the frozen held-out evaluation and improves on the baseline without more falls or limit violations',async()=>{
+  const baseline=summarize(await evaluate());
+  const candidate=summarize(await evaluate(runtimePolicy));
+  expect(baseline).toEqual(report.heldOut.baseline);
+  expect(candidate).toEqual(report.heldOut.candidate);
+  expect(candidate.successRate).toBeGreaterThan(baseline.successRate);
+  expect(candidate.falls).toBeLessThanOrEqual(baseline.falls);
+  expect(candidate.limitViolationEpisodes).toBeLessThanOrEqual(baseline.limitViolationEpisodes);
+  const viaOnnx=summarize(await evaluate(onnxPolicy));
+  expect(viaOnnx.successRate).toBeGreaterThan(baseline.successRate);
+  expect(viaOnnx.falls).toBeLessThanOrEqual(baseline.falls);
+  expect(viaOnnx.limitViolationEpisodes).toBeLessThanOrEqual(baseline.limitViolationEpisodes);
+},300000);

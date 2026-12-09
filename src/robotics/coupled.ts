@@ -217,6 +217,15 @@ export class CoupledMicroduck {
     return lowest;
   }
 
+  /** Add a horizontal velocity change to the free root, as from an instantaneous push. */
+  pushRoot(dx: number, dy: number) {
+    if (![dx, dy].every(Number.isFinite) || Math.hypot(dx, dy) > 1) throw Error('Invalid push');
+    this.data.qvel[this.rootVelocity] += dx;
+    this.data.qvel[this.rootVelocity + 1] += dy;
+    this.engine.mj_forward(this.model, this.data);
+    return this.snapshot();
+  }
+
   /** Count physics substeps with any self contact or non-sole scene contact. Off by default; reset clears counts. */
   auditProhibitedContacts(enabled: boolean) {
     this.contactAudit = enabled;

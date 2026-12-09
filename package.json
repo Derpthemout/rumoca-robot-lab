@@ -26,8 +26,9 @@
     "test:browser:mobile": "playwright test --config playwright.mobile.config.ts",
     "test:office-ci": "node --test --test-concurrency=1 scripts/office-ci-contract.test.mjs scripts/office-native-observation.test.mjs scripts/office-consensus-orchestration.test.mjs scripts/office-ci-worker-boot.test.mjs scripts/office-ci-preparation.test.mjs",
     "test:office-ci-kernels": "node --test --test-concurrency=1 scripts/loop-consensus-probe.test.mjs scripts/loop-consensus-probe-numerics.test.mjs scripts/loop-catalog-snapshot.test.mjs scripts/office-pair-adapter.test.mjs scripts/loop-pair-reconstruction.test.mjs",
+    "train:recovery": "node scripts/train-stance-recovery.mjs",
     "dev:robot": "vite --host 127.0.0.1 --open /robot.html",
-    "test:robot": "vitest run tests/robotics.test.ts tests/robot-motion.test.ts tests/robot-mapping.test.ts tests/robot-odometry.test.ts tests/robot-stepping.test.ts tests/robot-route.test.ts tests/robot-free-body.test.ts tests/robot-body-frames.test.ts tests/robot-coupled.test.ts tests/robot-detour.test.ts tests/robot-virtual-lidar.test.ts tests/robot-episode.test.ts tests/robot-stance.test.ts tests/robot-trace.test.ts"
+    "test:robot": "vitest run tests/robotics.test.ts tests/robot-motion.test.ts tests/robot-mapping.test.ts tests/robot-odometry.test.ts tests/robot-stepping.test.ts tests/robot-route.test.ts tests/robot-free-body.test.ts tests/robot-body-frames.test.ts tests/robot-coupled.test.ts tests/robot-detour.test.ts tests/robot-virtual-lidar.test.ts tests/robot-episode.test.ts tests/robot-stance.test.ts tests/robot-recovery.test.ts tests/robot-trace.test.ts"
   },
   "dependencies": {
     "@cognipilot/rumoca": "0.10.3",

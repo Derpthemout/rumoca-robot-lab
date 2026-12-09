@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- Added a seeded Microduck push-recovery training loop. It has versioned observation and action contracts, a Node evolution-strategies trainer with checkpoints, a dependency-free ONNX export, and a frozen 100-episode held-out evaluation. The trained residual policy raises held-out recovery from 27% to 50% over the verified stance controller and cuts falls from 73 to 50, with no limit violations.
+
 - Added supported stance execution. A controller adapter holds IK foot poses on Microduck's soft position servos by combining static holding-torque feedforward, ankle-strategy balance from the simulated IMU, and a slow joint trim. Ten declared stances settle within 0.41 mm and 0.31° with no forbidden contact at any audited physics substep. The feasibility preview now also rejects stances whose centre of mass is within 5 mm of the support edge, or whose holding torque exceeds half an actuator limit.
 
 - Added two-foot position and orientation targets for stationary Microduck stances. A damped least-squares solver uses Rumoca FK, and a feasibility preview in a separate MuJoCo instance rejects targets that are unreachable, colliding or unsupported, without touching the running episode. Executing these poses in MuJoCo still needs a stance controller and is a separate objective.
