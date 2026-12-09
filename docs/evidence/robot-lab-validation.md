@@ -257,3 +257,30 @@ Fixture: the bundled reference walk recorded with 64 rays, 10 Hz, 2.5 m range, 1
 - `ReferenceGait` gained a `command()` method that computes joint targets from an externally stepped state; `step()` now calls it. The production Edge check produced a report byte-identical to the run made before the change.
 - All 65 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` passed.
 - Limits: the shared contract covers free-root robots with joint-position actuation and the level virtual LiDAR. The generic backend computes supported placement only for sphere, capsule and box geometry. The sled is synthetic and says nothing about Spot or humanoid control. Navigation, obstacle and detour runners still use the Microduck-specific path.
+
+## Stance pose IK and feasibility preview — 2026-12-08
+
+Objective 5 is split. This part covers foot position and orientation IK, the feasibility preview and rejection. Supported dynamic execution (settling within 5 mm and 3°) is not achieved yet and is the next prerequisite objective.
+
+Fixtures were declared in `tests/robot-stance.test.ts` before the final run. They start from the verified standing pose (`standingPose`), with targets expressed as trunk displacements relative to fixed feet.
+
+| Declared reachable (10) | Result |
+| --- | --- |
+| Trunk back or forward by 1 and 2 cm; crouch by 1 and 2 cm; back or forward by 1 and 2 cm combined with a 1 cm crouch | All feasible. Worst Rumoca IK residual 0.032 mm and 0.00006°. The same joint poses placed in MuJoCo agree, with worst error 0.032 mm and 0.00006°. At most 7 iterations. No self or non-sole contacts. Sole tilt 5.0°, the same as the standing stance. |
+
+| Declared rejection | Verdict and reason |
+| --- | --- |
+| Lateral trunk shift 1 cm | Unreachable: 2.2 mm, 4.7° residual (no ankle roll) |
+| Raise trunk 3 cm | Unreachable: 16.7 mm residual (overextended) |
+| Trunk yaw 30° | Unreachable: 0.5 mm, 5.0° residual |
+| Left foot lifted 1 cm | Unsupported: left sole 10.9 mm above the floor |
+| Hip roll 0.38 rad inward (from joint FK) | Unsupported: sole tilted 21.8° |
+| Deep knee crouch (from joint FK) | Colliding: 12 non-sole scene contacts |
+
+- A `StandingTrial` that ran 25 steps, waited through all six rejected previews, then ran 25 more steps produced root positions bit-identical to an uninterrupted 50-step run. Previews use their own MuJoCo instance. Repeated previews and their JSON round trips are deep-equal.
+- `CoupledMicroduck.resetStanding` now computes sole heights through a shared helper, used by the new `supportEvidence()`. The production Edge report stayed byte-identical.
+- All 67 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and `node scripts/check-robot-model-agreement.mjs dist` passed.
+
+Exploratory execution measurements, not acceptance evidence, come from a temporary probe that was not committed. Holding the standing or VelStand reference pose with joint-position commands alone fell (tilt about 1.45 rad within 1.5 s), and so did trunk offsets from −3 to +2 cm. Ramping to IK targets over 1 s while applying the existing `balanceCommand` stabilizer gave foot-pose errors relative to the trunk of 10.6 mm and 3.5° at zero offset after 3 s. Other targets gave 7 to 65 mm, and several fell. Settling within 5 mm and 3° therefore needs a stance controller that holds the IK foot poses while balancing. That controller is a prerequisite objective. The targets were not relaxed.
+
+Limits: the preview is static. It checks contacts at one placed configuration, not along the motion, and it does not check center-of-mass support. Targets cover stationary two-foot stances at the lab origin.

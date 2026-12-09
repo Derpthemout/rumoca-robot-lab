@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — coupled pose and IK experiments**.
+Resume phrase: **Resume Rumoca Robot Lab — supported stance execution**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -10,9 +10,14 @@ in `models/Libraries/CogniPilot`.
 
 - `ddb4f9e` six-case isolated obstacle scenario runner (objective 1).
 - `0347bc1` stop, replan and resume in one physics episode (objective 2).
-- `1c50640` configurable level virtual LiDAR (objective 3). 64 rays at 10 Hz with noise, dropout and latency passed the corner route; 5 Hz is asserted to stop with tracking loss.
-- The commit after `1c50640` adds reusable robot and episode interfaces (objective 4): `RobotEpisode`, Microduck adapters with a bit-identical reference walk, and a synthetic two-skid MuJoCo sled. All 65 `npm run test:robot` tests, TypeScript, the build and Edge passed.
+- `1c50640` configurable level virtual LiDAR (objective 3).
+- `1949587` reusable robot and episode interfaces (objective 4).
+- The commit after `1949587` adds stance pose IK and feasibility preview (objective 5, first part). Ten declared targets solve to 0.032 mm and 0.00006° in Rumoca and MuJoCo. Six declared unreachable, colliding or unsupported targets are rejected without disturbing a running episode. All 67 `npm run test:robot` tests, TypeScript, the build and Edge passed.
+
+## Not achieved yet
+
+Supported execution within 5 mm and 3°. Exploratory probes show pure joint-position hold falls from every tested stance, and the existing `balanceCommand` stabilizer leaves 7–65 mm foot-pose error relative to the trunk (10.6 mm, 3.5° at zero offset). The acceptance targets were not relaxed.
 
 ## Next concrete action
 
-Objective 5, coupled pose and IK experiments: add foot position and orientation targets for stationary supported Microduck poses. Use Rumoca FK (`motion.ts` / `ik.ts`), extend the TypeScript IK to orientation, preview feasibility, and execute through `RobotEpisode` with a joint-target controller in MuJoCo. Declare ten reachable targets first and require 1 mm / 1 degree IK accuracy and 5 mm / 3 degree settled execution without falling or prohibited contact. Unreachable or colliding targets must be rejected without corrupting the episode.
+Prerequisite objective 5b, a supported stance controller. Design a controller adapter for `RobotEpisode` that holds IK foot poses relative to the trunk while balancing. Options include centre-of-mass placement over the support polygon by solving for a trunk offset, feedback on the leg-plane trunk offset rather than on raw joint angles, and gravity-load compensation of the position targets. Verify the ten declared targets from `tests/robot-stance.test.ts`, settling within 5 mm and 3° with no fall and no prohibited contact, using substep contact evidence. Then continue to objective 6, the training loop.

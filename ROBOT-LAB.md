@@ -223,6 +223,12 @@ A pass requires the controller to complete its two-second hold and finish within
 
 `src/robotics/episode-robots.ts` adapts Microduck (`MicroduckEpisodeRobot`, `MicroduckReferenceGaitController`) and provides a generic free-root MuJoCo backend (`MujocoArticulatedRobot`) used by a synthetic two-skid sled. The sled exists only to exercise shared orchestration; it is not a hardware model. A generic importer and Spot or humanoid models are out of scope.
 
+### Stance pose targets (developers)
+
+`src/robotics/stance.ts` expresses both foot poses in the trunk frame. `offsetStance` builds targets as trunk displacements relative to fixed feet (forward, lateral, crouch, yaw, and an optional left-foot lift). `solveStance` solves each 5-joint leg with `solvePoseIK` from `src/robotics/pose-ik.ts`, using Rumoca FK through `RobotRuntime.framesFor`. `previewStance` in `src/robotics/stance-preview.ts` places the solution in a dedicated MuJoCo instance and returns a `stance-preview` v1 record. Its verdict is `feasible`, `unreachable` (IK residual above 1 mm or 1 degree), `colliding` (any self or non-sole scene contact), or `unsupported` (a sole more than 3 mm above the floor, or a sole tilted more than 6 degrees).
+
+Microduck legs have hip yaw, roll and pitch, knee and ankle pitch, but no ankle roll. A foot that keeps its orientation moves only within its leg plane, so lateral trunk shifts with level feet are unreachable, and crouch targets follow each leg plane. The preview is static and does not execute poses dynamically.
+
 ### Rumoca geometry check for coupled simulation
 
 Opening a coupled model now checks all 22 link/site frames against the existing Rumoca Modelica tree at three joint configurations. The check accounts for the free root's translation and rotation. The model status shows **Rumoca geometry checked (3 poses)** after success. A position discrepancy over 1 micrometre or a rotation-matrix element discrepancy over 1e-6 blocks that coupled instance with a geometry-mismatch error. Trace and navigation-benchmark exports include `model.modelAgreement`. The checks use a new coupled instance and leave the current joint-lab episode unchanged.

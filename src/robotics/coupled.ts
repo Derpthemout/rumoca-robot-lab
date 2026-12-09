@@ -173,22 +173,54 @@ export class CoupledMicroduck {
     if (placement && ![placement.x, placement.y, placement.yaw].every(Number.isFinite)) throw Error('Invalid standing placement');
     this.initialize(0, roll, q, placement);
     const {model, data, engine} = this;
-    let lowest = Infinity;
-    for (const sole of this.soles) {
-      const mesh = model.geom_dataid[sole];
-      const first = model.mesh_vertadr[mesh];
-      const end = first + model.mesh_vertnum[mesh];
-      const r = read(data.geom_xmat, sole * 9 + 6, 3);
-      const z = data.geom_xpos[sole * 3 + 2];
-      for (let i = first; i < end; i++) {
-        const vertex = model.mesh_vert.subarray(3 * i, 3 * i + 3);
-        lowest = Math.min(lowest, z + r[0] * vertex[0] + r[1] * vertex[1] + r[2] * vertex[2]);
-      }
-    }
+    const lowest = Math.min(...this.soles.map(sole => this.lowestSoleVertex(sole)));
     if (!Number.isFinite(lowest)) throw Error('Sole geometry has no vertices');
     data.qpos[this.rootPosition + 2] = .001 - lowest;
     engine.mj_forward(model, data);
     return this.snapshot();
+  }
+
+  private lowestSoleVertex(sole: number) {
+    const {model, data} = this;
+    let lowest = Infinity;
+    const mesh = model.geom_dataid[sole];
+    const first = model.mesh_vertadr[mesh];
+    const end = first + model.mesh_vertnum[mesh];
+    const r = read(data.geom_xmat, sole * 9 + 6, 3);
+    const z = data.geom_xpos[sole * 3 + 2];
+    for (let i = first; i < end; i++) {
+      const vertex = model.mesh_vert.subarray(3 * i, 3 * i + 3);
+      lowest = Math.min(lowest, z + r[0] * vertex[0] + r[1] * vertex[1] + r[2] * vertex[2]);
+    }
+    return lowest;
+  }
+
+  /** Static support evidence at the current state: lowest sole heights and contacts other than sole-on-floor. */
+  supportEvidence() {
+    const {model, data} = this;
+    let selfContacts = 0, nonSoleSceneContacts = 0;
+    if (data.ncon) {
+      const contacts = data.contact;
+      try {
+        const bodyIds = model.geom_bodyid;
+        for (let i = 0; i < contacts.size(); i++) {
+          const contact = contacts.get(i);
+          if (!contact) continue;
+          try {
+            if (contact.efc_address < 0) continue;
+            const a = contact.geom1, b = contact.geom2;
+            if (a === this.obstacleGeom || b === this.obstacleGeom) continue;
+            if (bodyIds[a] > 0 && bodyIds[b] > 0) selfContacts++;
+            else if (!this.soles.includes(bodyIds[a] === 0 ? b : a)) nonSoleSceneContacts++;
+          } finally {
+            contact.delete();
+          }
+        }
+      } finally {
+        contacts.delete();
+      }
+    }
+    return {soleHeights: this.soles.map(sole => this.lowestSoleVertex(sole)) as [number, number], selfContacts, nonSoleSceneContacts};
   }
 
   private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement) {
