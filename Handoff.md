@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — later roadmap after stepping recovery**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective F1**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -22,11 +22,4 @@ The six roadmap objectives are complete.
 
 ## Next concrete action
 
-The roadmap's "Later" list comes next. Candidates:
-
-- Improve backward-push recovery (the first to fail, at 0.55 m/s), test a second push after hand-back, or step back to the start position.
-- Loop closure and relocalization for mapping.
-- Full-body clearance.
-- A vetted Spot model and compatible controller, chosen only after checking licences and assets. Use `RobotEpisode` and the generic MuJoCo backend.
-
-Ask the user which to start with, since each is a substantial direction.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). Its suggested order starts with F1, refreshing the stale "Fidelity boundaries" in `ROBOT-LAB.md`, then A1, repeated pushes after hand-back. Confirm each objective's acceptance with the user before running its frozen seeds.

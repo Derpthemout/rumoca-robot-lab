@@ -1,0 +1,110 @@
+# Rumoca Robot Lab roadmap
+
+Written 2026-12-09, after the six original objectives and the stepping-recovery
+follow-ups. This plan proposes work; it does not record results. Measured
+outcomes belong in [the validation notes](../evidence/robot-lab-validation.md),
+and the current resume point is in [Handoff.md](../../Handoff.md).
+
+## Working rules
+
+These carry over from [AGENTS.md](../../AGENTS.md) and the work so far:
+
+- Work on one independently verifiable objective at a time. Each gets its own
+  signed-off commit with tests, `npx tsc --noEmit`, `npm run build`, the Edge
+  check when the browser is affected, and entries in the changelog and
+  validation notes.
+- Declare acceptance criteria before running frozen evaluation seeds. Explore on
+  development seeds only. If a target is missed, report it and add the missing
+  prerequisite as a separate objective. Never weaken a bar to pass.
+- Rumoca owns generated Modelica, kinematics and geometry checks; MuJoCo owns
+  coupled dynamics and contacts; ONNX executes policies.
+- Everything here is a simulation result. Hardware and sim-to-real claims stay
+  out of scope until track G's gate is met.
+
+## Where the lab stands
+
+| Area | Current verified capability | Main known gap |
+| --- | --- | --- |
+| Navigation | Replay maps, routes, obstacle stop, one-detour replan and resume, configurable level LiDAR | Point-and-radius clearance, no loop closure, single-goal routes |
+| Stance | Pose IK with feasibility preview; supported stances on soft servos (within 0.41 mm / 0.31°) | No ankle roll, so lateral targets are unreachable |
+| Push recovery | Stepping with VelStand plus hand-back: 100/100 held-out, clean at every heading to 0.45 m/s | Backward pushes fail first at 0.55 m/s; one push per episode; up to 31 cm drift |
+| Learning | Seeded Node ES trainer, checkpoints, ONNX export, browser parity | Single-threaded; residual on stance only |
+| Platform | `RobotEpisode`, generic MuJoCo backend, synthetic sled test robot | Microduck is the only real robot |
+
+## Tracks and objectives
+
+Each objective lists its acceptance as it is planned now. Confirm or tighten the
+numbers before running frozen seeds, and record the final bar in the
+validation notes before that run.
+
+### A. Balance and recovery robustness
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| A1 | **Repeated pushes.** A second seeded push after hand-back, separated by a declared interval. | On a new frozen seed set, both pushes ≤ 0.45 m/s: ≥ 95% success, 0 limit violations, every stepped episode hands back after each push. |
+| A2 | **Backward-push recovery.** Feed an IMU-estimated push direction into the gait's velocity command, or train a gait residual. | Clean boundary at 180° rises from 0.50 to ≥ 0.60 m/s on the fixed grid. No other heading's boundary drops, and held-out success stays 100/100. |
+| A3 | **Return to start.** After hand-back, walk back to the pre-push position with the existing route follower. | Held-out final drift ≤ 3 cm (now up to 18 cm). No falls, and the episode ends under stance control. |
+| A4 | **Model variation.** Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |
+| A5 | **Non-flat ground.** Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
+
+### B. Perception and mapping
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| B1 | **Loop closure on replay maps.** Scan-matching revisits of an earlier map region, with verified geometry before acceptance. | On a recorded loop trace: return-to-start pose error lower than odometry alone, no false closures on the stress-test traces, deterministic results across reruns. |
+| B2 | **Relocalization.** Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
+| B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
+
+### C. Navigation and planning
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| C1 | **Full-body clearance.** Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
+| C2 | **Recovery during navigation.** Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
+| C3 | **Multi-goal missions.** A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
+
+### D. Learning infrastructure
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| D1 | **Parallel evaluation.** Run episodes across Node worker threads with deterministic per-seed results. | Identical summaries to the single-threaded run on the held-out sets, at least 3× faster on a 4-core machine. |
+| D2 | **Gait residual training.** Use the ES trainer to train a residual on the VelStand output. This is one route to A2. | The same pre-declared held-out protocol as objective 6, plus ONNX and browser parity. |
+| D3 | **Experiment manifests.** One JSON manifest per experiment listing seeds, contract version, policy hashes and package versions. | Every committed evidence file is reproducible from its manifest with one command. |
+
+### E. More robots
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| E1 | **Second-robot decision record.** Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
+| E2 | **Second robot on `RobotEpisode`.** Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. |
+| E3 | **Robot selector in the lab.** | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+### F. Housekeeping (small, do early)
+
+| ID | Objective | Planned acceptance |
+| --- | --- | --- |
+| F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". It still says there is no policy optimizer or learned policy. | The text matches the validation notes; no stale claims. |
+| F2 | Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
+| F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
+
+### G. Hardware gate (not scheduled)
+
+Claims about the physical Microduck require identified actuator models
+(stiffness, force limits and latency measured on hardware), A4 passing on a
+variant set built around those measurements, and recorded hardware traces
+compared with `scripts/check-robot-model-agreement.mjs`-style tooling. None of
+these exists yet, so this track stays a gate, not a plan.
+
+## Suggested order
+
+1. **F1, F3:** quick and they remove stale guidance.
+2. **A1:** small, and it extends the newest result directly.
+3. **A2,** via D2 if the command-only approach falls short.
+4. **C1:** the main navigation gap, and C2 needs it.
+5. **A4:** robustness evidence before any broader claim.
+6. **D1:** once sweeps and variant sets make runtime the bottleneck.
+7. **B1, B2:** mapping depth, coordinated with the SLAM plans in this folder.
+8. **E1, E2, E3:** the second robot, after the licence decision.
+
+A3, A5, B3, C3, D3 and F2 slot in when their track is active. Re-plan at the end
+of each objective if its measurements change the picture.
