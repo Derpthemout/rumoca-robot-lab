@@ -11,7 +11,11 @@ import {NavigationTrial} from '../src/robotics/navigation';
 import {VirtualLidar,defaultVirtualLidar} from '../src/robotics/virtual-lidar';
 import {validateProfile} from '../src/robotics/model';
 import {levelLidarFrame,sampleSensor} from '../src/robotics/sensors';
-import {REFERENCE_POLICY_PATH,WalkingTrial} from '../src/robotics/walking';
+import {REFERENCE_POLICY_PATH,ReferenceGait,WalkingTrial} from '../src/robotics/walking';
+import initRumoca,* as rumoca from '@cognipilot/rumoca';
+import {bodyOutline} from '../src/robotics/body-outline';
+import {RobotRuntime} from '../src/robotics/motion';
+import {prepareObstacleScenarios,runObstacleScenarios} from '../src/robotics/obstacle-scenarios';
 
 it('executes three detours and refuses a blocked goal using real WASM physics and policy',async()=>{
   const profile=validateProfile(JSON.parse(readFileSync('public/robots/microduck.json','utf8').replace(/^\uFEFF/,'')));
@@ -49,6 +53,15 @@ it('executes three detours and refuses a blocked goal using real WASM physics an
       samples:sensors.map(sensor=>({time:sensor.simulationTime}))});
     const report=await runDetourScenarios(sim,profile,infer,prepareDetourScenarios(replay));
     expect(report.passed,JSON.stringify(report.results,null,2)).toBe(true);
+    // Roadmap C1: the same scenarios with the swept-body gate enabled still match their expected outcomes.
+    await initRumoca({module_or_path:readFileSync(new URL('./rumoca_bind_wasm_bg.wasm',import.meta.resolve('@cognipilot/rumoca')))});
+    const runtime=new RobotRuntime(rumoca,profile);
+    const outline=bodyOutline(profile,runtime.framesFor(ReferenceGait.pose(profile)),new Map([...meshes].map(([k,v])=>[k,new Uint8Array(v)])));
+    runtime.free();
+    const gatedDetours=await runDetourScenarios(sim,profile,infer,prepareDetourScenarios(replay),outline);
+    expect(gatedDetours.passed,JSON.stringify(gatedDetours.results,null,2)).toBe(true);
+    const gatedObstacles=await runObstacleScenarios(sim,profile,infer,prepareObstacleScenarios(replay),outline);
+    expect(gatedObstacles.results.every(r=>r.matches),JSON.stringify(gatedObstacles.results,null,2)).toBe(true);
     const runConfigured=async(rateHz:5|10)=>{
       const config={...defaultVirtualLidar,heightMetres:.14,rateHz,rays:64 as const,rangeMetres:2.5,
         noiseHalfWidthMetres:.001,dropoutProbability:.02,latencySeconds:.04};

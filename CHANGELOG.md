@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added swept-body route clearance (roadmap C1). Rumoca places every Microduck visual-mesh vertex in the gait reference pose to build the robot's ground-plane outline (12.3 cm long, 14.2 cm wide, 8.3 cm reach). Replay routes, configured-LiDAR starts and detours must now clear that outline, swept along each leg and through each in-place turn with a 2 cm margin, in addition to the existing circular footprint. Obstacle and detour scenarios still match in Node and Edge.
+
 - Added a gait-residual hook for stepping recovery, a strong-push distribution (0.40–0.80 m/s, any heading) and a `--trainer stepping` option for the evolution-strategies trainer (roadmap D2). The first training run found no improvement over plain stepping. Roadmap A2 (backward-push recovery) is blocked: VelStand does not step backward, and neither velocity commands nor this residual reduced backward falls.
 
 - Added repeated-push recovery (roadmap A1). A second seeded push arrives once the robot has been calm under completed stance control for 1 s, and the stance controller can step again after a hand-back. The IMU trigger now waits for the hand-back ramp to finish, because the ramp's own motion tripped it and caused chatter. All 100 frozen two-push episodes succeeded, with no falls or limit violations.

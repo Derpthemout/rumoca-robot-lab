@@ -446,3 +446,22 @@ A2's target was to raise the clean push boundary at 180° from 0.50 to at least 
 - **Leverage probe.** On 40 development backward pushes (135°–225°, 0.5–0.8 m/s), plain stepping fell 20 times. No constant ankle, hip-pitch or hip-roll offset, and no pitch-feedback gain from −8 to 8, did better than 19 falls; several made recovery worse.
 - **Conclusion.** Within this action space and with a gait that cannot step backward, the A2 target is unreachable. It was not weakened. The prerequisite, a stepping policy that can step backward, is now a separate roadmap objective (A2a).
 - **Checks.** Existing evidence files are unchanged by the refactor. All 78 tests in `npm run test:robot` passed, including a zero-residual identity test and a record of the run's outcome, along with `npx tsc --noEmit`, `npm run build` and the Edge check.
+
+## Swept-body route clearance (roadmap C1) — 2026-12-09
+
+`src/robotics/body-outline.ts` reads the binary STL visual meshes and places all 2,390,376 vertices with Rumoca link frames in the VelStand reference pose, relative to the root frame. Their convex hull is the ground-plane outline: x from −4.8 to 7.5 cm (head forward), width 14.2 cm, and 8.3 cm reach from the root. The standing pose gives the same extents to within 1 mm.
+
+`bodyRouteClearance` treats occupied, unknown and off-map cells as blocked, exactly as the circular check does. A route fails if any blocked cell lies within the 2 cm margin (`BODY_CLEARANCE_MARGIN`, for leg swing and tracking) of:
+- the outline swept along each straight leg, facing along it;
+- the outline rotated through each in-place turn by the shorter angle, sampled every 5° with the chord error (under 0.1 mm) added to the margin;
+- a full reach disk at the start, when the starting heading is unknown.
+
+`NavigationTrial` applies the check, when given `bodyOutline`, in addition to the circular footprint. It covers replay routes at start, the first configured-LiDAR scan, and every detour. The worker computes the outline once per loaded robot and passes it to replay routes and to the obstacle and detour scenarios.
+
+Acceptance was declared before the checks: the outline encloses every mesh vertex, fixtures are classified correctly for both models, and the obstacle and detour scenarios still match with the gate on.
+
+- Fixtures (`tests/robot-body-clearance.test.ts`): open floor, both pass. A wall two cells behind a robot already facing along the route fails the 10 cm circle but passes the body, whose tail plus margin reaches 6.8 cm. With an unknown starting heading the same wall fails the body check at the start turn. A cell two cells beside the route fails both, one three cells away passes both, a cell 10.6 cm diagonal from a turn passes both, and unknown cells fail both. A sample of every 97th of the 2.39 million vertices lies inside the hull.
+- The first gate version swept a full reach disk at every heading change. It refused one detour scenario that should pass ("lacks swept-body clearance at a turn"). Replacing the disk with the actual rotation angle, a more accurate model with the same margin, made all detour and obstacle scenarios match again in `tests/robot-detour.test.ts` and in the Edge check.
+- On the lab's 5 cm grid, a route through cell centres has cell edges 2.5, 7.5 or 12.5 cm to the side. So for axis-aligned legs the minimum 10 cm circle and the body with margin agree everywhere except behind the robot. Because the turn sweep (8.3 + 2 cm) slightly exceeds 10 cm, the body check can in principle refuse a turn the circle allows, but no fixture or scenario showed this. The planner still plans with the circle, so routes the body would allow but the circle refuses are not yet offered; that needs a heading-aware planner.
+- All 80 tests in `npm run test:robot` passed, plus `npx tsc --noEmit`, `npm run build` and the Edge check. The configured-LiDAR navigation goal error is unchanged at 1.27 cm.
+- Limits: the outline comes from visual meshes in one reference pose plus a fixed swing margin, not from measured gait swing volumes. The map is a single horizontal slice, so low obstacles and overhangs are not seen. The check assumes in-place turns at waypoints.

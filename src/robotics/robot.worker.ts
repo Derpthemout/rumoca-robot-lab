@@ -6,7 +6,7 @@ import {verifyCoupledModel} from './model-agreement';
 /// <reference lib="webworker" />
 import {NavigationBenchmark,navigationCases} from './navigation-benchmark';
 import {NavigationTrial} from './navigation';
-import {WalkingTrial,type GaitInference} from './walking';
+import {ReferenceGait,WalkingTrial,type GaitInference} from './walking';
 import {StandingTrial} from './standing';
 import {CoupledMicroduck,loadCoupledAssets} from './coupled';
 import {compilerAsset} from '../compiler-assets';
@@ -16,6 +16,7 @@ import {sensorSweep} from './sensor-sweep';
 import {RobotRuntime} from './motion';
 import {runReachBaseline} from './reach-environment';
 import {RECOVERY_POLICY_PATH,compareRecovery} from './recovery-evaluation';
+import {bodyOutline,type BodyOutline} from './body-outline';
 let navBenchmark:NavigationBenchmark|undefined;
 let navigation:NavigationTrial|undefined;
 let lastLidarReplay:LidarReplayReport|undefined;
@@ -36,6 +37,15 @@ async function createCoupled(profile:RobotRuntime['profile'],injectObstacle=fals
     sim.info.modelAgreement=verifyCoupledModel(runtime!,sim);
     return sim;
   } catch(error) {sim.free();throw error;}
+}
+let outlineFor:{runtime:RobotRuntime;outline:BodyOutline}|undefined;
+/** Swept-body outline from Rumoca frames in the gait reference pose, computed once per loaded robot. */
+async function getBodyOutline(){
+  if(outlineFor?.runtime!==runtime){
+    const {meshes}=await loadCoupledAssets(assetBase);
+    outlineFor={runtime:runtime!,outline:bodyOutline(runtime!.profile,runtime!.framesFor(ReferenceGait.pose(runtime!.profile)),meshes)};
+  }
+  return outlineFor!.outline;
 }
 async function getReferencePolicy(){
   const {loadReferencePolicy}=await import('./reference-policy');
@@ -96,7 +106,7 @@ async function execute(data:any){
     const setup=prepareObstacleScenarios(lastLidarReplay);
     const infer=await getReferencePolicy();
     const candidate=await createCoupled(runtime.profile,true);
-    try {return await runObstacleScenarios(candidate,runtime.profile,infer,setup);}
+    try {return await runObstacleScenarios(candidate,runtime.profile,infer,setup,await getBodyOutline());}
     finally {candidate.free();}
   }
   if(data.type==='runRecoveryComparison'){
@@ -114,7 +124,7 @@ async function execute(data:any){
     const setup=prepareDetourScenarios(lastLidarReplay);
     const infer=await getReferencePolicy();
     const candidate=await createCoupled(runtime.profile,true);
-    try {return await runDetourScenarios(candidate,runtime.profile,infer,setup);}
+    try {return await runDetourScenarios(candidate,runtime.profile,infer,setup,await getBodyOutline());}
     finally {candidate.free();}
   }
   if(data.type==='startReplayRoute'){
@@ -128,7 +138,7 @@ async function execute(data:any){
     let trial:NavigationTrial;
     try {
       const obstacle=injectObstacle?{position:route.points.at(-1)!,appearAtSeconds:.8}:undefined;
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true});
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true,bodyOutline:await getBodyOutline()});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

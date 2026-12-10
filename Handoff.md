@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — roadmap objective C1**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective A4**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -23,4 +23,4 @@ The six roadmap objectives are complete.
 
 ## Next concrete action
 
-Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. The next objective is C1, full-body clearance. Confirm each objective's acceptance with the user before running its frozen seeds.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. The next objective is A4, model variation. Confirm each objective's acceptance with the user before running its frozen seeds.

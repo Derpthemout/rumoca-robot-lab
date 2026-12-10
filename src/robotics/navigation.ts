@@ -9,6 +9,7 @@ import type {Pose2} from './odometry';
 import type {RobotProfile} from './model';
 import {levelLidarFrame, sampleSensor} from './sensors';
 import {blockingRouteHit,planObservedDetour,smoothObservedDetour} from './replay-obstacle';
+import {bodyRouteClearance,type BodyOutline} from './body-outline';
 import {readOrientation} from './standing';
 import {ReferenceGait, type GaitInference} from './walking';
 
@@ -90,6 +91,8 @@ interface NavigationOptions {
   obstacle?:ScheduledObstacle;
   resumeAfterObstacle?:boolean;
   lidarConfig?:VirtualLidarConfig;
+  /** When given, replay routes and detours must also clear the swept body outline (roadmap C1). */
+  bodyOutline?:BodyOutline;
 }
 
 export class NavigationTrial {
@@ -135,8 +138,8 @@ export class NavigationTrial {
         this.estimate=this.mapping.integrate(scanAt(initial,options.rangeError),initial.time)!.estimate;
       }
       if (replay) {
-        if(this.lidarReady)this.mapping.map.assertRouteClearance(replay.points,replay.footprintRadiusMetres);
         this.waypoints = corners(replay.points);
+        if(this.lidarReady){this.mapping.map.assertRouteClearance(replay.points,replay.footprintRadiusMetres);this.assertBodyClearance(replay.points[0],this.waypoints);}
         if (!this.waypoints.length || this.waypoints.length > 3) throw Error('Choose a route with up to three turning or goal waypoints.');
       } else {
         this.waypoints = corners(this.mapping.map.plan([this.estimate.x, this.estimate.y], GOAL, CLEARANCE));
@@ -187,7 +190,7 @@ export class NavigationTrial {
             this.lidarScansUsed++;
             this.lidarTiming={lastCaptureSeconds:observation.captureTimeSeconds,lastDeliverySeconds:observation.deliveryTimeSeconds};
             if(!this.lidarReady&&route){
-              try {this.mapping.map.assertRouteClearance(route.points,route.footprintRadiusMetres);}
+              try {this.mapping.map.assertRouteClearance(route.points,route.footprintRadiusMetres);this.assertBodyClearance(route.points[0],this.waypoints);}
               catch(error){return this.finish(state,'plan-refused',error instanceof Error?error.message:String(error));}
               this.lidarReady=true;
             }
@@ -255,6 +258,13 @@ export class NavigationTrial {
     return this.finish(await this.gait.step(forward, yaw), phase);
   }
 
+  private assertBodyClearance(start:Point2,waypoints:Point2[]){
+    const outline=this.options.bodyOutline;
+    if(!outline)return;
+    const result=bodyRouteClearance(this.mapping.map,[start,...waypoints],outline,this.estimate.yaw);
+    if(!result.clear)throw Error(`Route lacks swept-body clearance at a ${result.where} near map cell ${result.blockedCell!.join(', ')}.`);
+  }
+
   private resume(state:CoupledSnapshot,route:ReplayRoute,obstruction:Obstruction){
     const newScansDuringBrake=this.mapping.history.length-this.scansAtDetection;
     try {
@@ -266,6 +276,7 @@ export class NavigationTrial {
       const points=planObservedDetour(this.mapping.map,start,route.points.at(-1)!,radius);
       const waypoints=smoothObservedDetour(this.mapping.map,start,points,radius);
       if(!waypoints.length||waypoints.length>6)throw Error('Detour requires more than six waypoints or has no motion.');
+      this.assertBodyClearance(start,waypoints);
       this.detour={stoppedAtSeconds:state.time,detectedAtSeconds:obstruction.detectedAtSeconds,newScansDuringBrake,
         startEstimate,points,waypoints,footprintRadiusMetres:radius};
       this.waypoints=waypoints;

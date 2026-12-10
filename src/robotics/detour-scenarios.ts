@@ -1,3 +1,4 @@
+import type {BodyOutline} from './body-outline';
 import type {CoupledMicroduck} from './coupled';
 import {prepareReplayNavigation,type LidarReplayReport} from './lidar-replay';
 import type {Point2} from './mapping';
@@ -23,11 +24,11 @@ export function prepareDetourScenarios(replay:LidarReplayReport){
 }
 
 export async function runDetourScenarios(sim:CoupledMicroduck,profile:RobotProfile,infer:GaitInference,
-    setup:ReturnType<typeof prepareDetourScenarios>){
+    setup:ReturnType<typeof prepareDetourScenarios>,bodyOutline?:BodyOutline){
   const results=[];
   for(const scenario of cases){
     const trial=new NavigationTrial(sim,profile,infer,{initial:setup.initial,replayRoute:setup.route,
-      obstacle:scenario.obstacle,resumeAfterObstacle:true});
+      obstacle:scenario.obstacle,resumeAfterObstacle:true,bodyOutline});
     let state=trial.snapshot(),stepCount=0;
     while(!state.navigation.done){
       const next=await trial.step();

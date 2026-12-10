@@ -1,3 +1,4 @@
+import type {BodyOutline} from './body-outline';
 import type {CoupledMicroduck} from './coupled';
 import {prepareReplayNavigation, type LidarReplayReport} from './lidar-replay';
 import type {Point2} from './mapping';
@@ -36,10 +37,10 @@ export function prepareObstacleScenarios(replay:LidarReplayReport){
 
 /** The caller owns the isolated simulation. Each trial resets it before using the shared policy. */
 export async function runObstacleScenarios(sim:CoupledMicroduck, profile:RobotProfile, infer:GaitInference,
-    setup:ReturnType<typeof prepareObstacleScenarios>){
+    setup:ReturnType<typeof prepareObstacleScenarios>,bodyOutline?:BodyOutline){
   const results=[];
   for(const scenario of cases){
-    const trial=new NavigationTrial(sim,profile,infer,{initial:setup.initial,replayRoute:setup.route,obstacle:scenario.obstacle});
+    const trial=new NavigationTrial(sim,profile,infer,{initial:setup.initial,replayRoute:setup.route,obstacle:scenario.obstacle,bodyOutline});
     let state=trial.snapshot();
     while(!state.navigation.done)state=await trial.step();
     const nav=state.navigation,replay=nav.replay!;
