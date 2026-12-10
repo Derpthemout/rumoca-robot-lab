@@ -19,9 +19,9 @@ describe('parallel recovery evaluation (roadmap D1)',()=>{
   });
 
   it('matches the committed evidence when episodes run on two worker threads',()=>{
-    const out=execFileSync(process.execPath,['scripts/evaluate-recovery-parallel.mjs','--workers','2','--sets','repeated,variants,handBack','--limit','2'],{encoding:'utf8'});
+    const out=execFileSync(process.execPath,['scripts/evaluate-recovery-parallel.mjs','--workers','2','--sets','repeated,variants,handBack,stepping','--limit','2'],{encoding:'utf8'});
     const record=JSON.parse(out.trim().split('\n').at(-1)!);
-    expect(record).toMatchObject({workers:2,jobs:2+2*20*3+2});
-    expect(record.checks).toEqual([{set:'repeated',identical:true},{set:'variants',identical:true},{set:'handBack',identical:true}]);
+    expect(record).toMatchObject({workers:2,jobs:2+2*20*3+2+2});
+    expect(record.checks).toEqual([{set:'repeated',identical:true},{set:'variants',identical:true},{set:'handBack',identical:true},{set:'stepping',identical:true}]);
   },300000);
 });

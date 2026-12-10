@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Set a runtime budget for the robot suite (roadmap F2). `npm run test:robot` now checks slices of the frozen evaluations and takes 194 s, down from 508 s, against a 4-minute budget. The new `npm run test:robot:full` runs every frozen sweep (473 s). Every committed evidence fixture is still checked by at least one command.
+
 ## 2026-12-09
 
 - Added relocalization from the stored replay map (roadmap B2). After a seeded tracking loss, `StoredMapLocalizer` searches the whole stored map for the scan's pose and verifies the winner. It accepts it only if no distinct pose explains the scan nearly as well, refinement is stable around it, and enough points match the map with a small residual; otherwise it reports `tracking-lost`. On 60 frozen loss points it recovered 57 on the first scan after the sensor returned, all within 0.42 cm and 0.43°, and tracking resumed to the end of the trace. The other 3 were reported as `tracking-lost`, with no wrong poses. Mirror-image scans never relocalized.

@@ -621,3 +621,34 @@ Acceptance, declared before the frozen loss points were run (development used se
   - The stored map is the odometry map, without loop closure.
   - The mirror traps test only one kind of wrong geometry. A repetitive environment, such as identical rooms, is untested; there the uniqueness check would be expected to refuse rather than to choose.
   - The lab UI does not offer relocalization yet.
+
+## Robot suite runtime budget (roadmap F2) — 2026-12-10
+
+**Budget:** `npm run test:robot` should finish within 4 minutes on the development machine (vitest, 2 workers). Before this change it took 508 s. Two evaluations dominated:
+- the frozen loop-closure stress evaluation, 268 s;
+- the relocalization evaluation, 219 s.
+
+The held-out recovery sweeps in `tests/robot-recovery.test.ts` took another 195 s.
+
+**Change.** Frozen sweeps now run in full only under `npm run test:robot:full` (`vitest --mode full`) or when their fixture is being rewritten. The default run checks a slice of the same committed records:
+- **Loop closure:** all three traces without stress, plus 2 of the 20 frozen stress seeds per condition, compared entry by entry with the record.
+- **Relocalization:** the first 5 loss points and 2 mirror traps per trace.
+- **Recovery:** the parallel-evaluation test runs 2 seeds each of stepping, hand-back, repeated pushes and variants, and compares them exactly with the full records. Seeded reproduction, ONNX parity, the D2 checks and the variant row stay in the default run.
+
+**Measured:** `npm run test:robot` passed with 81 tests (7 deferred to full) in 194 s. `npm run test:robot:full` passed all 87 tests in 473 s.
+
+**Which command checks each evidence file:**
+
+| Evidence | Command |
+| --- | --- |
+| `push-recovery/policy.json`, `policy.onnx` | `test:robot` (ONNX parity and hash) |
+| `push-recovery/training-report.json`, `stepping-report.json`, `hand-back-report.json`, `repeated-push-report.json` | `test:robot:full`; `eval:recovery` (all four); slices in `test:robot` |
+| `push-recovery/push-boundary.json` | `test:robot:full` |
+| `push-recovery/browser-comparison-node.json` | `test:robot:full`, and the Edge check `node scripts/check-robot-model-agreement.mjs dist` |
+| `push-recovery/model-variants-report.json` | `test:variants`, `eval:recovery`; one row in `test:robot` |
+| `push-recovery/stepping-residual-run1-report.json` | `test:robot` |
+| `push-recovery/parallel-evaluation-4-workers.json` | Not checked. It is a timing measurement, which is machine dependent; its exact-match results are re-checked by `eval:recovery`. |
+| `loop-closure/*.json` | `test:robot:full`; slices in `test:robot` |
+| `relocalization/evaluation.json` | `test:robot:full`; slices in `test:robot` (wall-clock fields excluded) |
+
+**Limit:** the budget is for this machine. Slower machines will take longer, and the default run relies on slices, so run `test:robot:full` before changing anything that alters frozen results.

@@ -18,6 +18,9 @@ const profile=validateProfile(JSON.parse(readFileSync('public/robots/microduck.j
 const xml=readFileSync('public/robots/microduck-walk.xml','utf8');
 const meshes=new Map(meshFiles(xml).map(name=>[name,readFileSync('public/robots/microduck-meshes/'+name)]));
 const evidence='docs/evidence/push-recovery/';
+// Roadmap F2: the frozen held-out sweeps run under `npm run test:robot:full` (vitest --mode full) or when
+// rewriting fixtures; `npm run test:robot` checks a slice of the same evidence through the parallel evaluator.
+const FULL=import.meta.env.MODE==='full'||!!process.env.UPDATE_RECOVERY_FIXTURE;
 const onnxBytes=readFileSync(evidence+'policy.onnx');
 const policyFile=JSON.parse(readFileSync(evidence+'policy.json','utf8')) as {shape:MlpShape;params:number[];onnxSha256:string};
 const report=JSON.parse(readFileSync(evidence+'training-report.json','utf8'));
@@ -66,7 +69,7 @@ it('exports ONNX that agrees with the training runtime',async()=>{
   expect(worst).toBeLessThan(1e-5);
 },60000);
 
-it('reproduces the frozen held-out evaluation and improves on the baseline without more falls or limit violations',async()=>{
+it.runIf(FULL)('reproduces the frozen held-out evaluation and improves on the baseline without more falls or limit violations',async()=>{
   const baseline=summarize(await evaluate());
   const candidate=summarize(await evaluate(runtimePolicy));
   expect(baseline).toEqual(report.heldOut.baseline);
@@ -80,7 +83,7 @@ it('reproduces the frozen held-out evaluation and improves on the baseline witho
   expect(viaOnnx.limitViolationEpisodes).toBeLessThanOrEqual(baseline.limitViolationEpisodes);
 },300000);
 
-it('records the Node outcomes the browser comparison must reproduce, from the served policy file',async()=>{
+it.runIf(FULL)('records the Node outcomes the browser comparison must reproduce, from the served policy file',async()=>{
   expect(readFileSync('public/robots/push-recovery-policy.onnx')).toEqual(onnxBytes);
   const engine=await createMuJoCo();
   const a=CoupledMicroduck.create(engine,profile,xml,meshes),b=CoupledMicroduck.create(engine,profile,xml,meshes);
@@ -93,7 +96,7 @@ it('records the Node outcomes the browser comparison must reproduce, from the se
   } finally {a.free();b.free();}
 },120000);
 
-it('steps to recover held-out pushes beyond the residual policy, only after the push is sensed',async()=>{
+it.runIf(FULL)('steps to recover held-out pushes beyond the residual policy, only after the push is sensed',async()=>{
   const outcomes=[];for(const seed of heldOut)outcomes.push(await environment.runStepping(seed,gait));
   const again=await environment.runStepping(heldOut[0],gait);
   expect(again).toEqual(outcomes[0]);
@@ -111,7 +114,7 @@ it('steps to recover held-out pushes beyond the residual policy, only after the 
   expect(stepping.limitViolationEpisodes).toBeLessThanOrEqual(0);
 },300000);
 
-it('records the stepping and stance push boundaries on a fixed speed and heading grid',async()=>{
+it.runIf(FULL)('records the stepping and stance push boundaries on a fixed speed and heading grid',async()=>{
   const stepping=await sweepPushes(environment,'stepping',gait),stance=await sweepPushes(environment,'stance');
   const record={format:'push-recovery-boundary',version:1,grid:PUSH_SWEEP,stepping,stance};
   const fixture=evidence+'push-boundary.json';
@@ -123,7 +126,7 @@ it('records the stepping and stance push boundaries on a fixed speed and heading
   await expect(environment.run(0,undefined,{speed:-.1,headingRad:0})).rejects.toThrow(/non-negative/);
 },300000);
 
-it('hands back to the stance controller after stepping and returns to the standing pose',async()=>{
+it.runIf(FULL)('hands back to the stance controller after stepping and returns to the standing pose',async()=>{
   type HandBackOutcome=Awaited<ReturnType<RecoveryEnvironment['runSteppingHandBack']>>;
   const outcomes:HandBackOutcome[]=[];for(const seed of heldOut)outcomes.push(await environment.runSteppingHandBack(seed,gait));
   expect(await environment.runSteppingHandBack(heldOut[0],gait)).toEqual(outcomes[0]);
@@ -151,7 +154,7 @@ it('hands back to the stance controller after stepping and returns to the standi
   }
 },600000);
 
-it('recovers from a second push after handing back to stance',async()=>{
+it.runIf(FULL)('recovers from a second push after handing back to stance',async()=>{
   const seeds=Array.from({length:100},(_,i)=>2_000_000+i);
   type Repeated=Awaited<ReturnType<RecoveryEnvironment['runRepeatedPushes']>>;
   const outcomes:Repeated[]=[];for(const seed of seeds)outcomes.push(await environment.runRepeatedPushes(seed,gait));

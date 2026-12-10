@@ -13,6 +13,9 @@ type TraceName=keyof typeof TRACES;
 const read=(name:TraceName)=>JSON.parse(readFileSync(`${dir}${name}.json`,'utf8'));
 /** Frozen stress seeds, disjoint from the development seeds 1-5 used while building the checks. */
 const STRESS_SEEDS=Array.from({length:20},(_,i)=>100+i);
+// Roadmap F2: `npm run test:robot` checks two frozen stress seeds against the record; `test:robot:full` runs all.
+const FULL=import.meta.env.MODE==='full'||!!process.env.UPDATE_LOOP_FIXTURE;
+const seeds=FULL?STRESS_SEEDS:STRESS_SEEDS.slice(0,2);
 
 it.runIf(process.env.UPDATE_LOOP_TRACE)('records the walking LiDAR traces from the coupled simulation',async()=>{
   const {default:createMuJoCo}=await import('@mujoco/mujoco');
@@ -77,7 +80,7 @@ describe('loop closure (roadmap B1)',()=>{
     const runs=(Object.keys(TRACES) as TraceName[]).map(name=>{
       const trace=read(name),report=closeReplayLoops(trace);
       expect(closeReplayLoops(trace)).toEqual(report);
-      const stress=STRESS_CONDITIONS.slice(1).flatMap(condition=>STRESS_SEEDS.map(seed=>{
+      const stress=STRESS_CONDITIONS.slice(1).flatMap(condition=>seeds.map(seed=>{
         // As in the replay stress test, the anchoring first scan stays as recorded.
         let first=true;const perturb=stressPerturbation(condition,seed);
         const r=closeReplayLoops(trace,scan=>first?(first=false,scan):perturb(scan));
@@ -96,7 +99,14 @@ describe('loop closure (roadmap B1)',()=>{
     const record={format:'microduck-loop-closure-evaluation',version:1,settings:LOOP_CLOSURE,stressSeeds:[STRESS_SEEDS[0],STRESS_SEEDS.length],runs};
     const fixture=dir+'evaluation.json';
     if(process.env.UPDATE_LOOP_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
-    expect(JSON.parse(JSON.stringify(record))).toEqual(JSON.parse(readFileSync(fixture,'utf8')));
+    const stored=JSON.parse(readFileSync(fixture,'utf8')),fresh=JSON.parse(JSON.stringify(record));
+    if(FULL)expect(fresh).toEqual(stored);
+    else fresh.runs.forEach((run:any,i:number)=>{
+      const {stress,...rest}=run,{stress:storedStress,...storedRest}=stored.runs[i];
+      expect(rest).toEqual(storedRest);
+      expect(stress.runsDetail).toEqual(storedStress.runsDetail.filter((d:any)=>seeds.includes(d.seed)));
+      expect(storedStress.falseClosures).toBe(0);
+    });
     // Acceptance declared before the frozen stress seeds were run.
     const wide=runs.find(r=>r.name==='wide-loop')!;
     expect(wide.accepted).toBeGreaterThan(0);
