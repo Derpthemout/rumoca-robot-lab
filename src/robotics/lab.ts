@@ -2,6 +2,8 @@ import {VirtualLidar,defaultVirtualLidar,type TimedLidarObservation} from './vir
 import type {DetourScenariosReport} from './detour-scenarios';
 import type {ObstacleScenariosReport} from './obstacle-scenarios';
 import type {RecoveryComparison} from './recovery-evaluation';
+import type {PushController,PushLabRequest,PushLabResult,PushLabSample} from './push-lab';
+import {slopeQuaternion,TERRAINS} from './terrain';
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
 import {planReplayRoute,type LidarReplayReport,type ReplayRoute} from './lidar-replay';
@@ -102,7 +104,7 @@ function numbers(ids:string[]):Vec3 {
   if(values.some(v=>!Number.isFinite(v)))throw Error('Enter finite coordinates');return values as Vec3;
 }
 function controls(){
-  document.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>{if(e.closest('#traceCompare'))return;e.disabled=busy||running||!ready||steppingPreview||coupledActive;});
+  document.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>{if(e.closest('#traceCompare,.tabs,#playback,.compass,.free')||e.matches('[data-goto]'))return;e.disabled=busy||running||!ready||steppingPreview||coupledActive;});
   $<HTMLButtonElement>('pause').disabled=!running;
   $<HTMLButtonElement>('rollout').disabled=busy||running||coupledActive||!lastRollout;
   $<HTMLButtonElement>('recording').disabled=busy||running||coupledActive||recording.length===0;
@@ -156,6 +158,15 @@ function controls(){
   $<HTMLButtonElement>('navBenchmarkStop').disabled=!benchmarkRunning;
   $<HTMLButtonElement>('navBenchmarkExport').disabled=!benchmarkIdle||!navigationReport?.casesCompleted;
   $<HTMLButtonElement>('go1Check').disabled=busy||running||!ready;
+  $<HTMLInputElement>('replayPush').disabled=$<HTMLButtonElement>('runReplayRoute').disabled;
+  for(const id of ['replayPushAt','replayPushSpeed','replayPushHeading'])$<HTMLInputElement>(id).disabled=$<HTMLInputElement>('replayPush').disabled;
+  const pushIdle=benchmarkIdle;
+  document.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>('#panel-push .push-card :is(input,select,button)').forEach(element=>{element.disabled=!pushIdle;});
+  $<HTMLButtonElement>('pushExport').disabled=busy||!pushResult;
+  const canPush=coupledActive&&(!busy||coupledRunning);
+  for(const id of ['livePush','livePushSpeed','livePushHeading'])$<HTMLInputElement>(id).disabled=!canPush;
+  document.querySelectorAll<HTMLButtonElement>('.compass button').forEach(b=>{b.disabled=b.closest('#panel-push')?!pushIdle:!canPush;});
+  $('livePushStatus').textContent=canPush?($('livePushStatus').textContent==='Open the simulation to push the robot.'?'Ready. Press Push now, even while the simulation plays.':$('livePushStatus').textContent):'Open the simulation to push the robot.';
   if(!ready&&!busy)$<HTMLButtonElement>('import').disabled=false;
 }
 async function action(fn:()=>Promise<void>){
@@ -176,14 +187,18 @@ function createSkeleton(){
     if(parent>=0){const geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const line=new THREE.Line(geometry,linkMaterial);line.userData={from:parent,to:i};robot.add(line);}
   });
 }
-function update(result:(RobotSnapshot&{motionSource?:string})|CoupledSnapshot){
-  q=result.q;commands=result.command??q;frames=result.frames;simulationTime=result.time??0;
-  if('motionSource' in result&&result.motionSource)motionSource=result.motionSource;
+function poseVisuals(frames:Frame[]){
   visuals.children.forEach(body=>{const f=frames[body.userData.link],r=f.rotation;body.matrix.set(r[0],r[1],r[2],f.position[0],r[3],r[4],r[5],f.position[1],r[6],r[7],r[8],f.position[2],0,0,0,1);body.matrixWorldNeedsUpdate=true;});
   if(robot.visible)robot.children.forEach(o=>{
     if(o instanceof THREE.Mesh)o.position.set(...frames[o.userData.frame].position);
     else if(o instanceof THREE.Line){const positions=o.geometry.getAttribute('position');positions.setXYZ(0,...frames[o.userData.from].position);positions.setXYZ(1,...frames[o.userData.to].position);positions.needsUpdate=true;o.geometry.computeBoundingSphere();}
   });
+}
+function update(result:(RobotSnapshot&{motionSource?:string})|CoupledSnapshot){
+  q=result.q;commands=result.command??q;frames=result.frames;simulationTime=result.time??0;
+  if('motionSource' in result&&result.motionSource)motionSource=result.motionSource;
+  if(!playback)poseVisuals(frames);
+  if(!coupledActive&&!steppingPreview&&!playback)hud({mode:'Rumoca joint lab',time:simulationTime});
   document.querySelectorAll<HTMLInputElement>('#joints input').forEach((input,i)=>{
     input.value=String(commands[i]);input.previousElementSibling!.textContent=`${profile.joints[i].name} · ${(q[i]*180/Math.PI).toFixed(1)}° → ${(commands[i]*180/Math.PI).toFixed(1)}°`;
   });
@@ -326,6 +341,7 @@ function clearCoupledRecording(){
   invalidateCapture();
 }
 function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|NavigationSnapshot,newEpisode=false){
+  closePlayback();
   if(newEpisode){clearCoupledRecording();$('replayRunStatus').textContent='';}
   coupledPose=state;
   testBlock.visible=state.testObstacle!==undefined;
@@ -372,6 +388,7 @@ function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|N
   $('coupledState').textContent=[state.time.toFixed(2)+' s', 'root '+state.root.position[2].toFixed(3)+' m',
     'tilt '+tilt.toFixed(1)+'°', state.sceneContacts+' scene contacts', 'soles '+state.support.map(on=>on?'on':'off').join(' / ')].join(' · ');
   $('coupledTorque').textContent=Math.max(0,...state.torque.map(Math.abs)).toFixed(3)+' Nm peak actuator torque';
+  if(!playback)hud({mode:coupledNavigation?'Route':coupledWalking?(coupledWalking.kind==='turn'?'Turn trial':'Walk trial'):coupledStanding?'Standing trial':'MuJoCo · full body',time:state.time,tiltDeg:tilt,support:state.support});
 }
 $('coupledOpen').onclick=()=>action(async()=>{
   $('coupledState').textContent='Loading the Microduck model and MuJoCo…';
@@ -396,6 +413,7 @@ async function playCoupled(){
   try{
     while(coupledRunning){
       const start=performance.now();
+      if(pendingPush){const push=pendingPush;pendingPush=undefined;await applyLivePush(push);}
       displayCoupled(await call('stepCoupled'));
       if(coupledStanding?.done||coupledWalking?.done||coupledNavigation?.done)break;
       await new Promise(resolve=>setTimeout(resolve,Math.max(0,20-(performance.now()-start))));
@@ -750,6 +768,8 @@ $('runReplayRoute').onclick=()=>action(async()=>{
       goal:replayRoute.requestedGoal,radius:replayRoute.footprintRadiusMetres,
       injectObstacle:$<HTMLInputElement>('replayTestBlock').checked,
       resumeAfterObstacle:$<HTMLInputElement>('replayResume').checked,
+      push:$<HTMLInputElement>('replayPush').checked?{atSeconds:$<HTMLInputElement>('replayPushAt').valueAsNumber,
+        speed:$<HTMLInputElement>('replayPushSpeed').valueAsNumber,headingDeg:$<HTMLInputElement>('replayPushHeading').valueAsNumber}:undefined,
     });
     coupledInfo=result.info;
     displayCoupled(result,true);
@@ -768,6 +788,7 @@ $('go1Check').onclick=()=>action(async()=>{
 });
 $('recoveryRun').onclick=()=>action(async()=>{
   recoveryReport=undefined;
+  $('recoveryTable').hidden=true;
   const status=$('recoveryStatus');
   status.textContent='Running push-recovery episodes in a separate simulation…';
   try {
@@ -775,6 +796,7 @@ $('recoveryRun').onclick=()=>action(async()=>{
     recoveryReport=report;
     const count=(list:typeof report.baseline)=>`${list.filter(o=>o.success).length} recovered, ${list.filter(o=>o.fallen).length} fell`;
     status.textContent=`${report.seeds.length} held-out pushes: baseline ${count(report.baseline)}; trained policy ${count(report.candidate)}; stepping ${count(report.stepping)}; stepping then back to stance ${count(report.handBack)}; two pushes ${count(report.repeated)}.`;
+    renderRecoveryTable(report);
   } catch(error) {status.textContent=error instanceof Error?error.message:String(error);}
 });
 $('recoveryExport').onclick=()=>{
@@ -850,7 +872,257 @@ $('planRoute').onclick=()=>action(async()=>{
 });
 ['routeSX','routeSY','routeGX','routeGY','routeRadius'].forEach(id=>{$<HTMLInputElement>(id).onchange=()=>{plannedRoute=[];drawMap();$('map-status').textContent='Route settings changed. Plan again.';};});
 $('exportMap').onclick=()=>download('robot-occupancy-map.json',JSON.stringify({...mapping.export(),sweepModelica:sweepSource||undefined,route:plannedRoute,footprintRadius:plannedRoute.length?Number($<HTMLInputElement>('routeRadius').value):null,routeSemantics:'cell-center path on a horizontal sensor slice; limited upright route experiment available'},null,2));
+// ---- Tabs ----
+function showTab(name:string){
+  document.querySelectorAll<HTMLButtonElement>('.tabs .tab').forEach(tab=>{const on=tab.dataset.tab===name;tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;});
+  document.querySelectorAll<HTMLElement>('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===name));
+}
+document.querySelectorAll<HTMLButtonElement>('.tabs .tab').forEach((tab,i,all)=>{
+  tab.onclick=()=>showTab(tab.dataset.tab!);
+  tab.onkeydown=event=>{
+    const step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;if(!step)return;
+    const next=all[(i+step+all.length)%all.length];next.focus();showTab(next.dataset.tab!);event.preventDefault();
+  };
+});
+document.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach(link=>{link.onclick=()=>{showTab(link.dataset.goto!);(document.querySelector('#lidarReplay') as HTMLDetailsElement).open=true;};});
+
+// ---- Viewport HUD ----
+function hud(state:{mode:string;time:number;tiltDeg?:number;support?:readonly boolean[]}){
+  $('hudMode').textContent=state.mode;
+  $('hudTime').textContent=state.time.toFixed(2)+' s';
+  const tilt=state.tiltDeg;
+  $('hudTilt').textContent=tilt===undefined?'—':tilt.toFixed(1)+'°';
+  const bar=$('hudTiltBar');bar.style.width=tilt===undefined?'0':Math.min(100,tilt/45*100)+'%';
+  bar.className=tilt===undefined?'':tilt<5?'ok':tilt<20?'warn':'bad';
+  (['hudLeft','hudRight'] as const).forEach((id,i)=>$(id).classList.toggle('on',state.support?.[i]===true));
+}
+
+// ---- Push direction controls ----
+const DIRECTION_NAMES=['forward','front-left','left','back-left','backward','back-right','right','front-right'];
+function directionName(deg:number){
+  const d=((deg%360)+360)%360,i=Math.round(d/45)%8;
+  return Math.abs(d-45*Math.round(d/45))<.5?DIRECTION_NAMES[i]:d.toFixed(0)+'°';
+}
+function pushPhrase(deg:number){
+  const name=directionName(deg);
+  return name==='forward'||name==='backward'?name:name==='left'||name==='right'?'to the '+name:name.endsWith('°')?'toward '+name:'toward the '+name;
+}
+function syncCompass(compass:HTMLElement){
+  const input=$<HTMLInputElement>(compass.dataset.target!),deg=input.valueAsNumber||0;
+  compass.querySelectorAll<HTMLButtonElement>('button').forEach(b=>{const on=((Number(b.dataset.heading)-deg)%360+360)%360===0;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});
+  compass.querySelector<HTMLElement>('.dir')!.textContent=(((deg%360)+360)%360).toFixed(0)+'°';
+}
+document.querySelectorAll<HTMLElement>('.compass').forEach(compass=>{
+  compass.querySelectorAll<HTMLButtonElement>('button').forEach(b=>{b.onclick=()=>{$<HTMLInputElement>(compass.dataset.target!).value=b.dataset.heading!;syncCompass(compass);};});
+  $<HTMLInputElement>(compass.dataset.target!).addEventListener('input',()=>syncCompass(compass));
+  syncCompass(compass);
+});
+const [CONTRACT_LO,CONTRACT_HI]=[.1,.35];
+function syncSpeed(input:string,label:string,hint?:string){
+  const v=$<HTMLInputElement>(input).valueAsNumber;$(label).textContent=v.toFixed(2)+' m/s';
+  if(!hint)return;
+  const inside=v>=CONTRACT_LO&&v<=CONTRACT_HI;
+  $(hint).textContent=inside?'Within the tested range (0.10–0.35 m/s).':v<CONTRACT_LO?'Gentler than the tested range.':'Stronger than the tested range (0.10–0.35 m/s): exploratory.';
+  $(hint).classList.toggle('warn',!inside);
+}
+$('livePushSpeed').oninput=()=>syncSpeed('livePushSpeed','livePushSpeedLabel');
+$('pushSpeed').oninput=()=>syncSpeed('pushSpeed','pushSpeedLabel','pushRangeHint');
+syncSpeed('pushSpeed','pushSpeedLabel','pushRangeHint');
+
+// ---- Push arrow in the 3D view ----
+const pushArrow=new THREE.Group(),arrowMaterial=new THREE.MeshBasicMaterial({color:0xff8a3d,transparent:true,depthTest:false});
+const arrowShaft=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,12),arrowMaterial),arrowHead=new THREE.Mesh(new THREE.ConeGeometry(.018,.04,16),arrowMaterial);
+pushArrow.add(arrowShaft,arrowHead);pushArrow.renderOrder=10;arrowShaft.renderOrder=10;arrowHead.renderOrder=10;
+pushArrow.visible=false;scene.add(pushArrow);
+let pushArrowUntil=0;
+function showPushArrow(at:Vec3,speed:number,headingRad:number){
+  const length=.08+.3*speed,dir=new THREE.Vector3(Math.cos(headingRad),Math.sin(headingRad),0);
+  // Draw the arrow arriving at the body from the side it is pushed from.
+  pushArrow.position.set(at[0]-dir.x*length,at[1]-dir.y*length,at[2]);
+  pushArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+  arrowShaft.scale.y=length-.04;arrowShaft.position.y=(length-.04)/2;arrowHead.position.y=length-.02;
+  arrowMaterial.opacity=1;pushArrow.visible=true;pushArrowUntil=performance.now()+1200;
+}
+
+// ---- Live push on the coupled simulation ----
+type LivePush={speed:number;headingDeg:number};
+let pendingPush:LivePush|undefined;
+let livePushCount=0;
+async function applyLivePush(push:LivePush){
+  const state:CoupledSnapshot=await call('pushCoupled',push);
+  const [w,x,y,z]=state.root.quaternion,yaw=Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));
+  showPushArrow(state.root.position,push.speed,yaw+push.headingDeg*Math.PI/180);
+  livePushCount++;
+  $('livePushStatus').textContent=`Push ${livePushCount}: ${push.speed.toFixed(2)} m/s ${pushPhrase(push.headingDeg)} at ${state.time.toFixed(2)} s.`+(coupledRunning?'':' Press Play to watch the response.');
+  displayCoupled(state);
+}
+$('livePush').onclick=()=>{
+  const push={speed:$<HTMLInputElement>('livePushSpeed').valueAsNumber,headingDeg:$<HTMLInputElement>('livePushHeading').valueAsNumber||0};
+  if(coupledRunning){pendingPush=push;return;}
+  void action(()=>applyLivePush(push));
+};
+
+// ---- Push Lab ----
+const PUSH_LABELS:Record<PushController,string>={
+  stance:'Stance controller only',residual:'Stance + trained residual policy',stepping:'Stepping recovery (gait takes over)',
+  handBack:'Stepping, then back to stance',returnToStart:'Stepping, walk back to start, then stance',repeated:'Two pushes (second after hand-back)',
+};
+$<HTMLSelectElement>('pushController').replaceChildren(...Object.entries(PUSH_LABELS).map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;}));
+$<HTMLSelectElement>('pushController').value='handBack';
+$<HTMLSelectElement>('pushTerrain').onchange=()=>{$('pushTerrainHint').hidden=$<HTMLSelectElement>('pushTerrain').value==='flat';};
+document.querySelectorAll<HTMLInputElement>('input[name=pushSource]').forEach(radio=>{radio.onchange=()=>{
+  const seeded=document.querySelector<HTMLInputElement>('input[name=pushSource]:checked')?.value==='seed';
+  $('pushCustom').hidden=seeded;$('pushSeedRow').hidden=!seeded;
+};});
+let pushResult:PushLabResult|undefined;
+function pushRequest():PushLabRequest{
+  const seeded=document.querySelector<HTMLInputElement>('input[name=pushSource]:checked')!.value==='seed';
+  return {controller:$<HTMLSelectElement>('pushController').value as PushController,terrain:$<HTMLSelectElement>('pushTerrain').value as PushLabRequest['terrain'],
+    push:seeded?{mode:'seed',seed:$<HTMLInputElement>('pushSeed').valueAsNumber}:{mode:'custom',speed:$<HTMLInputElement>('pushSpeed').valueAsNumber,headingDeg:$<HTMLInputElement>('pushHeading').valueAsNumber||0}};
+}
+$('pushRun').onclick=()=>action(async()=>{
+  pushResult=undefined;$('pushResult').hidden=true;closePlayback();
+  const request=pushRequest(),started=performance.now();
+  $('pushStatus').textContent='Running the push test in its own simulation…';
+  try {
+    pushResult=await call('runPushLab',{request});
+    $('pushStatus').textContent=`Simulated ${pushResult!.summary.durationSeconds.toFixed(1)} s in ${((performance.now()-started)/1000).toFixed(1)} s. Playing back in the 3D view.`;
+    renderPushResult(pushResult!);
+    startPlayback(pushResult!);
+  } catch(error) {$('pushStatus').textContent=error instanceof Error?error.message:String(error);}
+});
+$('pushExport').onclick=()=>{
+  if(!pushResult)return;
+  const {samples,...rest}=pushResult;
+  download('microduck-push-test.json',JSON.stringify({...rest,samples:samples.map(({frames:unused,...sample})=>sample)},null,2));
+};
+function outcomeBadge(o:{success:boolean;fallen:boolean}){return o.fallen?['Fell','bad']:o.success?['Recovered','ok']:['Not settled','warn'];}
+function renderPushResult(result:PushLabResult){
+  const [label,tone]=outcomeBadge(result.outcome);
+  const badge=$('pushBadge');badge.textContent=label;badge.className='badge '+tone;
+  const pushDeg=result.push.headingRad*180/Math.PI;
+  const source=result.request.push.mode==='seed'?`seed ${result.request.push.seed}: `:'';
+  $('pushHeadline').textContent=`${source}${result.push.speed.toFixed(2)} m/s ${pushPhrase(pushDeg)} · ${$<HTMLSelectElement>('pushTerrain').selectedOptions[0].textContent!.split(' (')[0].toLowerCase()}`;
+  const s=result.summary,metric=(name:string,value:string)=>{const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;div.append(dt,dd);return div;};
+  $('pushMetrics').replaceChildren(...[
+    metric('Peak tilt',s.peakTiltDeg.toFixed(1)+'°'),metric('Final tilt',result.outcome.finalTiltDeg.toFixed(1)+'°'),
+    metric('Drift',(s.driftMetres*100).toFixed(1)+' cm'),metric('Duration',s.durationSeconds.toFixed(2)+' s'),
+    ...(s.switchedAtSeconds===null?[]:[metric('Stepping at',s.switchedAtSeconds.toFixed(2)+' s')]),
+    ...(s.touchdowns===null||s.switchedAtSeconds===null?[]:[metric('Touchdowns',String(s.touchdowns))]),
+    ...(s.handedBackAtSeconds===null?[]:[metric('Back to stance',s.handedBackAtSeconds.toFixed(2)+' s')]),
+    ...(result.stance.attitude==='level'?[metric('Stance offset',`${(result.stance.lateralOffsetMetres*1000).toFixed(0)} / ${(result.stance.downOffsetMetres*1000).toFixed(0)} mm`)]:[]),
+  ]);
+  $('pushResult').hidden=false;
+  drawPushChart(result,0);
+}
+function drawPushChart(result:PushLabResult,cursor:number){
+  const canvas=$<HTMLCanvasElement>('pushChart'),ctx=canvas.getContext('2d')!,ratio=Math.min(devicePixelRatio,2);
+  const W=Math.max(240,canvas.clientWidth||300),H=Math.round(W*.45);
+  if(canvas.width!==Math.round(W*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);}
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const pad={l:40,r:12,t:12,b:28},samples=result.samples,T=samples.at(-1)!.time||1;
+  const top=Math.max(10,Math.ceil(result.summary.peakTiltDeg/10)*10);
+  const x=(t:number)=>pad.l+(W-pad.l-pad.r)*t/T,y=(v:number)=>H-pad.b-(H-pad.t-pad.b)*Math.min(v,top)/top;
+  ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';ctx.lineWidth=1;
+  ctx.fillStyle='#8aa0b2';ctx.strokeStyle='#26384a';
+  const yStep=top<=20?5:top<=60?10:30;
+  for(let v=0;v<=top;v+=yStep){ctx.beginPath();ctx.moveTo(pad.l,y(v));ctx.lineTo(W-pad.r,y(v));ctx.stroke();ctx.fillText(v+'°',6,y(v)+4);}
+  const tStep=T>6?2:T>3?1:.5;
+  for(let t=0;t<=T+1e-9;t+=tStep)ctx.fillText(t.toFixed(tStep<1?1:0)+' s',x(t)-10,H-8);
+  const vline=(t:number|null,color:string,dash:number[]=[])=>{if(t===null)return;ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x(t),pad.t);ctx.lineTo(x(t),H-pad.b);ctx.stroke();ctx.setLineDash([]);};
+  ctx.strokeStyle='#7d8b99';ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y(5));ctx.lineTo(W-pad.r,y(5));ctx.stroke();ctx.setLineDash([]);
+  samples.forEach(s=>{if(s.pushes.length)vline(s.time,'#ff8a3d');});
+  vline(result.summary.switchedAtSeconds,'#a98bff',[6,4]);
+  vline(result.summary.handedBackAtSeconds,'#58d68d',[6,4]);
+  ctx.strokeStyle='#52d3be';ctx.lineWidth=2;ctx.beginPath();
+  samples.forEach((s,i)=>{if(i)ctx.lineTo(x(s.time),y(s.tiltDeg));else ctx.moveTo(x(s.time),y(s.tiltDeg));});ctx.stroke();
+  const c=samples[Math.min(cursor,samples.length-1)];
+  ctx.strokeStyle='#e4ebf4aa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(c.time),pad.t);ctx.lineTo(x(c.time),H-pad.b);ctx.stroke();
+  ctx.fillStyle='#e4ebf4';ctx.beginPath();ctx.arc(x(c.time),y(c.tiltDeg),4,0,2*Math.PI);ctx.fill();
+}
+function renderRecoveryTable(report:RecoveryComparison){
+  const rows:[string,typeof report.baseline][]=[['Stance only',report.baseline],['Stance + trained policy',report.candidate],['Stepping recovery',report.stepping],['Stepping, back to stance',report.handBack],['Two pushes',report.repeated]];
+  $('recoveryRows').replaceChildren(...rows.map(([name,list])=>{
+    const tr=document.createElement('tr'),ok=list.filter(o=>o.success).length,fell=list.filter(o=>o.fallen).length;
+    const cells=[name,`${ok}/${list.length}`,String(fell)].map(text=>{const td=document.createElement('td');td.textContent=text;return td;});
+    const barCell=document.createElement('td'),bar=document.createElement('span');bar.className='bar';bar.style.setProperty('--value',String(ok/list.length));barCell.append(bar);
+    tr.append(...cells,barCell);return tr;
+  }));
+  $('recoveryTable').hidden=false;
+}
+
+// ---- Push Lab playback in the 3D view ----
+let playback:{result:PushLabResult;index:number;clock:number;playing:boolean;last:number;testBlock:boolean}|undefined;
+const terrainGroup=new THREE.Group();scene.add(terrainGroup);
+function showTerrain(name:string){
+  terrainGroup.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose();}});terrainGroup.clear();
+  const floor=obstacles[0];floor.visible=true;
+  const terrain=name==='flat'?undefined:TERRAINS[name];if(!terrain)return;
+  const material=new THREE.MeshStandardMaterial({color:0x2c4656,roughness:.9});
+  if(terrain.kind==='slope'){
+    const [w,qx,qy,qz]=slopeQuaternion(terrain),mesh=new THREE.Mesh(new THREE.BoxGeometry(2,2,.02),material);
+    mesh.quaternion.set(qx,qy,qz,w);mesh.position.copy(new THREE.Vector3(0,0,-.01).applyQuaternion(mesh.quaternion));
+    terrainGroup.add(mesh);floor.visible=false;
+  }else if(terrain.kind==='step'){
+    const h=terrain.headingDeg*Math.PI/180,offset=terrain.robotOn==='lower'?terrain.edgeMetres+.5:terrain.edgeMetres-.5;
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,terrain.heightMetres),material);
+    mesh.position.set(offset*Math.cos(h),offset*Math.sin(h),terrain.heightMetres/2);mesh.rotation.z=h;terrainGroup.add(mesh);
+    const edge=new THREE.Mesh(new THREE.BoxGeometry(.004,1,.0015),new THREE.MeshBasicMaterial({color:0xffcc69}));
+    edge.position.set(terrain.edgeMetres*Math.cos(h),terrain.edgeMetres*Math.sin(h),terrain.heightMetres+.001);edge.rotation.z=h;terrainGroup.add(edge);
+  }
+}
+function startPlayback(result:PushLabResult){
+  playback={result,index:0,clock:0,playing:true,last:performance.now(),testBlock:testBlock.visible};
+  showTerrain(result.request.terrain);
+  target.visible=false;footprints.forEach(m=>m.visible=false);testBlock.visible=false;
+  const scrub=$<HTMLInputElement>('playbackScrub');scrub.max=String(result.samples.length-1);scrub.value='0';
+  $('playback').hidden=false;$('playbackToggle').textContent='❚❚';$('playbackToggle').setAttribute('aria-label','Pause the push test replay');
+  const root=result.samples[0].root;orbit.target.set(root[0],root[1],.1);
+  showSample(0);
+}
+function showSample(index:number){
+  if(!playback)return;
+  const result=playback.result,samples=result.samples;
+  playback.index=Math.max(0,Math.min(samples.length-1,index));
+  const sample:PushLabSample=samples[playback.index];
+  poseVisuals(sample.frames);
+  for(const push of sample.pushes)showPushArrow(sample.root,push.speed,push.headingRad);
+  const t=sample.time,s=result.summary;
+  const phase=result.outcome.fallen&&playback.index===samples.length-1?'Fell':s.handedBackAtSeconds!==null&&t>=s.handedBackAtSeconds?'Back in stance':s.switchedAtSeconds!==null&&t>=s.switchedAtSeconds?'Stepping recovery':t>=.4?'Responding to push':'Standing';
+  hud({mode:'Push test replay · '+phase,time:t,tiltDeg:sample.tiltDeg,support:sample.support});
+  $('playbackTime').textContent=`${t.toFixed(2)} / ${samples.at(-1)!.time.toFixed(2)} s`;
+  $<HTMLInputElement>('playbackScrub').value=String(playback.index);
+  drawPushChart(result,playback.index);
+}
+function tickPlayback(now:number){
+  if(!playback)return;
+  const dt=Math.min(.1,(now-playback.last)/1000);playback.last=now;
+  if(!playback.playing)return;
+  playback.clock+=dt*Number($<HTMLSelectElement>('playbackSpeed').value);
+  const index=Math.floor(playback.clock/.02);
+  if(index>=playback.result.samples.length-1){showSample(playback.result.samples.length-1);setPlaying(false);return;}
+  if(index!==playback.index)showSample(index);
+  const root=playback.result.samples[playback.index].root;orbit.target.lerp(new THREE.Vector3(root[0],root[1],.1),.05);
+}
+function setPlaying(on:boolean){
+  if(!playback)return;
+  if(on&&playback.index>=playback.result.samples.length-1){playback.clock=0;showSample(0);}
+  playback.playing=on;playback.clock=playback.index*.02;
+  $('playbackToggle').textContent=on?'❚❚':'▶';$('playbackToggle').setAttribute('aria-label',on?'Pause the push test replay':'Play the push test replay');
+}
+function closePlayback(){
+  if(!playback)return;
+  testBlock.visible=playback.testBlock;
+  playback=undefined;$('playback').hidden=true;showTerrain('flat');
+  if(frames.length)poseVisuals(frames);
+  target.visible=!coupledActive;footprints.forEach(m=>m.visible=steppingPreview);
+  hud({mode:coupledActive?'MuJoCo · full body':'Rumoca joint lab',time:simulationTime});
+}
+$('playbackToggle').onclick=()=>setPlaying(!playback?.playing);
+$<HTMLInputElement>('playbackScrub').oninput=()=>{if(!playback)return;setPlaying(false);showSample(Number($<HTMLInputElement>('playbackScrub').value));};
+$('playbackClose').onclick=()=>closePlayback();
+$<HTMLInputElement>('replayPush').onchange=()=>{$('replayPushSettings').hidden=!$<HTMLInputElement>('replayPush').checked;};
 new ResizeObserver(()=>{renderer.setSize(view.clientWidth,view.clientHeight);camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();}).observe(view);
-renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(now=>{tickPlayback(now);if(pushArrow.visible){const left=pushArrowUntil-performance.now();if(left<=0)pushArrow.visible=false;else arrowMaterial.opacity=Math.min(1,left/400);}orbit.update();renderer.render(scene,camera);});
 window.addEventListener('pagehide',()=>{running=false;coupledRunning=false;worker.terminate();renderer.dispose();});
 void action(async()=>{const response=await fetch(new URL('robots/microduck.json',new URL(import.meta.env.BASE_URL,location.href)));if(!response.ok)throw Error('Microduck model unavailable');await load(await response.json(),true);});

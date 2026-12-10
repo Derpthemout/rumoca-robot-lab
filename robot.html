@@ -2,43 +2,250 @@
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rumoca Robot Lab</title><link rel="icon" href="./favicon.svg"></head>
 <body><div id="robot-app">
-<header><a href="./">← SLAM Lab</a><h1>Rumoca <span>Robot Lab</span></h1><div id="engine">Loading compiler…</div></header>
+<header>
+<a class="back" href="./">← SLAM Lab</a>
+<h1>Rumoca <span>Robot Lab</span></h1>
+<div id="engine" class="chip">Loading compiler…</div>
+</header>
 <aside>
-<p class="eyebrow">ARTICULATED ROBOTS / MOTION LAB</p><h2 id="name">Microduck</h2><p id="description"></p>
+<div class="robot-card">
+<p class="eyebrow">Articulated robots · motion lab</p>
+<h2 id="name">Microduck</h2><p id="description"></p>
 <div class="row"><button id="reset">Neutral pose</button><button id="import">Import experiment</button><input id="file" type="file" accept=".json" hidden></div>
-<section class="motion-panel" aria-label="Coupled Microduck simulation">
-<h3>Coupled full-body simulation</h3>
-<p class="note">Microduck MJCF in MuJoCo. Change joint targets while paused or reset with a different release pose. Hardware calibration is pending.</p>
-<div class="row"><label>Root release height (m)<input id="coupledHeight" type="number" min=".12" max=".5" step=".01" value=".22"></label><label>Initial roll (degrees)<input id="coupledRoll" type="number" min="-60" max="60" step="1" value="15"></label></div>
-<div class="row"><button id="coupledOpen">Open coupled simulation</button><button id="coupledExit" disabled>Return to Rumoca lab</button></div>
-<div class="row"><button id="coupledRun" disabled>Play</button><button id="coupledPause" disabled>Pause</button><button id="coupledStep" disabled>Step 20 ms</button><button id="coupledReset" disabled>Reset drop</button></div>
-<div class="row"><label>Standing trial roll (degrees)<input id="standRoll" type="number" min="-60" max="60" step="1" value="5" disabled></label><button id="coupledStand" disabled>Run standing trial</button></div>
-<p id="standStatus" role="status"></p>
-<div class="row"><button id="coupledWalk" disabled>Run reference walk</button><button id="coupledTurn" disabled>Turn 90° left</button></div>
-<button id="coupledRoute" disabled>Follow LiDAR corner route</button>
-<p class="note">Locomotion uses Pollen Robotics’ reference policy. The corner trial plans from an ideal level LiDAR and follows its scan-based pose estimate.</p>
-<p id="walkStatus" role="status"></p>
-<p id="coupledModel"></p><p id="coupledState" role="status">Bundled Microduck model</p><p id="coupledTorque"></p><button id="coupledExport" disabled>Export simulation trace</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Lab sections">
+<button class="tab active" role="tab" id="tab-simulate" data-tab="simulate" aria-selected="true" aria-controls="panel-simulate">Simulate</button>
+<button class="tab" role="tab" id="tab-push" data-tab="push" aria-selected="false" aria-controls="panel-push">Push tests</button>
+<button class="tab" role="tab" id="tab-navigate" data-tab="navigate" aria-selected="false" aria-controls="panel-navigate">Navigate</button>
+<button class="tab" role="tab" id="tab-sensors" data-tab="sensors" aria-selected="false" aria-controls="panel-sensors">Sensors</button>
+<button class="tab" role="tab" id="tab-joints" data-tab="joints" aria-selected="false" aria-controls="panel-joints">Joint lab</button>
+<button class="tab" role="tab" id="tab-more" data-tab="more" aria-selected="false" aria-controls="panel-more">More</button>
+</nav>
+
+<!-- Simulate: the coupled MuJoCo session -->
+<div class="tab-panel active" id="panel-simulate" data-panel="simulate" role="tabpanel" aria-labelledby="tab-simulate">
+<section class="card" aria-label="Coupled Microduck simulation">
+<div class="card-head"><h3>Full-body physics</h3><span class="tag">MuJoCo</span></div>
+<p class="note">The Microduck model in MuJoCo, with articulated inertia and contacts. Open the simulation, then drop, stand, walk or push the robot. Hardware calibration is pending.</p>
+<div class="row"><label>Release height (m)<input id="coupledHeight" type="number" min=".12" max=".5" step=".01" value=".22"></label><label>Initial roll (°)<input id="coupledRoll" type="number" min="-60" max="60" step="1" value="15"></label></div>
+<div class="row"><button class="primary" id="coupledOpen">Open simulation</button><button id="coupledExit" disabled>Close</button></div>
+<div class="row transport"><button id="coupledRun" disabled>▶ Play</button><button id="coupledPause" disabled>❚❚ Pause</button><button id="coupledStep" disabled>Step 20 ms</button><button id="coupledReset" disabled title="Reset the drop test">↺ Reset</button></div>
+<p id="coupledModel" class="meta"></p><p id="coupledState" class="status" role="status">Bundled Microduck model</p><p id="coupledTorque" class="meta"></p>
 </section>
-<details id="navBenchmark">
+
+<section class="card" aria-label="Trials">
+<div class="card-head"><h3>Trials</h3></div>
+<div class="row"><label>Standing roll (°)<input id="standRoll" type="number" min="-60" max="60" step="1" value="5" disabled></label><button id="coupledStand" disabled>Standing trial</button></div>
+<p id="standStatus" class="status" role="status"></p>
+<div class="row"><button id="coupledWalk" disabled>Reference walk</button><button id="coupledTurn" disabled>Turn 90° left</button></div>
+<button id="coupledRoute" class="wide" disabled>Follow LiDAR corner route</button>
+<p class="note">Walking uses Pollen Robotics’ reference policy. The corner route plans from a level LiDAR and follows its own pose estimate.</p>
+<p id="walkStatus" class="status" role="status"></p>
+<button id="coupledExport" class="wide" disabled>Export simulation trace</button>
+</section>
+
+<section class="card push-card" aria-label="Live push">
+<div class="card-head"><h3>Live push</h3><span class="tag warm">interactive</span></div>
+<p class="note">Shove the robot while the simulation runs: during a standing trial, a walk or a route. The push adds a sudden horizontal velocity to the body.</p>
+<div class="push-controls">
+<div class="compass" role="group" aria-label="Live push direction, seen from above with the robot facing up" data-target="livePushHeading">
+<button type="button" data-heading="45" aria-label="Push toward the front-left">↖</button><button type="button" data-heading="0" aria-label="Push forward" class="selected">↑</button><button type="button" data-heading="315" aria-label="Push toward the front-right">↗</button>
+<button type="button" data-heading="90" aria-label="Push to the left">←</button><output class="compass-centre" id="livePushHeadingLabel"><span class="duck" aria-hidden="true">▲</span><span class="dir">0°</span></output><button type="button" data-heading="270" aria-label="Push to the right">→</button>
+<button type="button" data-heading="135" aria-label="Push toward the back-left">↙</button><button type="button" data-heading="180" aria-label="Push backward">↓</button><button type="button" data-heading="225" aria-label="Push toward the back-right">↘</button>
+</div>
+<div class="push-settings">
+<label>Direction (°, 90 = left)<input id="livePushHeading" type="number" step="5" value="0"></label>
+<label>Strength <output id="livePushSpeedLabel">0.25 m/s</output><input id="livePushSpeed" type="range" min=".05" max=".8" step=".01" value=".25"></label>
+</div>
+</div>
+<button id="livePush" class="primary warm wide" disabled>Push now</button>
+<p id="livePushStatus" class="status" role="status">Open the simulation to push the robot.</p>
+</section>
+</div>
+
+<!-- Push tests -->
+<div class="tab-panel" id="panel-push" data-panel="push" role="tabpanel" aria-labelledby="tab-push">
+<section class="card push-card" aria-label="Push Lab">
+<div class="card-head"><h3>Push Lab</h3><span class="tag warm">replay in 3D</span></div>
+<p class="note">Choose how the robot recovers, where it stands and how hard it is pushed. Each test runs in its own simulation, then plays back in the 3D view. The push lands 0.4 s in.</p>
+<label>Recovery strategy<select id="pushController"></select></label>
+<label>Ground<select id="pushTerrain">
+<option value="flat">Flat floor</option>
+<option value="slope-up-5">5° slope, facing uphill (level-trunk stance)</option>
+<option value="slope-down-5">5° slope, facing downhill (level-trunk stance)</option>
+<option value="slope-side-5">5° side slope (level-trunk stance)</option>
+<option value="step-up-1cm">1 cm step up, 6 cm ahead</option>
+<option value="step-down-1cm">1 cm step down, 6 cm ahead</option>
+</select></label>
+<p class="hint" id="pushTerrainHint" hidden>Recovery on slopes and steps has not been evaluated yet (roadmap A5); treat results as exploratory.</p>
+<div class="segmented" role="radiogroup" aria-label="Push source">
+<label><input type="radio" name="pushSource" value="custom" checked><span>Custom push</span></label>
+<label><input type="radio" name="pushSource" value="seed"><span>Held-out seed</span></label>
+</div>
+<div id="pushCustom" class="push-controls">
+<div class="compass" role="group" aria-label="Push direction, seen from above with the robot facing up" data-target="pushHeading">
+<button type="button" data-heading="45" aria-label="Push toward the front-left">↖</button><button type="button" data-heading="0" aria-label="Push forward" class="selected">↑</button><button type="button" data-heading="315" aria-label="Push toward the front-right">↗</button>
+<button type="button" data-heading="90" aria-label="Push to the left">←</button><output class="compass-centre" id="pushHeadingLabel"><span class="duck" aria-hidden="true">▲</span><span class="dir">0°</span></output><button type="button" data-heading="270" aria-label="Push to the right">→</button>
+<button type="button" data-heading="135" aria-label="Push toward the back-left">↙</button><button type="button" data-heading="180" aria-label="Push backward">↓</button><button type="button" data-heading="225" aria-label="Push toward the back-right">↘</button>
+</div>
+<div class="push-settings">
+<label>Direction (°, 90 = left)<input id="pushHeading" type="number" step="5" value="0"></label>
+<label>Strength <output id="pushSpeedLabel">0.25 m/s</output><input id="pushSpeed" type="range" min="0" max=".8" step=".01" value=".25"></label>
+<p class="hint" id="pushRangeHint">Within the tested range (0.10–0.35 m/s).</p>
+</div>
+</div>
+<div id="pushSeedRow" hidden><label>Seed (the held-out set starts at 1000000)<input id="pushSeed" type="number" min="0" max="4294967295" step="1" value="1000000"></label></div>
+<div class="row"><button id="pushRun" class="primary warm">Run push test</button><button id="pushExport" disabled>Export episode</button></div>
+<p id="pushStatus" class="status" role="status"></p>
+<div id="pushResult" class="result" hidden>
+<div class="result-head"><span id="pushBadge" class="badge"></span><span id="pushHeadline"></span></div>
+<dl class="metrics" id="pushMetrics"></dl>
+<canvas id="pushChart" width="620" height="220" aria-label="Body tilt in degrees over time, with push and recovery markers"></canvas>
+<p class="chart-key"><span class="k-tilt">tilt</span><span class="k-push">push</span><span class="k-step">stepping starts</span><span class="k-back">back to stance</span><span class="k-limit">5° settle limit</span></p>
+</div>
+</section>
+
+<section class="card" aria-label="Held-out push comparison">
+<div class="card-head"><h3>Held-out comparison</h3><span class="tag">10 frozen pushes</span></div>
+<p class="note">Runs every strategy on the first ten held-out pushes (seeds 1000000–1000009) in a separate simulation. These match the committed Node evidence.</p>
+<div class="row"><button id="recoveryRun" class="primary" disabled>Run comparison</button><button id="recoveryExport" disabled>Export report</button></div>
+<p id="recoveryStatus" class="status" role="status"></p>
+<table id="recoveryTable" class="data" hidden><thead><tr><th scope="col">Strategy</th><th scope="col">Recovered</th><th scope="col">Fell</th><th scope="col" class="bar-col">Success</th></tr></thead><tbody id="recoveryRows"></tbody></table>
+</section>
+
+<section class="card" aria-label="Pushes during navigation">
+<div class="card-head"><h3>Push during a route</h3></div>
+<p class="note">To push the robot mid-route, replay a LiDAR recording on the <button type="button" class="link" data-goto="navigate">Navigate</button> tab, preview a route and turn on “Push during the route”. The robot recovers, replans and resumes. On the Simulate tab, Live push works during any trial.</p>
+</section>
+</div>
+
+<!-- Navigate -->
+<div class="tab-panel" id="panel-navigate" data-panel="navigate" role="tabpanel" aria-labelledby="tab-navigate">
+<details id="lidarReplay" class="card"><summary>Replay recorded LiDAR</summary>
+<p class="note">Choose a simulation trace with level LiDAR scans (export one after a reference walk with automatic LiDAR recording). Cyan is the recorded path and pink the estimated path.</p>
+<label for="replayFile">Simulation trace</label><input id="replayFile" type="file" accept=".json" disabled>
+<div class="row"><button id="replayLidar" disabled>Replay LiDAR</button><button id="exportLidarReplay" disabled>Export replay report</button></div>
+<p id="replayStatus" class="status" role="status"></p><canvas id="replayMap" width="300" height="300" aria-label="Replayed occupancy map, trajectory and gold route preview" hidden></canvas>
+<h4>Route preview</h4>
+<label for="replayStart">Start position</label><select id="replayStart" disabled><option value="first">First estimated position</option><option value="last">Last estimated position</option></select>
+<div class="row"><label>Goal X (m)<input id="replayGX" type="number" step=".01" value=".128" disabled></label><label>Goal Y (m)<input id="replayGY" type="number" step=".01" value="-.126" disabled></label></div>
+<label>Footprint radius (m)<input id="replayRadius" type="number" min=".1" max=".5" step=".01" value=".1" disabled></label>
+<div class="row"><button id="planReplayRoute" disabled>Preview route</button><button id="runReplayRoute" disabled>Run coupled route</button></div>
+<p class="note">Runs a route up to 40 cm from the first position of a level LiDAR recording, starting from that pose.</p>
+<label class="toggle"><input id="replayTestBlock" type="checkbox" disabled>Add a test block at the goal after 0.8 s</label>
+<label class="toggle"><input id="replayResume" type="checkbox" disabled>Try one detour if the route becomes blocked</label>
+<label class="toggle"><input id="replayPush" type="checkbox" disabled>Push during the route</label>
+<div id="replayPushSettings" class="triple" hidden><label>At (s)<input id="replayPushAt" type="number" min=".1" step=".1" value="1.5"></label><label>Speed (m/s)<input id="replayPushSpeed" type="number" min="0" max=".8" step=".01" value=".2"></label><label>Direction (°)<input id="replayPushHeading" type="number" step="5" value="90"></label></div>
+<p id="replayRouteStatus" class="status" role="status"></p><p id="replayRunStatus" class="status" role="status"></p>
+<h4>Obstacle scenarios</h4>
+<p class="note">Replays the reference walk from its default start under six obstacle conditions, in a separate simulation.</p>
+<div class="row"><button id="obstacleScenariosRun" disabled>Run obstacle scenarios</button><button id="obstacleScenariosExport" disabled>Export report</button></div>
+<p id="obstacleScenariosStatus" class="status" role="status"></p>
+<h4>Detour scenarios</h4>
+<p class="note">Stopping, replanning and resuming around three intermediate obstacles, plus a blocked goal.</p>
+<div class="row"><button id="detourScenariosRun" disabled>Run detour scenarios</button><button id="detourScenariosExport" disabled>Export report</button></div>
+<p id="detourScenariosStatus" class="status" role="status"></p>
+<h4>LiDAR stress test</h4>
+<p class="note">Compares the recorded ranges with synthetic noise and missed returns.</p>
+<label for="lidarStressSeed">Stress test seed</label><input id="lidarStressSeed" type="number" min="0" max="4294967295" step="1" value="42" disabled>
+<div class="row"><button id="stressLidarReplay" disabled>Run stress test</button><button id="exportLidarStress" disabled>Export report</button></div>
+<p id="lidarStressStatus" class="status" role="status"></p>
+<table id="lidarStressTable" class="data" hidden><thead><tr><th scope="col">Condition</th><th scope="col">Scans mapped</th><th scope="col">Tracked to</th><th scope="col">Error</th><th scope="col">Tracking</th></tr></thead><tbody id="lidarStressRows"></tbody></table>
+</details>
+<details id="navBenchmark" class="card">
 <summary>Seeded navigation benchmark</summary>
-<p class="note">Runs 20 corner routes with varied starting pose, foot friction and LiDAR noise. Use the same seed to repeat the cases.</p>
+<p class="note">Runs 20 corner routes with varied starting pose, foot friction and LiDAR noise. The same seed repeats the same cases.</p>
 <label>First seed<input id="navBenchmarkSeed" type="number" min="0" max="4294967295" step="1" value="42" disabled></label>
 <div class="row"><button id="navBenchmarkRun" disabled>Run 20 trials</button><button id="navBenchmarkStop" disabled>Stop</button><button id="navBenchmarkExport" disabled>Export results</button></div>
-<p id="navBenchmarkStatus" role="status"></p>
+<p id="navBenchmarkStatus" class="status" role="status"></p>
 <div id="navBenchmarkResults" hidden><p id="navBenchmarkSummary"></p>
-<table><thead><tr><th scope="col">Seed</th><th scope="col">Outcome</th><th scope="col">Goal error</th></tr></thead>
+<table class="data"><thead><tr><th scope="col">Seed</th><th scope="col">Outcome</th><th scope="col">Goal error</th></tr></thead>
 <tbody id="navBenchmarkRows"></tbody></table></div>
 </details>
-<details id="go1Panel">
+<details open class="card"><summary>Mapping &amp; route planning</summary>
+<p class="note">Horizontal LiDAR mapping with true or estimated poses. Odometry has no loop closure here, and the scan-height slice is not full-body collision checking. “Follow short route” runs straight +X routes up to 10 cm.</p>
+<label for="poseMode">Mapping pose source</label><select id="poseMode"><option value="truth">Rumoca ground truth</option><option value="estimated">LiDAR odometry (first pose anchored)</option></select>
+<button id="sweep" class="wide">Run Rumoca sensor sweep</button><p id="tracking-status">The sweep moves a virtual sensor rig, not the robot. Estimated pose is pink; truth is cyan.</p>
+<button id="mapSensor" class="wide">Set level mapping LiDAR</button>
+<label class="toggle"><input id="mapEnabled" type="checkbox" checked>Accumulate LiDAR captures</label>
+<canvas id="map-view" width="300" height="300" aria-label="Occupancy map: black occupied, light free, gray unknown; orange planned route"></canvas>
+<p id="map-status">Capture a level LiDAR scan to start mapping.</p>
+<div class="row"><label>Start X (m)<input id="routeSX" type="number" step=".05" value="0"></label><label>Start Y (m)<input id="routeSY" type="number" step=".05" value="0"></label></div>
+<div class="row"><label>Goal X (m)<input id="routeGX" type="number" step=".05" value=".075"></label><label>Goal Y (m)<input id="routeGY" type="number" step=".05" value="0"></label></div>
+<label>Footprint radius (m)<input id="routeRadius" type="number" min="0" max=".5" step=".01" value=".1"></label>
+<div class="row wrap"><button id="planRoute">Plan route</button><button id="followRoute" disabled>Follow short route</button><button id="clearMap">Clear map</button><button id="exportMap">Export map</button></div>
+</details>
+</div>
+
+<!-- Sensors -->
+<div class="tab-panel" id="panel-sensors" data-panel="sensors" role="tabpanel" aria-labelledby="tab-sensors">
+<section class="card" aria-label="Sensor mount">
+<div class="card-head"><h3>Sensor mount</h3></div>
+<label for="mount">Attach to frame</label><select id="mount"></select><label for="sensor">Sensor</label><select id="sensor"><option value="depth">Depth · 48 × 32 rays</option><option value="lidar">LiDAR · 128 rays</option></select>
+<div class="triple"><label>Offset X<input id="sx" type="number" step=".005" value="0"></label><label>Offset Y<input id="sy" type="number" step=".005" value="0"></label><label>Offset Z<input id="sz" type="number" step=".005" value="0"></label></div>
+<div class="triple"><label>Roll °<input id="sr" type="number" value="0"></label><label>Pitch °<input id="sp" type="number" value="0"></label><label>Yaw °<input id="sw" type="number" value="0"></label></div>
+<label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures automatically</label>
+<label class="toggle"><input id="levelLidar" type="checkbox" disabled>Use a level virtual mount for coupled LiDAR</label>
+<details id="virtualLidarSettings"><summary>Level LiDAR settings</summary>
+<label class="toggle"><input id="configuredLidar" type="checkbox" disabled>Apply settings to automatic recording</label>
+<div class="row"><label>Height (m)<input id="lidarHeight" type="number" step=".005" value=".135"></label><label>Range (m)<input id="lidarRange" type="number" step=".25" value="3"></label></div>
+<div class="row"><label>Rays<select id="lidarRays"><option>64</option><option selected>128</option><option>256</option></select></label><label>Rate (Hz)<select id="lidarRate"><option>5</option><option selected>10</option><option>25</option></select></label></div>
+<div class="row"><label>Noise (mm)<input id="lidarNoise" type="number" step=".5" value="0"></label><label>Dropout (%)<input id="lidarDropout" type="number" step="1" value="0"></label></div>
+<div class="row"><label>Latency (ms)<input id="lidarLatency" type="number" step="10" value="0"></label><label>Seed<input id="lidarSeed" type="number" step="1" value="42"></label></div>
+<p class="note">Turn on automatic recording and start a new coupled trial to apply changes. Data is delivered in simulation time.</p>
+</details>
+<button id="capture" class="primary wide">Capture sensor</button><canvas id="sensor-view" width="288" height="192" aria-label="Ideal sensor range image"></canvas><p id="sensor-status">Attach a sensor, then capture its range observations.</p><p id="coupledSensorStatus" class="status" role="status"></p>
+</section>
+</div>
+
+<!-- Joint lab: Rumoca kinematics and reduced-order models -->
+<div class="tab-panel" id="panel-joints" data-panel="joints" role="tabpanel" aria-labelledby="tab-joints">
+<section class="card" aria-label="Motion simulation">
+<div class="card-head"><h3>Joint servos</h3><span class="tag">Rumoca</span></div>
+<label class="toggle"><input id="animate" type="checkbox" checked>Move through simulated servos</label>
+<div class="row transport"><button class="primary" id="play">▶ Run</button><button id="pause" disabled>❚❚ Pause</button><button id="step">Step 20 ms</button></div>
+<div class="telemetry"><span>Time <b id="time">0.00 s</b></span><span>Tracking <b id="tracking">0.00°</b></span><span>Peak torque <b id="torque">0.00 Nm</b></span></div>
+<button id="resetMotion" class="wide">Reset episode</button>
+<details><summary>Servo parameters</summary><p class="note">Independent joint approximation, not calibrated to Microduck. Changing parameters starts a new episode at the current pose.</p>
+<div class="triple"><label>Inertia (kg m²)<input id="inertia" type="number" min=".0001" max=".1" step=".001" value=".002"></label><label>Kp (Nm/rad)<input id="kp" type="number" min=".01" max="10" step=".1" value="1"></label><label>Kd (Nm s/rad)<input id="kd" type="number" min="0" max="2" step=".01" value=".04"></label></div>
+<div class="row"><label>Damping (Nm s/rad)<input id="damping" type="number" min=".001" max="2" step=".01" value=".05"></label><label>Torque cap (Nm)<input id="maxTorque" type="number" min=".01" max="5" step=".05" value=".75"></label></div>
+<button id="configureMotion">Apply servo parameters</button></details>
+<details><summary>Joint targets</summary><p class="note">Sliders set target angles; the readout shows measured angles during motion. Uncheck simulated servos to edit the pose instantly.</p><div id="joints"></div></details>
+</section>
+<section class="card" aria-label="Inverse kinematics">
+<div class="card-head"><h3>Inverse kinematics</h3></div>
+<label for="effector">End effector</label><select id="effector"></select>
+<div class="triple"><label>X (m)<input id="tx" type="number" step="0.005"></label><label>Y (m)<input id="ty" type="number" step="0.005"></label><label>Z (m)<input id="tz" type="number" step="0.005"></label></div>
+<button class="primary wide" id="solve">Solve IK target</button><p id="status" class="status" role="status">Compiling the robot’s Modelica equations…</p>
+<details><summary>Reaching benchmark &amp; recordings</summary>
+<p class="note">A repeatable, fixed-base reaching episode with an IK target-hold controller. A baseline for training experiments, not a walking policy.</p>
+<label>Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+<div class="row"><button id="benchmark">Run seeded reach</button><button id="rollout" disabled>Export rollout</button></div>
+<button id="recording" class="wide" disabled>Export motion recording</button><p id="recording-status">No motion recorded yet.</p>
+</details>
+</section>
+<section class="card" aria-label="Ground contact and stepping">
+<div class="card-head"><h3>Ground contact &amp; stepping</h3><span class="tag">reduced-order</span></div>
+<p class="note">Gravity, compliant foot contact and friction-limited body motion on a single rigid body. It can tip or fall. An uncalibrated approximation, not coupled multibody dynamics.</p>
+<label class="toggle"><input id="balanceFeedback" type="checkbox" checked>Contact-pressure balance controller</label><label>Initial body roll (°)<input id="initialRoll" type="number" min="-30" max="30" step="1" value="0"></label>
+<div class="row"><button id="standTest">Balance test</button><button id="startStepping">Try four steps</button><button id="stopStepping" disabled>Stop</button></div>
+<div class="row"><button id="exitStepping" disabled>Back to joint lab</button><button id="exportStepping" disabled>Export stepping</button></div>
+<p id="stepping-status">Starts from a crouched stance. Foot patches show the approximate support area.</p>
+</section>
+</div>
+
+<!-- More: second robot, trace comparison, exports -->
+<div class="tab-panel" id="panel-more" data-panel="more" role="tabpanel" aria-labelledby="tab-more">
+<details id="go1Panel" class="card">
 <summary>Second robot: Unitree Go1</summary>
 <p class="note">Loads the Unitree Go1 model (MuJoCo Menagerie, BSD-3-Clause) and MuJoCo Playground's walking policy (Apache-2.0), checks every file against its pinned SHA-256 hash, compares the Rumoca kinematics with MuJoCo, then runs 0.5 s at rest and 1.5 s walking at 0.5 m/s in a separate simulation. Simulation only; no hardware claim.</p>
-<button id="go1Check" disabled>Load and check Go1</button>
-<p id="go1Status" role="status"></p>
+<button id="go1Check" class="primary wide" disabled>Load and check Go1</button>
+<p id="go1Status" class="status" role="status"></p>
 </details>
-<details id="traceCompare">
+<details id="traceCompare" class="card">
 <summary>Compare Microduck traces</summary>
-<p class="note">Run the same commands twice and export both traces. Compare two simulation runs now or use a hardware recording as the reference later.</p>
+<p class="note">Run the same commands twice and export both traces. Compare two simulation runs now, or use a hardware recording as the reference later.</p>
 <label>Reference trace JSON<input id="traceRef" type="file" accept=".json,application/json"></label>
 <label>Candidate trace JSON<input id="traceCandidate" type="file" accept=".json,application/json"></label>
 <label>Candidate delay (s)<input id="traceDelay" type="number" min="-60" max="60" step=".001" value="0"></label>
@@ -51,97 +258,33 @@
 <p id="traceImu"></p>
 <p id="traceNoFeet" hidden>Foot contact unavailable in one or both traces.</p><ul id="traceFeet"></ul>
 <p class="note">Joint errors are in degrees. Check command error before interpreting the response difference.</p>
-<table><thead><tr><th scope="col">Joint</th><th scope="col">RMS</th><th scope="col">Peak</th><th scope="col">Command RMS</th></tr></thead>
+<table class="data"><thead><tr><th scope="col">Joint</th><th scope="col">RMS</th><th scope="col">Peak</th><th scope="col">Command RMS</th></tr></thead>
 <tbody id="traceRows"></tbody></table>
 </div>
 </details>
-<section class="motion-panel" aria-label="Motion simulation">
-<h3>Motion simulation</h3>
-<label class="toggle"><input id="animate" type="checkbox" checked>Move through simulated servos</label>
-<div class="row"><button class="primary" id="play">▶ Run</button><button id="pause" disabled>Pause</button><button id="step">Step 20 ms</button></div>
-<div class="telemetry"><span>Time <b id="time">0.00 s</b></span><span>Tracking <b id="tracking">0.00°</b></span><span>Peak torque <b id="torque">0.00 Nm</b></span></div>
-<button id="resetMotion">Reset episode</button>
-<details><summary>Servo parameters</summary><p class="note">Independent joint approximation. These defaults are not calibrated to Microduck. Changing parameters starts a new episode at the current pose.</p>
-<div class="triple"><label>Inertia (kg m²)<input id="inertia" type="number" min=".0001" max=".1" step=".001" value=".002"></label><label>Kp (Nm/rad)<input id="kp" type="number" min=".01" max="10" step=".1" value="1"></label><label>Kd (Nm s/rad)<input id="kd" type="number" min="0" max="2" step=".01" value=".04"></label></div>
-<div class="row"><label>Damping (Nm s/rad)<input id="damping" type="number" min=".001" max="2" step=".01" value=".05"></label><label>Torque cap (Nm)<input id="maxTorque" type="number" min=".01" max="5" step=".05" value=".75"></label></div>
-<button id="configureMotion">Apply servo parameters</button></details>
+<section class="card" aria-label="Export">
+<div class="card-head"><h3>Export</h3></div>
+<div class="row"><button id="export">Export experiment</button><button id="model">Download Modelica</button></div>
+<p class="note">The joint lab has a fixed base. Stepping adds free body rotation and simplified contact. The full-body mode uses published articulated inertia and collision geometry.</p>
 </section>
-<details><summary>Joint targets</summary><p class="note">Sliders set target angles. The readout shows measured angles during motion. Uncheck simulated servos for instant pose editing.</p><div id="joints"></div></details>
-<section class="motion-panel"><h3>Ground contact &amp; stepping</h3>
-<p class="note">Reduced-order Microduck experiment: gravity, compliant foot contacts and friction-limited body translation. Body roll, pitch and yaw evolve from contact torques; it can tip or fall. Joint/contact models run separately; this is an uncalibrated single-body approximation, not coupled multibody dynamics.</p>
-<label class="toggle"><input id="balanceFeedback" type="checkbox" checked>Contact-pressure balance controller</label><label>Initial body roll (degrees)<input id="initialRoll" type="number" min="-30" max="30" step="1" value="0"></label><div class="row"><button id="standTest">Balance test</button><button id="startStepping">Try four steps</button><button id="stopStepping" disabled>Stop</button></div>
-<div class="row"><button id="exitStepping" disabled>Return to joint lab</button><button id="exportStepping" disabled>Export stepping</button></div>
-<p id="stepping-status">Starts from a crouched stance. Foot patches show the approximate support area.</p>
-</section>
-<h3>Inverse kinematics</h3><label for="effector">End effector</label><select id="effector"></select>
-<div class="triple"><label>X (m)<input id="tx" type="number" step="0.005"></label><label>Y (m)<input id="ty" type="number" step="0.005"></label><label>Z (m)<input id="tz" type="number" step="0.005"></label></div>
-<button class="primary" id="solve">Solve IK target</button><p id="status" role="status">Compiling the robot’s Modelica equations…</p>
-<details><summary>Reaching benchmark &amp; recordings</summary>
-<p class="note">Run a repeatable, fixed-base reaching episode using an IK target-hold controller. This is a baseline for training experiments, not a learned walking policy. Starts at the neutral pose.</p>
-<label>Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
-<div class="row"><button id="benchmark">Run seeded reach</button><button id="rollout" disabled>Export rollout</button></div>
-<button id="recording" disabled>Export motion recording</button><p id="recording-status">No motion recorded yet.</p>
-</details>
-<h3>Sensor mount</h3><label for="mount">Attach to frame</label><select id="mount"></select><label for="sensor">Sensor</label><select id="sensor"><option value="depth">Depth · 48 × 32 rays</option><option value="lidar">LiDAR · 128 rays</option></select>
-<div class="triple"><label>Offset X<input id="sx" type="number" step=".005" value="0"></label><label>Offset Y<input id="sy" type="number" step=".005" value="0"></label><label>Offset Z<input id="sz" type="number" step=".005" value="0"></label></div>
-<div class="triple"><label>Roll °<input id="sr" type="number" value="0"></label><label>Pitch °<input id="sp" type="number" value="0"></label><label>Yaw °<input id="sw" type="number" value="0"></label></div>
-<label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures automatically</label>
-<label class="toggle"><input id="levelLidar" type="checkbox" disabled>Use level virtual mount for coupled LiDAR</label>
-<details id="virtualLidarSettings"><summary>Level LiDAR settings</summary>
-<label class="toggle"><input id="configuredLidar" type="checkbox" disabled>Apply settings to automatic recording</label>
-<div class="row"><label>Height (m)<input id="lidarHeight" type="number" step=".005" value=".135"></label><label>Range (m)<input id="lidarRange" type="number" step=".25" value="3"></label></div>
-<div class="row"><label>Rays<select id="lidarRays"><option>64</option><option selected>128</option><option>256</option></select></label><label>Rate (Hz)<select id="lidarRate"><option>5</option><option selected>10</option><option>25</option></select></label></div>
-<div class="row"><label>Noise (mm)<input id="lidarNoise" type="number" step=".5" value="0"></label><label>Dropout (%)<input id="lidarDropout" type="number" step="1" value="0"></label></div>
-<div class="row"><label>Latency (ms)<input id="lidarLatency" type="number" step="10" value="0"></label><label>Seed<input id="lidarSeed" type="number" step="1" value="42"></label></div>
-<p class="note">Turn on automatic recording and start a new coupled trial to apply changes. Recorded data is delivered in simulation time.</p>
-</details>
-<button id="capture">Capture sensor</button><canvas id="sensor-view" width="288" height="192" aria-label="Ideal sensor range image"></canvas><p id="sensor-status">Attach a sensor, then capture its range observations.</p><p id="coupledSensorStatus" role="status"></p>
-<details id="lidarReplay"><summary>Replay recorded LiDAR</summary>
-<p class="note">Choose a coupled simulation trace containing level LiDAR scans. Cyan shows the recorded path and pink shows the estimated path.</p>
-<label for="replayFile">Simulation trace</label><input id="replayFile" type="file" accept=".json" disabled>
-<div class="row"><button id="replayLidar" disabled>Replay LiDAR</button><button id="exportLidarReplay" disabled>Export replay report</button></div>
-<p id="replayStatus" role="status"></p><canvas id="replayMap" width="300" height="300" aria-label="Replayed occupancy map, trajectory and gold route preview" hidden></canvas>
-<h4>Route preview</h4>
-<label for="replayStart">Start position</label><select id="replayStart" disabled><option value="first">First estimated position</option><option value="last">Last estimated position</option></select>
-<div class="row"><label>Goal X (m)<input id="replayGX" type="number" step=".01" value=".128" disabled></label><label>Goal Y (m)<input id="replayGY" type="number" step=".01" value="-.126" disabled></label></div>
-<label>Footprint radius (m)<input id="replayRadius" type="number" min=".1" max=".5" step=".01" value=".1" disabled></label>
-<div class="row"><button id="planReplayRoute" disabled>Preview route</button><button id="runReplayRoute" disabled>Run coupled route</button></div>
-<p class="note">Run a route up to 40 cm from the first position of a level virtual LiDAR recording. The trial resets Microduck to that starting pose.</p>
-<label class="toggle"><input id="replayTestBlock" type="checkbox" disabled>Add a test block at the goal after 0.8 s</label>
-<label class="toggle"><input id="replayResume" type="checkbox" disabled>Try one detour if the route becomes blocked</label>
-<p id="replayRouteStatus" role="status"></p><p id="replayRunStatus" role="status"></p>
-<h4>Push recovery policy</h4>
-<p class="note">Compare the stance controller alone, with the trained residual policy, with stepping recovery (the VelStand gait takes over when the IMU detects a push), with stepping followed by a hand-back to the stance controller, and with a second push after the hand-back, on ten frozen held-out pushes, in a separate simulation.</p>
-<div class="row"><button id="recoveryRun" disabled>Run push recovery</button><button id="recoveryExport" disabled>Export recovery report</button></div>
-<p id="recoveryStatus" role="status"></p>
-<h4>Obstacle scenarios</h4>
-<p class="note">Replay the reference walk from its default start to test six obstacle conditions in a separate simulation.</p>
-<div class="row"><button id="obstacleScenariosRun" disabled>Run obstacle scenarios</button><button id="obstacleScenariosExport" disabled>Export scenario report</button></div>
-<p id="obstacleScenariosStatus" role="status"></p>
-<h4>Detour scenarios</h4>
-<p class="note">Replay the reference walk to test stopping, replanning and resuming around three intermediate obstacles, plus a blocked goal.</p>
-<div class="row"><button id="detourScenariosRun" disabled>Run detour scenarios</button><button id="detourScenariosExport" disabled>Export detour report</button></div>
-<p id="detourScenariosStatus" role="status"></p>
-<h4>LiDAR stress test</h4>
-<p class="note">Compare the recorded scan ranges with synthetic noise and missed returns.</p>
-<label for="lidarStressSeed">Stress test seed</label><input id="lidarStressSeed" type="number" min="0" max="4294967295" step="1" value="42" disabled>
-<div class="row"><button id="stressLidarReplay" disabled>Run stress test</button><button id="exportLidarStress" disabled>Export stress report</button></div>
-<p id="lidarStressStatus" role="status"></p>
-<table id="lidarStressTable" hidden><thead><tr><th scope="col">Condition</th><th scope="col">Scans mapped</th><th scope="col">Tracked to</th><th scope="col">Error</th><th scope="col">Tracking</th></tr></thead><tbody id="lidarStressRows"></tbody></table>
-</details>
-<details open><summary>Mapping &amp; route planning</summary>
-<p class="note">Horizontal LiDAR mapping with truth or estimated poses. Local odometry has no loop closure. This scan-height slice is not full-body collision checking. Follow short route initializes the robot at the first cell center and executes straight +X routes up to 10 cm. Minimum footprint radius: 10 cm.</p>
-<label for="poseMode">Mapping pose source</label><select id="poseMode"><option value="truth">Rumoca ground truth</option><option value="estimated">LiDAR odometry (first pose anchored)</option></select>
-<button id="sweep">Run Rumoca sensor sweep</button><p id="tracking-status">Sweep moves a virtual sensor rig, not the robot. Estimated pose is shown in pink; truth in cyan.</p>
-<button id="mapSensor">Set level mapping LiDAR</button>
-<label class="toggle"><input id="mapEnabled" type="checkbox" checked>Accumulate LiDAR captures</label>
-<canvas id="map-view" width="300" height="300" aria-label="Occupancy map: black occupied, light free, gray unknown; orange planned route"></canvas>
-<p id="map-status">Capture a level LiDAR scan to start mapping.</p>
-<div class="row"><label>Start X (m)<input id="routeSX" type="number" step=".05" value="0"></label><label>Start Y (m)<input id="routeSY" type="number" step=".05" value="0"></label></div>
-<div class="row"><label>Goal X (m)<input id="routeGX" type="number" step=".05" value=".075"></label><label>Goal Y (m)<input id="routeGY" type="number" step=".05" value="0"></label></div>
-<label>Footprint radius (m)<input id="routeRadius" type="number" min="0" max=".5" step=".01" value=".1"></label>
-<div class="row"><button id="planRoute">Plan route</button><button id="followRoute" disabled>Follow short route</button><button id="clearMap">Clear map</button><button id="exportMap">Export map</button></div>
-</details><div class="row"><button id="export">Export experiment</button><button id="model">Download Modelica</button></div>
-<p class="note">The joint lab has a fixed base. Stepping adds free body rotation and simplified contact physics. The coupled Microduck mode uses published articulated inertia and collision geometry. Short-route following uses the separate Rumoca stepping experiment.</p>
-</aside><main id="viewport"><div class="legend"><b id="legend-name">Microduck · motion prototype</b><span>Drag to orbit · scroll to zoom · gold = IK target · cyan = sensor returns</span></div></main>
+</div>
+</aside>
+<main id="viewport">
+<div id="hud" class="hud">
+<span class="hud-mode" id="hudMode">Rumoca joint lab</span>
+<span class="hud-row"><span>Time</span><b id="hudTime">0.00 s</b></span>
+<span class="hud-row"><span>Tilt</span><b id="hudTilt">—</b></span>
+<span class="tilt-bar" aria-hidden="true"><i id="hudTiltBar"></i></span>
+<span class="hud-row"><span>Feet</span><span class="feet"><i id="hudLeft" title="Left sole">L</i><i id="hudRight" title="Right sole">R</i></span></span>
+<span class="hud-push" id="hudPush" hidden></span>
+</div>
+<div id="playback" class="playback" hidden>
+<button id="playbackToggle" aria-label="Pause the push test replay">❚❚</button>
+<input id="playbackScrub" type="range" min="0" max="1" step="1" value="0" aria-label="Replay position">
+<span id="playbackTime">0.00 s</span>
+<select id="playbackSpeed" aria-label="Replay speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<button id="playbackClose" aria-label="Close the replay">✕</button>
+</div>
+<div class="legend"><b id="legend-name">Microduck · motion prototype</b><span>Drag to orbit · scroll to zoom · gold = IK target · cyan = sensor returns · orange = push</span></div>
+</main>
 </div><script type="module" src="/src/robotics/lab.ts"></script></body></html>

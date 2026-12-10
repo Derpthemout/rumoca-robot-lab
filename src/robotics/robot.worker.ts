@@ -28,11 +28,11 @@ let coupledEngine:Awaited<ReturnType<typeof import('./coupled-browser').loadMuJo
 let assetBase:URL;
 let stepping:SteppingExperiment|undefined;
 let compiler:typeof import('@cognipilot/rumoca'),runtime:RobotRuntime|undefined;
-async function createCoupled(profile:RobotRuntime['profile'],injectObstacle=false){
+async function createCoupled(profile:RobotRuntime['profile'],injectObstacle=false,terrain?:import('./terrain').Terrain){
   const {loadMuJoCo}=await import('./coupled-browser');
   const [engine,assets]=await Promise.all([coupledEngine ?? loadMuJoCo(),loadCoupledAssets(assetBase)]);
   coupledEngine=engine;
-  const sim=CoupledMicroduck.create(engine,profile,assets.xml,assets.meshes,injectObstacle);
+  const sim=CoupledMicroduck.create(engine,profile,assets.xml,assets.meshes,injectObstacle,terrain);
   try {
     sim.info.modelAgreement=verifyCoupledModel(runtime!,sim);
     return sim;
@@ -137,6 +137,29 @@ async function execute(data:any){
       finally {preview.free();}
     } finally {sim.free();}
   }
+  if(data.type==='runPushLab'){
+    const [{runPushLab,validatePushRequest},{TERRAINS},{loadRecoveryPolicy}]=await Promise.all([import('./push-lab'),import('./terrain'),import('./reference-policy')]);
+    const request=validatePushRequest(data.request);
+    const terrain=request.terrain==='flat'?undefined:TERRAINS[request.terrain];
+    const sim=await createCoupled(runtime.profile,false,terrain);
+    try {
+      const preview=await createCoupled(runtime.profile,false,terrain);
+      try {
+        const kinematics=runtime;
+        return await runPushLab(request,{sim,preview,profile:kinematics.profile,fk:q=>kinematics.framesFor(q),gait:getReferencePolicy,
+          residual:()=>loadRecoveryPolicy(assetBase,RECOVERY_POLICY_PATH)});
+      } finally {preview.free();}
+    } finally {sim.free();}
+  }
+  if(data.type==='pushCoupled'){
+    if(!coupled)throw Error('Open the coupled simulation first');
+    const speed=Number(data.speed),relative=Number(data.headingDeg)*Math.PI/180;
+    if(!(Number.isFinite(speed)&&speed>=0&&speed<=.8)||!Number.isFinite(relative))throw Error('Push speed must be 0 to 0.8 m/s');
+    // The direction is relative to where the robot faces now: add the trunk's yaw.
+    const [w,x,y,z]=coupled.snapshot().root.quaternion,heading=relative+Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));
+    const state=coupled.pushRoot(speed*Math.cos(heading),speed*Math.sin(heading));
+    return navigation?{...state,navigation:navigation.snapshot().navigation}:walking?{...state,walking:walking.snapshot().walking}:standing?{...state,standing:standing.snapshot().standing}:state;
+  }
   if(data.type==='runDetourScenarios'){
     if(!lastLidarReplay)throw Error('Replay a reference walk first');
     const setup=prepareDetourScenarios(lastLidarReplay);
@@ -156,7 +179,9 @@ async function execute(data:any){
     let trial:NavigationTrial;
     try {
       const obstacle=injectObstacle?{position:route.points.at(-1)!,appearAtSeconds:.8}:undefined;
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true,bodyOutline:await getBodyOutline()});
+      const push=data.push?{atSeconds:Number(data.push.atSeconds),speed:Number(data.push.speed),headingRad:Number(data.push.headingDeg)*Math.PI/180}:undefined;
+      if(push&&!([push.atSeconds,push.speed,push.headingRad].every(Number.isFinite)&&push.atSeconds>0&&push.speed>=0&&push.speed<=.8))throw Error('Route push needs a time after 0 s and a speed of 0 to 0.8 m/s');
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true,bodyOutline:await getBodyOutline(),push});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

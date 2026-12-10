@@ -891,3 +891,33 @@ After E2 and A5a, `npm run test:robot` took 305 s, over the 4-minute budget.
 - The Edge check passed.
 
 **Limit.** The margin under the 240 s budget is only 13 s, on this machine with 2 workers.
+
+## Lab redesign with push testing — 2026-12-10
+
+**Change.** The lab page (`robot.html`, `src/robotics/lab.ts`, `src/robotics/lab.css`) is reorganized into six tabs: Simulate, Push tests, Navigate, Sensors, Joint lab and More. A heads-up display over the 3D view shows the mode, time, tilt and sole contact. Every existing control keeps its ID.
+
+Push testing in the page:
+- **Push Lab** (`src/robotics/push-lab.ts`, worker `runPushLab`). Runs one `RecoveryEnvironment` episode in separate simulators and replays it in 3D. The settings are:
+  - any of six strategies: stance, residual, stepping, hand-back, return to start, or two pushes;
+  - flat ground or one of the five declared terrains, with the A5a level-trunk stance on slopes;
+  - a held-out seed, or a custom push of 0–0.8 m/s in any direction.
+
+  The episode code is unchanged. An optional `recorder` hook only observes each control step.
+- **Live push** (worker `pushCoupled`). Adds a horizontal root velocity to the open coupled simulation, relative to the trunk's current yaw. It works during play.
+- **Route push.** The replay route takes an optional `ScheduledPush`, as in C2.
+- **Held-out comparison.** The results now appear as a table.
+
+**Measured.**
+- `tests/robot-push-lab.test.ts`, seed 1,000,003, hand-back: the recorded outcome equals a direct `runSteppingHandBack` exactly. There is one sample per control step and the push lands at 0.40 s.
+  - In the full suite only: all six strategies recover from a custom 0.20 m/s push to the left, and the no-push stance on the 5° uphill slope succeeds.
+- `npm run test:robot`: 97 passed, 1 expected failure (the Go1 held pose), 9 deferred to full, in 229 s wall time. Under the 240 s budget, but a build was running at the same time for part of it.
+- TypeScript and the production build passed.
+- The Edge check passed. It now opens each control's tab before using it.
+  - Push Lab seed 1,000,003 (hand-back) in Edge matches the browser comparison's `handBack[3]` exactly: recovered, peak tilt 3.8°, stepping at 0.42 s, back to stance at 0.76 s, drift 0.17 cm.
+  - A live push of 0.25 m/s to the left was applied to the open simulation.
+- Checked by hand in the app's browser at 1024 × 768 and at 375 × 812, with no horizontal overflow.
+  - A custom 0.60 m/s backward push on the 5° side slope (hand-back) fell after 0.74 s.
+
+**Limits.**
+- Push Lab runs on terrains and at speeds outside the evaluated range. The page marks these as exploratory; they are not A5 evidence.
+- Each new terrain compiles its scene once in the browser, about 10 s the first time.

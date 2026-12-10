@@ -67,6 +67,8 @@ export class RecoveryEnvironment {
   private readonly stiffness:number[];
 
   private readonly attitude:'surface'|'level';
+  /** Optional observer for playback: called with the reset state, then after every control step with any push applied in it. */
+  recorder?:(state:CoupledSnapshot,pushes:Push[])=>void;
   /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance).
    * `stance` replaces the standing pose, e.g. a roadmap A5a slope stance placed with a level trunk; the torques must be its own. */
   constructor(readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[],stance?:{pose:number[];attitude:'surface'|'level'}){
@@ -301,6 +303,7 @@ export class RecoveryEnvironment {
     const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
     let state=this.sim.resetStanding(this.stand,0,undefined,this.attitude);
     this.controller.reset();reset?.();
+    this.recorder?.(state,[]);
     let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
     for(step=1;step<=episodeSteps;step++){
       const command=await commandFor(state);
@@ -310,6 +313,7 @@ export class RecoveryEnvironment {
       if(step===PUSH_STEP)state=this.sim.pushRoot(push.speed*Math.cos(push.headingRad),push.speed*Math.sin(push.headingRad));
       const extra=step>PUSH_STEP?extraPush?.(state):null;
       if(extra)state=this.sim.pushRoot(extra.speed*Math.cos(extra.headingRad),extra.speed*Math.sin(extra.headingRad));
+      this.recorder?.(state,[...(step===PUSH_STEP?[push]:[]),...(extra?[extra]:[])]);
       observe?.(state);
       const {roll,pitch,tilt}=readOrientation(state);
       const torque=state.torque.reduce((s,t)=>s+t*t,0);

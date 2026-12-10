@@ -21,6 +21,8 @@ in `models/Libraries/CogniPilot`.
 
 The six roadmap objectives are complete.
 
+- Lab redesign with push testing: tabbed lab page with a HUD, Push Lab (any strategy, terrain and push, replayed in 3D), live push and route push in the page. Edge check extended; fast suite 229 s.
+
 - A4 (model variation) and A4a (load-robust hand-back) are done: hand-back recovers 640/640 across the 32 frozen variants with stiffer ankle pitch balance after hand-back. The cause and the selection note are in the validation notes.
 
 ## Next concrete action
