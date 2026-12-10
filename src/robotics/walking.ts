@@ -71,6 +71,9 @@ export class ReferenceGait {
 
   snapshot() { return this.state; }
 
+  /** Adopt a state changed outside the gait, such as an applied push, before the next command. */
+  sync(state: CoupledSnapshot) { this.state = state; }
+
   private observation(forward: number, yaw: number) {
     const state = this.state;
     const [w, x, y, z] = state.imu.orientation;

@@ -118,6 +118,7 @@ export class CoupledMicroduck {
   private contactAudit=false;
   private auditedSubsteps=0;
   private prohibitedSubsteps=0;
+  private sceneContactSubsteps=0;
 
   static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false) {
     const vfs = new engine.MjVFS();
@@ -234,6 +235,11 @@ export class CoupledMicroduck {
     this.contactAudit = enabled;
   }
 
+  /** Audited substeps in which a non-sole robot geom touched the scene (walls, blocks or floor). */
+  sceneContactEvidence() {
+    return {checkedSubsteps: this.auditedSubsteps, sceneContactSubsteps: this.sceneContactSubsteps};
+  }
+
   prohibitedContactEvidence() {
     return {checkedSubsteps: this.auditedSubsteps, prohibitedSubsteps: this.prohibitedSubsteps};
   }
@@ -242,6 +248,7 @@ export class CoupledMicroduck {
     this.auditedSubsteps++;
     const {selfContacts, nonSoleSceneContacts} = this.contactCounts();
     if (selfContacts || nonSoleSceneContacts) this.prohibitedSubsteps++;
+    if (nonSoleSceneContacts) this.sceneContactSubsteps++;
   }
 
   /** Position-actuator stiffness (N m/rad) and force limit for each profile joint, read from the model. */
@@ -352,6 +359,7 @@ export class CoupledMicroduck {
     this.checkedObstacleSubsteps=0;
     this.auditedSubsteps=0;
     this.prohibitedSubsteps=0;
+    this.sceneContactSubsteps=0;
     this.obstacleContactSubsteps=0;
     if (placement) data.qpos.set([placement.x, placement.y], this.rootPosition);
     data.qpos[this.rootPosition + 2] = height;

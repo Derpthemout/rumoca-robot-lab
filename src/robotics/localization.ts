@@ -25,5 +25,17 @@ export class MappingSession {
   const record={time,truth,estimate:result.pose,positionError:Math.hypot(result.pose.x-truth.x,result.pose.y-truth.y),yawError:Math.abs(Math.atan2(Math.sin(result.pose.yaw-truth.yaw),Math.cos(result.pose.yaw-truth.yaw))),rmse:result.rmse,overlap:result.overlap};
   this.history.push(record);return record;
  }
+ /** After tracking was lost: restart odometry from a verified relocalized pose without clearing the map. */
+ reanchor(scan:PlanarScan,pose:Pose2,time?:number){
+  if(this.mode!=='estimated'||!this.lost)throw Error('Re-anchor only after tracking was lost');
+  new OccupancyMap().validateScan(scan);
+  const truth={x:scan.frame.position[0],y:scan.frame.position[1],yaw:Math.atan2(scan.frame.rotation[3],scan.frame.rotation[0])};
+  const result=this.tracker.initialize({ranges:scan.ranges,maxRange:scan.maxRange},pose);
+  const c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);
+  this.map.integrate({...scan,frame:{position:[pose.x,pose.y,scan.frame.position[2]],rotation:[c,-s,0,s,c,0,0,0,1]}});
+  this.lost=false;
+  const record={time,truth,estimate:result.pose,positionError:Math.hypot(pose.x-truth.x,pose.y-truth.y),yawError:Math.abs(Math.atan2(Math.sin(pose.yaw-truth.yaw),Math.cos(pose.yaw-truth.yaw))),rmse:0,overlap:1};
+  this.history.push(record);return record;
+ }
  export(){return {...this.map.export(),format:'rumoca-robot-occupancy',version:2,poseSource:this.mode==='truth'?'Rumoca ground truth':'range-only local LiDAR odometry; first pose anchored to Rumoca',trackingStatus:this.mode==='truth'?'ground-truth':this.lost?'lost':this.initialized?'tracking':'uninitialized',history:this.history,limitations:'horizontal slice; local odometry only; no loop closure, relocalization or walking'};}
 }

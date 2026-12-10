@@ -346,7 +346,7 @@ function displayCoupled(state:CoupledSnapshot|StandingSnapshot|WalkingSnapshot|N
   coupledNavigation='navigation' in state?state.navigation:undefined;
   if(coupledNavigation){
     const nav=coupledNavigation;
-    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost','timed-out':'Route timed out','goal-miss':'True goal tolerance missed',braking:'Braking for obstacle',blocked:'Stopped for obstacle','stop-failed':'Obstacle stop failed','insertion-rejected':'Obstacle placement refused','replan-refused':'Detour refused',resuming:'Resuming on detour','plan-refused':'Route clearance refused'}[nav.phase];
+    const phase={settling:'Settling',walking:'Following route',turning:'Turning toward waypoint',holding:'Holding the stop',passed:'Passed',fallen:'Fall detected','tracking-lost':'Tracking lost',recovering:'Recovering from a push','recovery-failed':'Push recovery failed','timed-out':'Route timed out','goal-miss':'True goal tolerance missed',braking:'Braking for obstacle',blocked:'Stopped for obstacle','stop-failed':'Obstacle stop failed','insertion-rejected':'Obstacle placement refused','replan-refused':'Detour refused',resuming:'Resuming on detour','plan-refused':'Route clearance refused'}[nav.phase];
     const progress=phase+' · '+nav.visited+'/'+nav.waypoints.length+' waypoints · '+(nav.goalError*100).toFixed(1)+' cm estimated goal error · '+nav.holdTime.toFixed(2)+' s hold'+(nav.detail?' · '+nav.detail:'');
     $('walkStatus').textContent=progress;
     if(nav.replay)$('replayRunStatus').textContent=progress+' · '+(nav.replay.trueGoalErrorMetres*100).toFixed(2)+' cm true goal error';

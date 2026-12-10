@@ -62,7 +62,7 @@ validation notes before that run.
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
 | C1 | **Full-body clearance.** Done 2026-12-09 as a gate; heading-aware planning remains. Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
-| C2 | **Recovery during navigation.** Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
+| C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
 | C3 | **Multi-goal missions.** A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure

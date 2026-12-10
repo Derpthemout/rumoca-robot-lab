@@ -11,6 +11,7 @@ import {levelLidarFrame, sampleSensor} from './sensors';
 import {blockingRouteHit,planObservedDetour,smoothObservedDetour} from './replay-obstacle';
 import {bodyRouteClearance,type BodyOutline} from './body-outline';
 import {readOrientation} from './standing';
+import {RELOCALIZATION,StoredMapLocalizer,type StoredKeyframe} from './relocalization';
 import {ReferenceGait, type GaitInference} from './walking';
 
 const GOAL: Point2 = [.128, -.126];
@@ -58,7 +59,14 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming' | 'plan-refused';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming' | 'plan-refused' | 'recovering' | 'recovery-failed';
+/** A root velocity change applied mid-route (roadmap C2). Heading is in the world frame. */
+export interface ScheduledPush {atSeconds:number;speed:number;headingRad:number}
+/** IMU trigger and calm test shared with the push-recovery contract (STEPPING_TRIGGER, HAND_BACK). */
+export const ROUTE_RECOVERY={triggerWindowSeconds:1,gyroRadPerSecond:.6,tiltRad:.07,calmSeconds:.3,calmTiltRad:5*Math.PI/180,calmGyroRadPerSecond:.3,calmSpeedMetresPerSecond:.05,maxRecoverySeconds:4} as const;
+interface RouteRecovery {pushedAtSeconds:number;triggeredAtSeconds:number|null;resumedAtSeconds:number|null;resumeEstimate?:Pose2;waypoints?:Point2[];
+  trackingLostAtSeconds:number|null;resumeFootprintRadiusMetres?:number;relocalization?:{status:'relocalized'|'tracking-lost';attempts:number;positionErrorMetres?:number;reason?:string};
+  sceneContactSubstepsAfterResume:number;fellAfterResume:boolean}
 export interface ScheduledObstacle {position:Point2;appearAtSeconds:number}
 interface Obstruction {detectedAtSeconds:number;hit:Point2}
 interface Detour {
@@ -79,7 +87,8 @@ export interface NavigationStatus {
   replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
     brakingHoldSeconds:number; insertionClearanceMetres?:number;
     detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number;
-    lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null}};
+    lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null};
+    recovery?:RouteRecovery};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -93,6 +102,8 @@ interface NavigationOptions {
   lidarConfig?:VirtualLidarConfig;
   /** When given, replay routes and detours must also clear the swept body outline (roadmap C1). */
   bodyOutline?:BodyOutline;
+  /** Push the robot once mid-route; it recovers with the gait and replans to the goal (roadmap C2). */
+  push?:ScheduledPush;
 }
 
 export class NavigationTrial {
@@ -117,6 +128,12 @@ export class NavigationTrial {
   private holdTicks = 0;
   private estimate: Pose2;
   private localizationError = 0;
+  private recovery:RouteRecovery|undefined;
+  private recovering=false;
+  private readonly keyframes:StoredKeyframe[]=[];
+  private lostScan:ReturnType<typeof scanAt>|undefined;
+  private relocalizationAttempts=0;
+  private calmTicks=0;
 
   constructor(private readonly sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
     const obstacle=options.obstacle;
@@ -124,7 +141,12 @@ export class NavigationTrial {
       obstacle.appearAtSeconds>=TRIAL_TIMEOUT||!obstacle.position.every(Number.isFinite))){
       throw Error('Invalid obstacle schedule');
     }
+    const push=options.push;
+    if(push&&(!options.replayRoute||![push.atSeconds,push.speed,push.headingRad].every(Number.isFinite)||push.atSeconds<.45||push.atSeconds>=TRIAL_TIMEOUT||push.speed<0||push.speed>1)){
+      throw Error('Invalid push schedule');
+    }
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
+    if(push)sim.auditProhibitedContacts(true);
     this.mapping.reset('estimated');
     const initial = this.gait.snapshot();
     try {
@@ -157,6 +179,12 @@ export class NavigationTrial {
     if (this.current.navigation.done) return this.current;
     let state = this.gait.snapshot();
     const route=this.options.replayRoute;
+    const push=this.options.push;
+    if(push&&!this.recovery&&state.time>=push.atSeconds-1e-9){
+      state=this.sim.pushRoot(push.speed*Math.cos(push.headingRad),push.speed*Math.sin(push.headingRad));
+      this.gait.sync(state);
+      this.recovery={pushedAtSeconds:state.time,triggeredAtSeconds:null,resumedAtSeconds:null,trackingLostAtSeconds:null,sceneContactSubstepsAfterResume:0,fellAfterResume:false};
+    }
     const obstacle=this.options.obstacle;
     if(obstacle&&!this.obstacleTrial&&state.time>=obstacle.appearAtSeconds-1e-9){
       this.insertionClearanceMetres=this.obstacleClearance(state,obstacle.position);
@@ -183,7 +211,15 @@ export class NavigationTrial {
             ? [{...scanAt(state,this.options.rangeError),captureTimeSeconds:state.time,deliveryTimeSeconds:state.time}]
             : [];
         for(const observation of observations){
-          const scan=this.mapping.integrate(observation,observation.captureTimeSeconds)!;
+          if(this.recovery?.trackingLostAtSeconds!=null&&this.recovery.resumedAtSeconds===null){this.lostScan=observation;continue;}
+          let scan;
+          try {scan=this.mapping.integrate(observation,observation.captureTimeSeconds)!;}
+          catch(error){
+            // During push recovery a lost track is recovered by relocalization once calm (roadmap B2, C2).
+            if(this.recovering&&this.recovery&&this.options.push&&this.keyframes.length){this.recovery.trackingLostAtSeconds=state.time;this.lostScan=observation;continue;}
+            throw error;
+          }
+          this.storeKeyframe(observation,scan.estimate);
           this.estimate=scan.estimate;
           this.localizationError=scan.positionError;
           if(this.lidar){
@@ -210,7 +246,30 @@ export class NavigationTrial {
     }
 
     const {tilt} = readOrientation(state);
-    if (tilt > .78 || state.root.position[2] < .06) return this.finish(state, 'fallen');
+    if(this.recovery&&this.recovery.resumedAtSeconds!==null)this.recovery.sceneContactSubstepsAfterResume=this.sim.sceneContactEvidence().sceneContactSubsteps-this.contactsAtResume;
+    if (tilt > .78 || state.root.position[2] < .06){
+      if(this.recovery&&this.recovery.resumedAtSeconds!==null)this.recovery.fellAfterResume=true;
+      return this.finish(state, 'fallen');
+    }
+    if(this.recovery&&route){
+      const R=ROUTE_RECOVERY,r=this.recovery;
+      if(r.triggeredAtSeconds===null&&r.resumedAtSeconds===null&&state.time-r.pushedAtSeconds<=R.triggerWindowSeconds+1e-9){
+        const [wx,wy]=state.imu.angularVelocity;
+        if(Math.hypot(wx,wy)>R.gyroRadPerSecond||tilt>R.tiltRad){r.triggeredAtSeconds=state.time;this.recovering=true;this.calmTicks=0;}
+      }
+      if(this.recovering){
+        const calm=state.support.every(Boolean)&&tilt<R.calmTiltRad&&Math.hypot(...state.imu.angularVelocity)<R.calmGyroRadPerSecond&&
+          Math.hypot(...state.root.linearVelocity)<R.calmSpeedMetresPerSecond;
+        this.calmTicks=calm?this.calmTicks+1:0;
+        if(this.calmTicks*COUPLED_STEP>=R.calmSeconds-1e-9){
+          if(r.trackingLostAtSeconds!==null&&!this.relocalize(state))return this.finish(await this.gait.step(0,0),'recovering');
+          if(r.relocalization?.status==='tracking-lost')return this.finish(state,'tracking-lost','Relocalization after the push failed: '+r.relocalization.reason);
+          return this.resumeAfterPush(state,route);
+        }
+        if(state.time-r.triggeredAtSeconds!>=R.maxRecoverySeconds-1e-9)return this.finish(state,'recovery-failed','Microduck did not become calm after the push.');
+        return this.finish(await this.gait.step(0,0),'recovering');
+      }
+    }
     if(this.obstruction){
       const stable=state.support.every(Boolean)&&tilt<.15&&Math.hypot(...state.root.linearVelocity)<.04;
       this.brakeHoldTicks=stable?this.brakeHoldTicks+1:0;
@@ -265,6 +324,63 @@ export class NavigationTrial {
     if(!result.clear)throw Error(`Route lacks swept-body clearance at a ${result.where} near map cell ${result.blockedCell!.join(', ')}.`);
   }
 
+  private contactsAtResume=0;
+
+  private storeKeyframe(scan:ReturnType<typeof scanAt>,pose:Pose2){
+    if(!this.options.push)return;
+    const last=this.keyframes.at(-1);
+    if(!last||Math.hypot(pose.x-last.pose.x,pose.y-last.pose.y)>=.1||Math.abs(wrap(pose.yaw-last.pose.yaw))>=15*Math.PI/180)this.keyframes.push({pose:{...pose},scan});
+  }
+
+  /** Tries the latest scan against the keyframes stored before the loss; true once resolved either way. */
+  private relocalize(state:CoupledSnapshot){
+    const r=this.recovery!;
+    if(!this.lostScan)return false;
+    const scan=this.lostScan;this.lostScan=undefined;
+    this.relocalizationAttempts++;
+    const result=new StoredMapLocalizer(this.keyframes).locate(scan);
+    if(result.status==='relocalized'){
+      const record=this.mapping.reanchor(scan,result.pose,state.time);
+      this.estimate=record.estimate;this.localizationError=record.positionError;
+      r.trackingLostAtSeconds=r.trackingLostAtSeconds;
+      r.relocalization={status:'relocalized',attempts:this.relocalizationAttempts,positionErrorMetres:record.positionError};
+      return true;
+    }
+    if(this.relocalizationAttempts>=RELOCALIZATION.attemptScans){
+      r.relocalization={status:'tracking-lost',attempts:this.relocalizationAttempts,reason:result.reason};
+      return true;
+    }
+    return false;
+  }
+
+  /** After a push: replan from the current estimate to the route goal on the observed map, with the detour checks. */
+  private resumeAfterPush(state:CoupledSnapshot,route:ReplayRoute){
+    const r=this.recovery!;
+    this.recovering=false;
+    try {
+      const start:Point2=[this.estimate.x,this.estimate.y];
+      // Prefer the detour margin; a push can leave the robot nearer an obstacle, so fall back to the
+      // route's own declared footprint before refusing.
+      let waypoints:Point2[]=[],lastError:unknown;
+      for(const radius of [Math.min(.5,route.footprintRadiusMetres+.025),route.footprintRadiusMetres]){
+        try {
+          const points=planObservedDetour(this.mapping.map,start,route.points.at(-1)!,radius);
+          waypoints=smoothObservedDetour(this.mapping.map,start,points,radius);
+          r.resumeFootprintRadiusMetres=radius;lastError=undefined;break;
+        } catch(error){lastError=error;}
+      }
+      if(lastError)throw lastError;
+      if(!waypoints.length||waypoints.length>6)throw Error('Resumed route requires more than six waypoints or has no motion.');
+      this.assertBodyClearance(start,waypoints);
+      r.resumedAtSeconds=state.time;r.resumeEstimate={...this.estimate};r.waypoints=waypoints;
+      this.contactsAtResume=this.sim.sceneContactEvidence().sceneContactSubsteps;
+      this.waypoints=waypoints;this.visited=0;this.holdTicks=0;this.turning=false;this.stopUntil=state.time;
+      return this.finish(state,'resuming');
+    } catch(error) {
+      return this.finish(state,'replan-refused',error instanceof Error?error.message:String(error));
+    }
+  }
+
   private resume(state:CoupledSnapshot,route:ReplayRoute,obstruction:Obstruction){
     const newScansDuringBrake=this.mapping.history.length-this.scansAtDetection;
     try {
@@ -307,7 +423,7 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused' || phase === 'plan-refused';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused' || phase === 'plan-refused' || phase === 'recovery-failed';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
@@ -316,7 +432,8 @@ export class NavigationTrial {
         contactSubsteps:this.sim.obstacleSubstepEvidence().contactSubsteps,detour:this.detour,
         liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined,
         lidar:this.lidar?{config:this.lidar.config,scansUsed:this.lidarScansUsed,
-          lastCaptureSeconds:this.lidarTiming?.lastCaptureSeconds??null,lastDeliverySeconds:this.lidarTiming?.lastDeliverySeconds??null}:undefined}} : {}),
+          lastCaptureSeconds:this.lidarTiming?.lastCaptureSeconds??null,lastDeliverySeconds:this.lidarTiming?.lastDeliverySeconds??null}:undefined,
+        ...(this.recovery?{recovery:{...this.recovery}}:{})}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

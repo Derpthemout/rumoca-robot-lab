@@ -652,3 +652,40 @@ The held-out recovery sweeps in `tests/robot-recovery.test.ts` took another 195 
 | `relocalization/evaluation.json` | `test:robot:full`; slices in `test:robot` (wall-clock fields excluded) |
 
 **Limit:** the budget is for this machine. Slower machines will take longer, and the default run relies on slices, so run `test:robot:full` before changing anything that alters frozen results.
+
+## Push recovery during navigation (roadmap C2) — 2026-12-10
+
+Acceptance, declared before the frozen run (development used seeds 8,000,000 onward):
+- **Success:** at least 90% of frozen route-plus-push cases end `passed`, meaning the true goal error is within the existing 3.8 cm tolerance after the 2 s hold.
+- **No unsafe resumes:** after a resume, no fall and no audited substep in which a non-sole robot geom touches the scene.
+- Refusals such as `replan-refused`, `tracking-lost` or `recovery-failed` are safe but count as failures.
+
+**Route.** The same replay route the detour and obstacle scenarios use: a recorded 128-ray walk trace, replayed, then a 0.25 m route from the origin to (0.128, −0.126) with a 10 cm footprint. Unpushed, it passes with 1.52 cm true goal error.
+
+**Pushes** (`ROUTE_PUSH`, seeds 5,000,000–5,000,049). One root velocity change of 0.10–0.35 m/s, the push-recovery contract range, at any heading, 1–4 s into the trial, while the robot walks or turns.
+
+**Recovery** (`NavigationTrial` option `push`, `ROUTE_RECOVERY`):
+1. The push-recovery IMU trigger (gyro over 0.6 rad/s or tilt over 0.07 rad), armed for 1 s after the push, switches to the gait with a zero command.
+2. Once calm for 0.3 s (the hand-back calm test), the trial replans from the odometry estimate to the route goal on the observed map. It uses the detour planner and smoothing and, when given, the swept-body check (C1). It tries the 12.5 cm detour footprint first, then the route's own 10 cm footprint, before refusing.
+3. If odometry lost tracking during the recovery, the latest scan is relocalized with B2's `StoredMapLocalizer`, against keyframes stored every 0.1 m or 15° along the route. `MappingSession.reanchor` then restarts odometry from the verified pose, without clearing the map. Otherwise the trial ends `tracking-lost`.
+4. The trial ends `recovery-failed` if the robot is not calm within 4 s of the trigger.
+
+**Results** (`docs/evidence/route-push/evaluation.json`):
+
+| | Value |
+| --- | ---: |
+| Cases | 50 (every push triggered recovery) |
+| Reached the goal (`passed`) | 49 (98%), worst true goal error 2.87 cm |
+| Resumed after recovery | 49 |
+| Relocalized after tracking loss | 1 |
+| Safe refusals | 1 `replan-refused` |
+| Unsafe resumes | 0 |
+
+- **The refusal.** Seed 5,000,048, a 0.29 m/s push at 18° at 1.37 s, left the robot where neither footprint had observed clearance. The robot cannot walk backward to clear it.
+- **Development changes.** On development seeds, 2 of 12 cases first ended `tracking-lost` during the recovery. Relocalization recovered both: one finished and one was refused for clearance. One clearance refusal resolved with the 10 cm fallback.
+- **Checks.** `npm run test:robot` checks the first three frozen cases against the record, and `npm run test:robot:full` checks all 50. The detour and obstacle scenarios, `npx tsc --noEmit`, `npm run build` and the Edge check pass unchanged. The lab page shows the new `recovering` and `recovery-failed` phases. It does not yet offer a push control on routes.
+- **Limits.**
+  - One route in one small room, with the ideal 128-ray scanner at 10 Hz and no added range noise.
+  - One push per trial.
+  - The unsafe-resume audit counts scene contacts of non-sole geoms, not near misses.
+  - Resumes use the odometry estimate. The relocalized case had 0.25 cm error on development seeds, but the frozen set exercised relocalization only once.
