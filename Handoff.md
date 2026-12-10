@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — roadmap objective A4a**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective D1**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -21,13 +21,8 @@ in `models/Libraries/CogniPilot`.
 
 The six roadmap objectives are complete.
 
-## A4a development notes (not committed code)
-
-- Hand-back falls 1.8-1.9 s after hand-back, as the ramp reaches the standing pose, when load per servo stiffness exceeds nominal by about 5% or more.
-- Ramp 3 s or 4 s only postpones the fall past the 6 s episode. Higher trim gain and limit (0.1 / 0.2) dropped even nominal hand-back to 4/20.
-- Scaling the feedforward by a load/stiffness ratio estimated from the gait's command-minus-position offsets over the 0.3 s calm window was too noisy: 0.70-1.16 on the nominal model, clamped 0.7-1.5. It improved mass 1.05×/stiffness 0.98× only from 6/20 to 9/20, with no change at 1.1×/0.85×.
-- Untried ideas: estimate load from a short stance-only hold after hand-back, using joint sag; hand back to the stepped-into pose and transition slowly; or keep VelStand standing, which was 99.4% stable over 2.4 s across variants, and hand back only after a longer settle.
+- A4 (model variation) and A4a (load-robust hand-back) are done: hand-back recovers 640/640 across the 32 frozen variants with stiffer ankle pitch balance after hand-back. The cause and the selection note are in the validation notes.
 
 ## Next concrete action
 
-Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4 was evaluated and missed its target (hand-back 62.8% across variants; see the validation notes). The next objective is A4a, a load-robust hand-back stance, then D1. Confirm each objective's acceptance with the user before running its frozen seeds.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4 and A4a are done. The next objective is D1, parallel evaluation. Declare each objective's acceptance in the roadmap before running its frozen seeds; the user has authorized building and pushing roadmap objectives without asking.

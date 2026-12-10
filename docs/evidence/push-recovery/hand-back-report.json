@@ -19,14 +19,14 @@
    "successRate": 1,
    "falls": 0,
    "limitViolationEpisodes": 0,
-   "meanEffort": 0.022712207979377595,
-   "meanReturn": -1.1325648144834828
+   "meanEffort": 0.021410352819885813,
+   "meanReturn": -0.8315554915684895
   },
   "stepped": 84,
   "handedBack": 84,
   "latestHandBackSeconds": 1.7600000000000013,
-  "maxFinalJointErrorRad": 0.005152952360306329,
-  "maxDriftMetres": 0.1836662562747457,
+  "maxFinalJointErrorRad": 0.008747413505204027,
+  "maxDriftMetres": 0.18409133543134595,
   "outcomes": [
    {
     "seed": 1000000,
@@ -59,12 +59,12 @@
      "headingRad": 2.9164381957800196
     },
     "steps": 300,
-    "return": -3.3629142258523954,
+    "return": -3.032954076235471,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.05561208889272863,
-    "finalTiltDeg": 0.10182692635960316,
+    "effort": 0.05413871380585937,
+    "finalTiltDeg": 0.16516141033961237,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -72,8 +72,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.00422930835266877,
-     "driftMetres": 0.1429694370095116
+     "finalJointErrorRad": 0.008140144721571207,
+     "driftMetres": 0.14340451349244224
     }
    },
    {
@@ -83,12 +83,12 @@
      "headingRad": 6.158565060886114
     },
     "steps": 300,
-    "return": -0.6722475956185594,
+    "return": -0.28056790528347875,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017061065065399086,
-    "finalTiltDeg": 0.1275757797681668,
+    "effort": 0.015408377456185833,
+    "finalTiltDeg": 0.08772158556145809,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -96,8 +96,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.0037877295736544747,
-     "driftMetres": 0.0014902267832367696
+     "finalJointErrorRad": 0.005815717951238697,
+     "driftMetres": 0.0012979281420458357
     }
    },
    {
@@ -107,12 +107,12 @@
      "headingRad": 5.936635532836181
     },
     "steps": 300,
-    "return": -0.7319862398996487,
+    "return": -0.31840133160404005,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01741349428972013,
-    "finalTiltDeg": 0.11261450505664367,
+    "effort": 0.015710029168507864,
+    "finalTiltDeg": 0.08120604398857091,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -120,8 +120,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7600000000000006,
      "stanceSeconds": 5.239999999999561,
-     "finalJointErrorRad": 0.003644451276366145,
-     "driftMetres": 0.0018435440602882582
+     "finalJointErrorRad": 0.005560913035563331,
+     "driftMetres": 0.0016776057716591547
     }
    },
    {
@@ -131,12 +131,12 @@
      "headingRad": 1.8281454919520292
     },
     "steps": 300,
-    "return": -1.4377502513279659,
+    "return": -1.091708629831278,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.023451902340041395,
-    "finalTiltDeg": 0.07067772824863335,
+    "effort": 0.021907286737748766,
+    "finalTiltDeg": 0.16862008109247173,
     "stepping": {
      "switchedAtSeconds": 1.0400000000000007,
      "touchdowns": 4
@@ -144,8 +144,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.7600000000000013,
      "stanceSeconds": 4.23999999999956,
-     "finalJointErrorRad": 0.004784504062690598,
-     "driftMetres": 0.03070740222037486
+     "finalJointErrorRad": 0.008747413505204027,
+     "driftMetres": 0.03120125612361023
     }
    },
    {
@@ -155,12 +155,12 @@
      "headingRad": 3.8715146783433907
     },
     "steps": 300,
-    "return": -1.6609883081562697,
+    "return": -1.3081510066079896,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.027661739183273037,
-    "finalTiltDeg": 0.11875843618624353,
+    "effort": 0.02618511336766295,
+    "finalTiltDeg": 0.15500213581133845,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 3
@@ -168,8 +168,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.280000000000001,
      "stanceSeconds": 4.71999999999956,
-     "finalJointErrorRad": 0.004264516901803517,
-     "driftMetres": 0.045048854622645684
+     "finalJointErrorRad": 0.006628289485410721,
+     "driftMetres": 0.045384308947211516
     }
    },
    {
@@ -179,12 +179,12 @@
      "headingRad": 3.2466864603801113
     },
     "steps": 300,
-    "return": -4.481076779774779,
+    "return": -4.1414950999270435,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.06849512582638527,
-    "finalTiltDeg": 0.09078344983227725,
+    "effort": 0.0670157921065396,
+    "finalTiltDeg": 0.17036322590716196,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -192,8 +192,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6200000000000012,
      "stanceSeconds": 4.37999999999956,
-     "finalJointErrorRad": 0.004782299867736373,
-     "driftMetres": 0.17065862980232058
+     "finalJointErrorRad": 0.008574590195801979,
+     "driftMetres": 0.1711055032353073
     }
    },
    {
@@ -203,12 +203,12 @@
      "headingRad": 4.228464487992868
     },
     "steps": 300,
-    "return": -1.3064139693817398,
+    "return": -0.957575227919513,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02443768090526776,
-    "finalTiltDeg": 0.12862221496960338,
+    "effort": 0.02288105377717728,
+    "finalTiltDeg": 0.15330977414000346,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -216,8 +216,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.320000000000001,
      "stanceSeconds": 4.67999999999956,
-     "finalJointErrorRad": 0.00415662962958141,
-     "driftMetres": 0.05077571697518619
+     "finalJointErrorRad": 0.00681649364690029,
+     "driftMetres": 0.05119177659957056
     }
    },
    {
@@ -227,12 +227,12 @@
      "headingRad": 5.3339646340656115
     },
     "steps": 300,
-    "return": -0.6557578427558293,
+    "return": -0.2836210595352354,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017146440866458813,
-    "finalTiltDeg": 0.13918245716895977,
+    "effort": 0.015565041498190251,
+    "finalTiltDeg": 0.06098778915256772,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -240,8 +240,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7600000000000006,
      "stanceSeconds": 5.239999999999561,
-     "finalJointErrorRad": 0.00448679166017496,
-     "driftMetres": 0.003630516158185967
+     "finalJointErrorRad": 0.005396151311117092,
+     "driftMetres": 0.003529975075030092
     }
    },
    {
@@ -251,12 +251,12 @@
      "headingRad": 3.9608573953918835
     },
     "steps": 300,
-    "return": -2.1432566331878835,
+    "return": -1.7937956874324936,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03073750799914204,
-    "finalTiltDeg": 0.11644754710498686,
+    "effort": 0.029177140076032615,
+    "finalTiltDeg": 0.15821428693982803,
     "stepping": {
      "switchedAtSeconds": 0.5400000000000004,
      "touchdowns": 4
@@ -264,8 +264,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.400000000000001,
      "stanceSeconds": 4.59999999999956,
-     "finalJointErrorRad": 0.004720297919370453,
-     "driftMetres": 0.05518340995853249
+     "finalJointErrorRad": 0.007495338825282638,
+     "driftMetres": 0.055581076990392386
     }
    },
    {
@@ -299,12 +299,12 @@
      "headingRad": 0.9670615588870501
     },
     "steps": 300,
-    "return": -0.770195498367929,
+    "return": -0.35136246789738784,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017824783188509517,
-    "finalTiltDeg": 0.127224251872641,
+    "effort": 0.016028761238840474,
+    "finalTiltDeg": 0.05869521067740899,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -312,8 +312,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004100894032991187,
-     "driftMetres": 0.00515301024023707
+     "finalJointErrorRad": 0.0055807697283803415,
+     "driftMetres": 0.005122372042248951
     }
    },
    {
@@ -323,12 +323,12 @@
      "headingRad": 3.4136300765603926
     },
     "steps": 300,
-    "return": -4.286642237300854,
+    "return": -3.93637555972484,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.07132012631703002,
-    "finalTiltDeg": 0.08750915716364645,
+    "effort": 0.06979205090139516,
+    "finalTiltDeg": 0.1779969857825466,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -336,8 +336,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6200000000000012,
      "stanceSeconds": 4.37999999999956,
-     "finalJointErrorRad": 0.004786833330764018,
-     "driftMetres": 0.1836662562747457
+     "finalJointErrorRad": 0.008442615455953484,
+     "driftMetres": 0.18409133543134595
     }
    },
    {
@@ -347,12 +347,12 @@
      "headingRad": 0.09962341920100302
     },
     "steps": 300,
-    "return": -0.7409931668821769,
+    "return": -0.4064215601184758,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0175298270706604,
-    "finalTiltDeg": 0.12374520161037014,
+    "effort": 0.016109761837795028,
+    "finalTiltDeg": 0.11059265744381505,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -360,8 +360,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0000000000000007,
      "stanceSeconds": 4.99999999999956,
-     "finalJointErrorRad": 0.004601067442326134,
-     "driftMetres": 0.0027063900645155053
+     "finalJointErrorRad": 0.00606720160117763,
+     "driftMetres": 0.00243116660765653
     }
    },
    {
@@ -371,12 +371,12 @@
      "headingRad": 3.310384268849511
     },
     "steps": 300,
-    "return": -2.1514555439887704,
+    "return": -1.7995473136321813,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03233319187306521,
-    "finalTiltDeg": 0.1143948877342068,
+    "effort": 0.03079230310368418,
+    "finalTiltDeg": 0.16205329339283234,
     "stepping": {
      "switchedAtSeconds": 0.5600000000000004,
      "touchdowns": 4
@@ -384,8 +384,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.440000000000001,
      "stanceSeconds": 4.55999999999956,
-     "finalJointErrorRad": 0.004681654263386736,
-     "driftMetres": 0.05964339285837957
+     "finalJointErrorRad": 0.0076379817789004045,
+     "driftMetres": 0.060038178858272354
     }
    },
    {
@@ -395,12 +395,12 @@
      "headingRad": 0.42692354106768776
     },
     "steps": 300,
-    "return": -0.7775218398992773,
+    "return": -0.4645587637908482,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01775087996840727,
-    "finalTiltDeg": 0.11900743369124941,
+    "effort": 0.016381814931753117,
+    "finalTiltDeg": 0.12343639516622584,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -408,8 +408,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.1200000000000008,
      "stanceSeconds": 4.87999999999956,
-     "finalJointErrorRad": 0.0048208256244489656,
-     "driftMetres": 0.0031502671196221
+     "finalJointErrorRad": 0.006020032348022064,
+     "driftMetres": 0.002846682509523683
     }
    },
    {
@@ -419,12 +419,12 @@
      "headingRad": 6.088318051981942
     },
     "steps": 300,
-    "return": -0.647069684916848,
+    "return": -0.26207688495909043,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016874553429906805,
-    "finalTiltDeg": 0.1259335226355344,
+    "effort": 0.015243399970781607,
+    "finalTiltDeg": 0.08775307769145713,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -432,8 +432,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.003876235627980118,
-     "driftMetres": 0.0012894851136016113
+     "finalJointErrorRad": 0.005833182005008264,
+     "driftMetres": 0.0010802962881262962
     }
    },
    {
@@ -443,12 +443,12 @@
      "headingRad": 5.794922184512114
     },
     "steps": 300,
-    "return": -0.6300517553350141,
+    "return": -0.2504541752109327,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016732575432669882,
-    "finalTiltDeg": 0.12447974763615012,
+    "effort": 0.01512816731045053,
+    "finalTiltDeg": 0.08568412142395347,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -456,8 +456,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.0039456835827524905,
-     "driftMetres": 0.001287949737375386
+     "finalJointErrorRad": 0.005747982994436962,
+     "driftMetres": 0.0011204970024251228
     }
    },
    {
@@ -467,12 +467,12 @@
      "headingRad": 0.40823476553088595
     },
     "steps": 300,
-    "return": -0.6913742964399449,
+    "return": -0.33696603284787147,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017182331474140198,
-    "finalTiltDeg": 0.1356345689941243,
+    "effort": 0.015657041173059414,
+    "finalTiltDeg": 0.10527225569120817,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -480,8 +480,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9000000000000007,
      "stanceSeconds": 5.099999999999561,
-     "finalJointErrorRad": 0.0046151277311176075,
-     "driftMetres": 0.002274712537473333
+     "finalJointErrorRad": 0.006039340646209146,
+     "driftMetres": 0.0020432054164192773
     }
    },
    {
@@ -491,12 +491,12 @@
      "headingRad": 6.040210981340782
     },
     "steps": 300,
-    "return": -0.6809452289439456,
+    "return": -0.28617413237077927,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017106054402105494,
-    "finalTiltDeg": 0.11891171893012077,
+    "effort": 0.015432452007022502,
+    "finalTiltDeg": 0.08924160352083803,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -504,8 +504,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.003647955653549584,
-     "driftMetres": 0.001562750333225991
+     "finalJointErrorRad": 0.005786065777201921,
+     "driftMetres": 0.0013784302194958852
     }
    },
    {
@@ -515,12 +515,12 @@
      "headingRad": 3.7781148856957008
     },
     "steps": 300,
-    "return": -2.087414582998086,
+    "return": -1.7379656495837883,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.037067517428729026,
-    "finalTiltDeg": 0.11414501935080351,
+    "effort": 0.035501579615170545,
+    "finalTiltDeg": 0.16149569821077928,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -528,8 +528,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.440000000000001,
      "stanceSeconds": 4.55999999999956,
-     "finalJointErrorRad": 0.004757259818391146,
-     "driftMetres": 0.08539674959735113
+     "finalJointErrorRad": 0.00740305817857112,
+     "driftMetres": 0.08581323394409268
     }
    },
    {
@@ -563,12 +563,12 @@
      "headingRad": 3.105205157195941
     },
     "steps": 300,
-    "return": -2.021793316148276,
+    "return": -1.6735275974307793,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03096525499414555,
-    "finalTiltDeg": 0.11670052001000372,
+    "effort": 0.02941658828170766,
+    "finalTiltDeg": 0.16226299265082383,
     "stepping": {
      "switchedAtSeconds": 0.5600000000000004,
      "touchdowns": 4
@@ -576,8 +576,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.004586845437445586,
-     "driftMetres": 0.05571037405026293
+     "finalJointErrorRad": 0.007505730941755995,
+     "driftMetres": 0.05610838528457472
     }
    },
    {
@@ -587,12 +587,12 @@
      "headingRad": 3.583436542961305
     },
     "steps": 300,
-    "return": -3.200019948680983,
+    "return": -2.869805976155604,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.057125293760102495,
-    "finalTiltDeg": 0.10381939919960584,
+    "effort": 0.055666915078123914,
+    "finalTiltDeg": 0.16792761391620054,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -600,8 +600,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5600000000000012,
      "stanceSeconds": 4.43999999999956,
-     "finalJointErrorRad": 0.004442576530611975,
-     "driftMetres": 0.1515878411932268
+     "finalJointErrorRad": 0.008380875299366153,
+     "driftMetres": 0.15200804249684227
     }
    },
    {
@@ -635,12 +635,12 @@
      "headingRad": 5.753607439587154
     },
     "steps": 300,
-    "return": -0.7285312349808395,
+    "return": -0.3722757033898543,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017422853812377567,
-    "finalTiltDeg": 0.13287346707544473,
+    "effort": 0.015903922218697762,
+    "finalTiltDeg": 0.10487989702669374,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -648,8 +648,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9400000000000007,
      "stanceSeconds": 5.059999999999561,
-     "finalJointErrorRad": 0.0044685432410411785,
-     "driftMetres": 0.0027892649512046654
+     "finalJointErrorRad": 0.0060097710548795424,
+     "driftMetres": 0.002556353196016116
     }
    },
    {
@@ -659,12 +659,12 @@
      "headingRad": 4.7261187079400955
     },
     "steps": 300,
-    "return": -0.6996850365390086,
+    "return": -0.32816143053437385,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01593044716274109,
-    "finalTiltDeg": 0.104975997820592,
+    "effort": 0.01435522794480835,
+    "finalTiltDeg": 0.07371938046443921,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -672,8 +672,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8600000000000007,
      "stanceSeconds": 5.139999999999561,
-     "finalJointErrorRad": 0.0035463511448818874,
-     "driftMetres": 0.00769325216486985
+     "finalJointErrorRad": 0.005653102929474185,
+     "driftMetres": 0.007736467505823108
     }
    },
    {
@@ -707,12 +707,12 @@
      "headingRad": 1.0113333264581579
     },
     "steps": 300,
-    "return": -0.724040379520395,
+    "return": -0.3123056997679908,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01756530411746515,
-    "finalTiltDeg": 0.11962836425672559,
+    "effort": 0.015801210376937297,
+    "finalTiltDeg": 0.05320728979590474,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -720,8 +720,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.004024463828431357,
-     "driftMetres": 0.004954792716340144
+     "finalJointErrorRad": 0.005564125013696963,
+     "driftMetres": 0.004922373996602253
     }
    },
    {
@@ -731,12 +731,12 @@
      "headingRad": 4.269197344085537
     },
     "steps": 300,
-    "return": -1.4924192708327573,
+    "return": -1.1481647196433133,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.023823852422228505,
-    "finalTiltDeg": 0.10902103166654112,
+    "effort": 0.02230121584543484,
+    "finalTiltDeg": 0.1627349021751432,
     "stepping": {
      "switchedAtSeconds": 0.7200000000000005,
      "touchdowns": 3
@@ -744,8 +744,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.004654621120038338,
-     "driftMetres": 0.030026840337616705
+     "finalJointErrorRad": 0.007620959500519109,
+     "driftMetres": 0.030453243276754204
     }
    },
    {
@@ -755,12 +755,12 @@
      "headingRad": 0.5748633466915513
     },
     "steps": 300,
-    "return": -0.7012944993384451,
+    "return": -0.36840437052363334,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01718399275604889,
-    "finalTiltDeg": 0.13737919616177624,
+    "effort": 0.015770658750412576,
+    "finalTiltDeg": 0.10974539434167281,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -768,8 +768,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9800000000000008,
      "stanceSeconds": 5.019999999999561,
-     "finalJointErrorRad": 0.004622118690396637,
-     "driftMetres": 0.0028490501445981075
+     "finalJointErrorRad": 0.006023309219523876,
+     "driftMetres": 0.0026179170535357496
     }
    },
    {
@@ -779,12 +779,12 @@
      "headingRad": 0.8836158426723123
     },
     "steps": 300,
-    "return": -0.7041692381838668,
+    "return": -0.31528343179553403,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017601260217605327,
-    "finalTiltDeg": 0.138672012864874,
+    "effort": 0.015888148025316594,
+    "finalTiltDeg": 0.05602536099670776,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -792,8 +792,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004306465093416145,
-     "driftMetres": 0.004027111830665563
+     "finalJointErrorRad": 0.005497067900347319,
+     "driftMetres": 0.003935668664435475
     }
    },
    {
@@ -803,12 +803,12 @@
      "headingRad": 0.12769756323036024
     },
     "steps": 300,
-    "return": -0.7120912920740948,
+    "return": -0.3607787273250133,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01732838677147639,
-    "finalTiltDeg": 0.13213990760009348,
+    "effort": 0.01581777994511905,
+    "finalTiltDeg": 0.10649543495154705,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -816,8 +816,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9000000000000007,
      "stanceSeconds": 5.099999999999561,
-     "finalJointErrorRad": 0.004503864967037696,
-     "driftMetres": 0.002303480609029749
+     "finalJointErrorRad": 0.006122271496344478,
+     "driftMetres": 0.0020544651611370864
     }
    },
    {
@@ -827,12 +827,12 @@
      "headingRad": 0.6298631109324958
     },
     "steps": 300,
-    "return": -0.7117703165778735,
+    "return": -0.3783741984690259,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017247250099782743,
-    "finalTiltDeg": 0.13886327548605798,
+    "effort": 0.01581525527219864,
+    "finalTiltDeg": 0.1064690292405402,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -840,8 +840,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0000000000000007,
      "stanceSeconds": 4.99999999999956,
-     "finalJointErrorRad": 0.004534398068195555,
-     "driftMetres": 0.0031721856869926265
+     "finalJointErrorRad": 0.006067527986689136,
+     "driftMetres": 0.002922547320402352
     }
    },
    {
@@ -851,12 +851,12 @@
      "headingRad": 2.4661935198191687
     },
     "steps": 300,
-    "return": -1.4979138742270073,
+    "return": -1.1557681756208307,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.029208238945709415,
-    "finalTiltDeg": 0.12407192798089832,
+    "effort": 0.027704687846634744,
+    "finalTiltDeg": 0.16240810009775364,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -864,8 +864,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.340000000000001,
      "stanceSeconds": 4.6599999999995605,
-     "finalJointErrorRad": 0.0046411569313662415,
-     "driftMetres": 0.06869242009214716
+     "finalJointErrorRad": 0.007132767877171653,
+     "driftMetres": 0.06905973270628377
     }
    },
    {
@@ -875,12 +875,12 @@
      "headingRad": 0.1545403135215113
     },
     "steps": 300,
-    "return": -0.64660302784153,
+    "return": -0.2620117008269045,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016881004967276805,
-    "finalTiltDeg": 0.12424716631510868,
+    "effort": 0.015255676691043532,
+    "finalTiltDeg": 0.08829259736165168,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -888,8 +888,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.003798838607914079,
-     "driftMetres": 0.0012970357729442333
+     "finalJointErrorRad": 0.005801545115269979,
+     "driftMetres": 0.0011083377061152785
     }
    },
    {
@@ -899,12 +899,12 @@
      "headingRad": 0.7225263477339644
     },
     "steps": 300,
-    "return": -0.6941750292063007,
+    "return": -0.38623894738875186,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017104255561234294,
-    "finalTiltDeg": 0.140001335577824,
+    "effort": 0.0157805069689038,
+    "finalTiltDeg": 0.09609229892823054,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -912,8 +912,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0200000000000007,
      "stanceSeconds": 4.979999999999561,
-     "finalJointErrorRad": 0.004596484536219969,
-     "driftMetres": 0.003956333428158237
+     "finalJointErrorRad": 0.006086475629827615,
+     "driftMetres": 0.00374642241814643
     }
    },
    {
@@ -923,12 +923,12 @@
      "headingRad": 4.320152866907593
     },
     "steps": 300,
-    "return": -2.0936089356007463,
+    "return": -1.7490641087102952,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03053737653999933,
-    "finalTiltDeg": 0.11323271491886039,
+    "effort": 0.029023203411165217,
+    "finalTiltDeg": 0.16360348512742612,
     "stepping": {
      "switchedAtSeconds": 0.6000000000000004,
      "touchdowns": 5
@@ -936,8 +936,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.004539484543611638,
-     "driftMetres": 0.05835162832384807
+     "finalJointErrorRad": 0.0076101321118630105,
+     "driftMetres": 0.05875446282893048
     }
    },
    {
@@ -947,12 +947,12 @@
      "headingRad": 0.2588524890337492
     },
     "steps": 300,
-    "return": -0.6346343145755756,
+    "return": -0.2554981521006856,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016775271380519183,
-    "finalTiltDeg": 0.13157646244707316,
+    "effort": 0.015170200705882996,
+    "finalTiltDeg": 0.07981686188876198,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -960,8 +960,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.003920348726587863,
-     "driftMetres": 0.001262242073510834
+     "finalJointErrorRad": 0.0057038614289905976,
+     "driftMetres": 0.0010827933093831745
     }
    },
    {
@@ -971,12 +971,12 @@
      "headingRad": 1.7457388206176812
     },
     "steps": 300,
-    "return": -1.456963497279516,
+    "return": -1.1114934267281196,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02403089763808844,
-    "finalTiltDeg": 0.08783151023229337,
+    "effort": 0.02244951418220935,
+    "finalTiltDeg": 0.16687163940107785,
     "stepping": {
      "switchedAtSeconds": 0.9800000000000008,
      "touchdowns": 4
@@ -984,8 +984,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.7000000000000013,
      "stanceSeconds": 4.29999999999956,
-     "finalJointErrorRad": 0.005152952360306329,
-     "driftMetres": 0.03464449210331604
+     "finalJointErrorRad": 0.008608815361537903,
+     "driftMetres": 0.035143146109486934
     }
    },
    {
@@ -995,12 +995,12 @@
      "headingRad": 5.451457833134674
     },
     "steps": 300,
-    "return": -0.7638637100518404,
+    "return": -0.35034527738872584,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017860760124502387,
-    "finalTiltDeg": 0.13980861138963163,
+    "effort": 0.0161191346280451,
+    "finalTiltDeg": 0.06483496383489738,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1008,8 +1008,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.004282431988888891,
-     "driftMetres": 0.0038801550516438673
+     "finalJointErrorRad": 0.005198004739393802,
+     "driftMetres": 0.0037518808677528617
     }
    },
    {
@@ -1019,12 +1019,12 @@
      "headingRad": 5.484612375663021
     },
     "steps": 300,
-    "return": -0.6087047518792186,
+    "return": -0.24200114731234293,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01655971350031592,
-    "finalTiltDeg": 0.13665746564081677,
+    "effort": 0.015013530711099772,
+    "finalTiltDeg": 0.08048704655693625,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1032,8 +1032,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004218082693925207,
-     "driftMetres": 0.0015800395645499078
+     "finalJointErrorRad": 0.005791674943020408,
+     "driftMetres": 0.001463901393675273
     }
    },
    {
@@ -1043,12 +1043,12 @@
      "headingRad": 2.437099660446003
     },
     "steps": 300,
-    "return": -2.007561504354905,
+    "return": -1.6594882322986095,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03128214717177615,
-    "finalTiltDeg": 0.11811241822178407,
+    "effort": 0.02975690705442717,
+    "finalTiltDeg": 0.16760330894916362,
     "stepping": {
      "switchedAtSeconds": 0.5600000000000004,
      "touchdowns": 4
@@ -1056,8 +1056,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.0044852049014694195,
-     "driftMetres": 0.058171708802175
+     "finalJointErrorRad": 0.007434895731395219,
+     "driftMetres": 0.058557256708799715
     }
    },
    {
@@ -1067,12 +1067,12 @@
      "headingRad": 2.679870912774552
     },
     "steps": 300,
-    "return": -1.8173705523026562,
+    "return": -1.4687947572613256,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.029067782971718567,
-    "finalTiltDeg": 0.11322136884733351,
+    "effort": 0.02753839920343146,
+    "finalTiltDeg": 0.1520379559061015,
     "stepping": {
      "switchedAtSeconds": 0.5600000000000004,
      "touchdowns": 4
@@ -1080,8 +1080,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.380000000000001,
      "stanceSeconds": 4.6199999999995605,
-     "finalJointErrorRad": 0.004705536574450497,
-     "driftMetres": 0.05003588969489677
+     "finalJointErrorRad": 0.007353295052814901,
+     "driftMetres": 0.050457304627691615
     }
    },
    {
@@ -1115,12 +1115,12 @@
      "headingRad": 1.861263876997129
     },
     "steps": 300,
-    "return": -1.427704370437987,
+    "return": -1.08838695116112,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02413957687716999,
-    "finalTiltDeg": 0.11408954987164534,
+    "effort": 0.022582808422157766,
+    "finalTiltDeg": 0.1592245183081659,
     "stepping": {
      "switchedAtSeconds": 0.7800000000000006,
      "touchdowns": 4
@@ -1128,8 +1128,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.500000000000001,
      "stanceSeconds": 4.49999999999956,
-     "finalJointErrorRad": 0.004762847992478503,
-     "driftMetres": 0.034097391180923094
+     "finalJointErrorRad": 0.008006825166671172,
+     "driftMetres": 0.034555763874036825
     }
    },
    {
@@ -1139,12 +1139,12 @@
      "headingRad": 2.850944396431819
     },
     "steps": 300,
-    "return": -2.8084440588579525,
+    "return": -2.45095180995598,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04103085261613374,
-    "finalTiltDeg": 0.1159938785668965,
+    "effort": 0.03943304376029187,
+    "finalTiltDeg": 0.16275258768993506,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1152,8 +1152,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.004424807016512378,
-     "driftMetres": 0.0918098771681102
+     "finalJointErrorRad": 0.007632370887274531,
+     "driftMetres": 0.09221790579071612
     }
    },
    {
@@ -1163,12 +1163,12 @@
      "headingRad": 0.6517751382621012
     },
     "steps": 300,
-    "return": -0.7251532885610821,
+    "return": -0.40145567994059017,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01734524208089089,
-    "finalTiltDeg": 0.14047753396745413,
+    "effort": 0.015949436681393984,
+    "finalTiltDeg": 0.10519421911730152,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1176,8 +1176,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0400000000000007,
      "stanceSeconds": 4.95999999999956,
-     "finalJointErrorRad": 0.004563444271027728,
-     "driftMetres": 0.003537748211117236
+     "finalJointErrorRad": 0.00615083032085717,
+     "driftMetres": 0.0032948686743951346
     }
    },
    {
@@ -1187,12 +1187,12 @@
      "headingRad": 2.193477747586886
     },
     "steps": 300,
-    "return": -1.8354796099696338,
+    "return": -1.4887708186106134,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.029489287903873816,
-    "finalTiltDeg": 0.11349062855231631,
+    "effort": 0.027962380007476403,
+    "finalTiltDeg": 0.16357810010674262,
     "stepping": {
      "switchedAtSeconds": 0.5800000000000004,
      "touchdowns": 4
@@ -1200,8 +1200,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.440000000000001,
      "stanceSeconds": 4.55999999999956,
-     "finalJointErrorRad": 0.004597958125404755,
-     "driftMetres": 0.05408014422196976
+     "finalJointErrorRad": 0.007651389152844579,
+     "driftMetres": 0.05447977135003566
     }
    },
    {
@@ -1211,12 +1211,12 @@
      "headingRad": 2.3559846770184985
     },
     "steps": 300,
-    "return": -1.573572197705375,
+    "return": -1.2310895253090695,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.026001661951565513,
-    "finalTiltDeg": 0.11429018567108613,
+    "effort": 0.024470597057546315,
+    "finalTiltDeg": 0.15382389718214493,
     "stepping": {
      "switchedAtSeconds": 0.6600000000000005,
      "touchdowns": 3
@@ -1224,8 +1224,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.004541077701879281,
-     "driftMetres": 0.038786733564145824
+     "finalJointErrorRad": 0.007784785394639782,
+     "driftMetres": 0.03921643284021914
     }
    },
    {
@@ -1235,12 +1235,12 @@
      "headingRad": 2.948418051663667
     },
     "steps": 300,
-    "return": -3.698143092970274,
+    "return": -3.3849255889186787,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.056556930970052925,
-    "finalTiltDeg": 0.09224657354705433,
+    "effort": 0.055227283645570564,
+    "finalTiltDeg": 0.15417897440007775,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1248,8 +1248,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.500000000000001,
      "stanceSeconds": 4.49999999999956,
-     "finalJointErrorRad": 0.0036174518150016155,
-     "driftMetres": 0.14305294299677487
+     "finalJointErrorRad": 0.008041091184791571,
+     "driftMetres": 0.143474297114824
     }
    },
    {
@@ -1283,12 +1283,12 @@
      "headingRad": 0.07396702964082408
     },
     "steps": 300,
-    "return": -0.6257638460080073,
+    "return": -0.24873950751278093,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01673455560228873,
-    "finalTiltDeg": 0.12472623577862518,
+    "effort": 0.015141260859567436,
+    "finalTiltDeg": 0.08343530628019837,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1296,8 +1296,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.004028832176726005,
-     "driftMetres": 0.0011153081215616123
+     "finalJointErrorRad": 0.00573787005032772,
+     "driftMetres": 0.0009162656703957424
     }
    },
    {
@@ -1307,12 +1307,12 @@
      "headingRad": 1.4065840342594942
     },
     "steps": 300,
-    "return": -0.7368450792113179,
+    "return": -0.3062275807963065,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016265030864346938,
-    "finalTiltDeg": 0.04774559474111722,
+    "effort": 0.014524097790777906,
+    "finalTiltDeg": 0.08012706458926304,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -1320,8 +1320,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8600000000000007,
      "stanceSeconds": 5.139999999999561,
-     "finalJointErrorRad": 0.002732474966450571,
-     "driftMetres": 0.007448663795843675
+     "finalJointErrorRad": 0.005554496696392575,
+     "driftMetres": 0.007643741688614126
     }
    },
    {
@@ -1331,12 +1331,12 @@
      "headingRad": 0.6925980925534354
     },
     "steps": 300,
-    "return": -0.6121931487521858,
+    "return": -0.24565171735009353,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016606140805972825,
-    "finalTiltDeg": 0.12440910147979344,
+    "effort": 0.015032326514026645,
+    "finalTiltDeg": 0.08780134239908473,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1344,8 +1344,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.0038144827710593354,
-     "driftMetres": 0.0015795371417783577
+     "finalJointErrorRad": 0.0058917992846466705,
+     "driftMetres": 0.0014456263905904775
     }
    },
    {
@@ -1355,12 +1355,12 @@
      "headingRad": 1.9892248430164154
     },
     "steps": 300,
-    "return": -1.0391694363016188,
+    "return": -0.6962107155126835,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02111663550090522,
-    "finalTiltDeg": 0.1253767879020731,
+    "effort": 0.019617111891580243,
+    "finalTiltDeg": 0.13288503945974317,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -1368,8 +1368,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.260000000000001,
      "stanceSeconds": 4.739999999999561,
-     "finalJointErrorRad": 0.004613793829112867,
-     "driftMetres": 0.0407172857142781
+     "finalJointErrorRad": 0.006811202762734947,
+     "driftMetres": 0.041100488482091135
     }
    },
    {
@@ -1379,12 +1379,12 @@
      "headingRad": 2.101542196959324
     },
     "steps": 300,
-    "return": -1.439577819098789,
+    "return": -1.0990660284763258,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.024379674230331494,
-    "finalTiltDeg": 0.12573753411627447,
+    "effort": 0.022848829022777125,
+    "finalTiltDeg": 0.1531817762854577,
     "stepping": {
      "switchedAtSeconds": 0.6800000000000005,
      "touchdowns": 3
@@ -1392,8 +1392,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.400000000000001,
      "stanceSeconds": 4.59999999999956,
-     "finalJointErrorRad": 0.004715918668641628,
-     "driftMetres": 0.03336414726459196
+     "finalJointErrorRad": 0.007412752702503522,
+     "driftMetres": 0.03379251374983656
     }
    },
    {
@@ -1427,12 +1427,12 @@
      "headingRad": 1.0660628473052376
     },
     "steps": 300,
-    "return": -0.7697312365446536,
+    "return": -0.331214114448873,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01757158461088564,
-    "finalTiltDeg": 0.09090266433021345,
+    "effort": 0.015757865450683122,
+    "finalTiltDeg": 0.06896786909172505,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -1440,8 +1440,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.0033008809902035363,
-     "driftMetres": 0.0057387970852764945
+     "finalJointErrorRad": 0.005882450002418382,
+     "driftMetres": 0.005752484268173945
     }
    },
    {
@@ -1451,12 +1451,12 @@
      "headingRad": 0.8391041770170579
     },
     "steps": 300,
-    "return": -0.5956415023934172,
+    "return": -0.23649646688624015,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016494981899709247,
-    "finalTiltDeg": 0.13881724041412247,
+    "effort": 0.014954183458361843,
+    "finalTiltDeg": 0.08111380810542498,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1464,8 +1464,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004290992321197007,
-     "driftMetres": 0.001730124633162409
+     "finalJointErrorRad": 0.00582533142748487,
+     "driftMetres": 0.0016194504226465052
     }
    },
    {
@@ -1475,12 +1475,12 @@
      "headingRad": 2.8786692278080452
     },
     "steps": 300,
-    "return": -3.0967234244195896,
+    "return": -2.7737589754894802,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.055566950026733404,
-    "finalTiltDeg": 0.0965049089860082,
+    "effort": 0.05415673899618998,
+    "finalTiltDeg": 0.1616631475642525,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -1488,8 +1488,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.003782197036401036,
-     "driftMetres": 0.14887129875959187
+     "finalJointErrorRad": 0.008221714727594365,
+     "driftMetres": 0.14929881091863811
     }
    },
    {
@@ -1499,12 +1499,12 @@
      "headingRad": 3.3212605907834045
     },
     "steps": 300,
-    "return": -1.5858090154567792,
+    "return": -1.235682091215224,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.027975581109327578,
-    "finalTiltDeg": 0.12147351544577946,
+    "effort": 0.02647898486375496,
+    "finalTiltDeg": 0.1563131932314249,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -1512,8 +1512,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.300000000000001,
      "stanceSeconds": 4.6999999999995605,
-     "finalJointErrorRad": 0.004558642413249214,
-     "driftMetres": 0.05030456315011073
+     "finalJointErrorRad": 0.0068151079228547795,
+     "driftMetres": 0.050664600266631915
     }
    },
    {
@@ -1523,12 +1523,12 @@
      "headingRad": 2.660214828008295
     },
     "steps": 300,
-    "return": -1.4304819166717686,
+    "return": -1.0859749616108763,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.024992932454440356,
-    "finalTiltDeg": 0.12636980544459378,
+    "effort": 0.0234704581322782,
+    "finalTiltDeg": 0.13327119856573985,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -1536,8 +1536,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.260000000000001,
      "stanceSeconds": 4.739999999999561,
-     "finalJointErrorRad": 0.004756816776249284,
-     "driftMetres": 0.039270988554227816
+     "finalJointErrorRad": 0.006558905784104896,
+     "driftMetres": 0.03964104919062745
     }
    },
    {
@@ -1547,12 +1547,12 @@
      "headingRad": 0.01691072295948931
     },
     "steps": 300,
-    "return": -0.7184437646155327,
+    "return": -0.31593904955774293,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017361006077625012,
-    "finalTiltDeg": 0.11207438616161597,
+    "effort": 0.01569002504706247,
+    "finalTiltDeg": 0.08826599149056404,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1560,8 +1560,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.0037444299798660152,
-     "driftMetres": 0.001786530650788069
+     "finalJointErrorRad": 0.005737018683389494,
+     "driftMetres": 0.0015816972558616751
     }
    },
    {
@@ -1571,12 +1571,12 @@
      "headingRad": 5.8829321202849165
     },
     "steps": 300,
-    "return": -0.7282426372100284,
+    "return": -0.3536618084901252,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017469215301586512,
-    "finalTiltDeg": 0.13040664049169115,
+    "effort": 0.01589853922248881,
+    "finalTiltDeg": 0.10448327156401327,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1584,8 +1584,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8800000000000007,
      "stanceSeconds": 5.1199999999995605,
-     "finalJointErrorRad": 0.004389874256574555,
-     "driftMetres": 0.0023587166893089665
+     "finalJointErrorRad": 0.006016899268143527,
+     "driftMetres": 0.0021625724256569617
     }
    },
    {
@@ -1595,12 +1595,12 @@
      "headingRad": 4.903926012293738
     },
     "steps": 300,
-    "return": -0.6911017382756103,
+    "return": -0.28982454670936686,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016238915317262858,
-    "finalTiltDeg": 0.07718412820265133,
+    "effort": 0.014568864152791884,
+    "finalTiltDeg": 0.07469793113543394,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -1608,8 +1608,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8400000000000006,
      "stanceSeconds": 5.1599999999995605,
-     "finalJointErrorRad": 0.0030192108972042497,
-     "driftMetres": 0.0069268849230113266
+     "finalJointErrorRad": 0.005718243720231719,
+     "driftMetres": 0.006883145723954412
     }
    },
    {
@@ -1619,12 +1619,12 @@
      "headingRad": 2.777711766295968
     },
     "steps": 300,
-    "return": -1.844505306331228,
+    "return": -1.4998620352840948,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02893370516126024,
-    "finalTiltDeg": 0.13149356675264157,
+    "effort": 0.02743376117033551,
+    "finalTiltDeg": 0.151825719719412,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -1632,8 +1632,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.300000000000001,
      "stanceSeconds": 4.6999999999995605,
-     "finalJointErrorRad": 0.0043465805623761344,
-     "driftMetres": 0.05285288413955731
+     "finalJointErrorRad": 0.006736385654249277,
+     "driftMetres": 0.053213400519983314
     }
    },
    {
@@ -1643,12 +1643,12 @@
      "headingRad": 2.4555876943639676
     },
     "steps": 300,
-    "return": -1.794919503218969,
+    "return": -1.4439845921558423,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02972765619885878,
-    "finalTiltDeg": 0.12443439542050705,
+    "effort": 0.028203949748990684,
+    "finalTiltDeg": 0.15725434762636054,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1656,8 +1656,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.320000000000001,
      "stanceSeconds": 4.67999999999956,
-     "finalJointErrorRad": 0.00460209267166678,
-     "driftMetres": 0.057443556507238376
+     "finalJointErrorRad": 0.007099314953994851,
+     "driftMetres": 0.05780927899149332
     }
    },
    {
@@ -1667,12 +1667,12 @@
      "headingRad": 0.6260666161532494
     },
     "steps": 300,
-    "return": -0.6766175474781607,
+    "return": -0.2884754591563828,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017029371451235235,
-    "finalTiltDeg": 0.12030372221346619,
+    "effort": 0.015380146554914816,
+    "finalTiltDeg": 0.08232853802194647,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1680,8 +1680,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.0038728135033072597,
-     "driftMetres": 0.0020090599938331773
+     "finalJointErrorRad": 0.005827780574910735,
+     "driftMetres": 0.001852196329738461
     }
    },
    {
@@ -1691,12 +1691,12 @@
      "headingRad": 4.397854666425145
     },
     "steps": 300,
-    "return": -1.5791593832375561,
+    "return": -1.241277712059064,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0249548306734566,
-    "finalTiltDeg": 0.1253497920598392,
+    "effort": 0.023441401819476345,
+    "finalTiltDeg": 0.15535765555910439,
     "stepping": {
      "switchedAtSeconds": 0.6800000000000005,
      "touchdowns": 4
@@ -1704,8 +1704,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.00441189021838595,
-     "driftMetres": 0.03669946905538857
+     "finalJointErrorRad": 0.007595615800629729,
+     "driftMetres": 0.037103855750039445
     }
    },
    {
@@ -1715,12 +1715,12 @@
      "headingRad": 5.652969137060758
     },
     "steps": 300,
-    "return": -0.6430728869797862,
+    "return": -0.2623660344369133,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016815926333563682,
-    "finalTiltDeg": 0.12694325542651158,
+    "effort": 0.015212210942270715,
+    "finalTiltDeg": 0.0854257455930899,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1728,8 +1728,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.003814111321597591,
-     "driftMetres": 0.0016178894076026818
+     "finalJointErrorRad": 0.005780910698368169,
+     "driftMetres": 0.001465230967194989
     }
    },
    {
@@ -1763,12 +1763,12 @@
      "headingRad": 4.546575780022193
     },
     "steps": 300,
-    "return": -1.4302428179590891,
+    "return": -1.092917987501195,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02395386254040013,
-    "finalTiltDeg": 0.09959603173812186,
+    "effort": 0.02244440257148023,
+    "finalTiltDeg": 0.1635950038490447,
     "stepping": {
      "switchedAtSeconds": 0.8800000000000007,
      "touchdowns": 4
@@ -1776,8 +1776,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6000000000000012,
      "stanceSeconds": 4.39999999999956,
-     "finalJointErrorRad": 0.00430894774807733,
-     "driftMetres": 0.034319942476407364
+     "finalJointErrorRad": 0.00837371214691296,
+     "driftMetres": 0.03476709344997258
     }
    },
    {
@@ -1787,12 +1787,12 @@
      "headingRad": 1.2947162350423442
     },
     "steps": 300,
-    "return": -0.6481572325854151,
+    "return": -0.2563818397798947,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016488529117996382,
-    "finalTiltDeg": 0.0980726148541837,
+    "effort": 0.014817241160019584,
+    "finalTiltDeg": 0.07611626595284035,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -1800,8 +1800,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.003490712658750894,
-     "driftMetres": 0.0059703614078291
+     "finalJointErrorRad": 0.00568901620248391,
+     "driftMetres": 0.006067005310252206
     }
    },
    {
@@ -1811,12 +1811,12 @@
      "headingRad": 2.454222929310311
     },
     "steps": 300,
-    "return": -1.5560824615610225,
+    "return": -1.2103192048796132,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02869998663874691,
-    "finalTiltDeg": 0.12413367734874804,
+    "effort": 0.02720800737960678,
+    "finalTiltDeg": 0.15659636071068128,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1824,8 +1824,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.320000000000001,
      "stanceSeconds": 4.67999999999956,
-     "finalJointErrorRad": 0.004583263724038389,
-     "driftMetres": 0.060950124688368655
+     "finalJointErrorRad": 0.006875468599065959,
+     "driftMetres": 0.06130863159309555
     }
    },
    {
@@ -1835,12 +1835,12 @@
      "headingRad": 3.021054067233841
     },
     "steps": 300,
-    "return": -2.997578414512529,
+    "return": -2.647359464108625,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04320609991772087,
-    "finalTiltDeg": 0.11668473586824368,
+    "effort": 0.04163112509935002,
+    "finalTiltDeg": 0.16453811628096687,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1848,8 +1848,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.00482385190928214,
-     "driftMetres": 0.0972346050901769
+     "finalJointErrorRad": 0.007644493956776577,
+     "driftMetres": 0.09766068732158786
     }
    },
    {
@@ -1859,12 +1859,12 @@
      "headingRad": 0.9246961184021174
     },
     "steps": 300,
-    "return": -0.6018720235816291,
+    "return": -0.2430739687459436,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016593197552821237,
-    "finalTiltDeg": 0.142556476909,
+    "effort": 0.015044486410215266,
+    "finalTiltDeg": 0.08159230705555014,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1872,8 +1872,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004361593721130763,
-     "driftMetres": 0.0025220745948449862
+     "finalJointErrorRad": 0.005842854224243799,
+     "driftMetres": 0.0023879991290678936
     }
    },
    {
@@ -1883,12 +1883,12 @@
      "headingRad": 2.8520255280024314
     },
     "steps": 300,
-    "return": -1.9317985544297973,
+    "return": -1.5796923470392827,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.030131227649595835,
-    "finalTiltDeg": 0.11831909234828693,
+    "effort": 0.028609659930642052,
+    "finalTiltDeg": 0.15949720681210505,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -1896,8 +1896,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.320000000000001,
      "stanceSeconds": 4.67999999999956,
-     "finalJointErrorRad": 0.004863444620610391,
-     "driftMetres": 0.05623341483424273
+     "finalJointErrorRad": 0.0069828673429926935,
+     "driftMetres": 0.05659406831642955
     }
    },
    {
@@ -1907,12 +1907,12 @@
      "headingRad": 2.1436858488230137
     },
     "steps": 300,
-    "return": -1.1401199272087008,
+    "return": -0.7976891214145113,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02319206719181806,
-    "finalTiltDeg": 0.12826787953274335,
+    "effort": 0.021648152023597485,
+    "finalTiltDeg": 0.14041285867306944,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -1920,8 +1920,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.280000000000001,
      "stanceSeconds": 4.71999999999956,
-     "finalJointErrorRad": 0.004936541160790675,
-     "driftMetres": 0.047278548059489924
+     "finalJointErrorRad": 0.006803581422384686,
+     "driftMetres": 0.04766843596751255
     }
    },
    {
@@ -1955,12 +1955,12 @@
      "headingRad": 5.891004127739285
     },
     "steps": 300,
-    "return": -0.7238907060639389,
+    "return": -0.3585136793105639,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01745331478440669,
-    "finalTiltDeg": 0.13589948105389713,
+    "effort": 0.015906548591168808,
+    "finalTiltDeg": 0.10095305515721979,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1968,8 +1968,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9000000000000007,
      "stanceSeconds": 5.099999999999561,
-     "finalJointErrorRad": 0.004427508115546042,
-     "driftMetres": 0.002444678938908045
+     "finalJointErrorRad": 0.005964568263061687,
+     "driftMetres": 0.0022244775666537975
     }
    },
    {
@@ -1979,12 +1979,12 @@
      "headingRad": 5.515776604978262
     },
     "steps": 300,
-    "return": -0.6988288371051232,
+    "return": -0.37329020333858237,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017091833546395676,
-    "finalTiltDeg": 0.15146025266153193,
+    "effort": 0.015720295069277534,
+    "finalTiltDeg": 0.10190026099319371,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -1992,8 +1992,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9600000000000007,
      "stanceSeconds": 5.03999999999956,
-     "finalJointErrorRad": 0.0048935606989899405,
-     "driftMetres": 0.004276421891337236
+     "finalJointErrorRad": 0.006176208787063486,
+     "driftMetres": 0.004125703316238056
     }
    },
    {
@@ -2003,12 +2003,12 @@
      "headingRad": 5.489508107087028
     },
     "steps": 300,
-    "return": -0.6913157283149414,
+    "return": -0.35038694850542,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01724090232187386,
-    "finalTiltDeg": 0.15140111279653004,
+    "effort": 0.015703502006723425,
+    "finalTiltDeg": 0.09582176197201989,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2016,8 +2016,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9200000000000007,
      "stanceSeconds": 5.07999999999956,
-     "finalJointErrorRad": 0.004637424179618876,
-     "driftMetres": 0.00403031392875351
+     "finalJointErrorRad": 0.006102459626032564,
+     "driftMetres": 0.003859248085525458
     }
    },
    {
@@ -2027,12 +2027,12 @@
      "headingRad": 1.354231889879687
     },
     "steps": 300,
-    "return": -0.6178593006159618,
+    "return": -0.24643257635761895,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016574159873376796,
-    "finalTiltDeg": 0.12440589013305799,
+    "effort": 0.014971707733064606,
+    "finalTiltDeg": 0.06531455233614172,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2040,8 +2040,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8200000000000006,
      "stanceSeconds": 5.179999999999561,
-     "finalJointErrorRad": 0.004302005314678725,
-     "driftMetres": 0.0054770456436424005
+     "finalJointErrorRad": 0.005747144005738447,
+     "driftMetres": 0.005564725278571853
     }
    },
    {
@@ -2051,12 +2051,12 @@
      "headingRad": 1.7687017088170027
     },
     "steps": 300,
-    "return": -1.518608902840252,
+    "return": -1.1794311195747766,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.025280021745773762,
-    "finalTiltDeg": 0.09969225156842652,
+    "effort": 0.023769307697415212,
+    "finalTiltDeg": 0.16301433398058968,
     "stepping": {
      "switchedAtSeconds": 0.7600000000000006,
      "touchdowns": 5
@@ -2064,8 +2064,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.0038955394225067552,
-     "driftMetres": 0.04066732146022441
+     "finalJointErrorRad": 0.007985785006352164,
+     "driftMetres": 0.04109449161977178
     }
    },
    {
@@ -2123,12 +2123,12 @@
      "headingRad": 1.0340842407536297
     },
     "steps": 300,
-    "return": -0.6284453930069388,
+    "return": -0.2592884684752246,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017040800407644812,
-    "finalTiltDeg": 0.13241219468425292,
+    "effort": 0.01542798238727745,
+    "finalTiltDeg": 0.06264393937417939,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2136,8 +2136,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.00423980773151611,
-     "driftMetres": 0.003955757369943185
+     "finalJointErrorRad": 0.0057135249384285824,
+     "driftMetres": 0.003924985142382086
     }
    },
    {
@@ -2171,12 +2171,12 @@
      "headingRad": 5.711326495787562
     },
     "steps": 300,
-    "return": -0.7453372315898423,
+    "return": -0.41192614052911614,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01743940136304543,
-    "finalTiltDeg": 0.13869932174928892,
+    "effort": 0.016014468438507824,
+    "finalTiltDeg": 0.11362738121054945,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2184,8 +2184,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0000000000000007,
      "stanceSeconds": 4.99999999999956,
-     "finalJointErrorRad": 0.004295293675745437,
-     "driftMetres": 0.003387884612763736
+     "finalJointErrorRad": 0.00614419524706078,
+     "driftMetres": 0.003190365114326053
     }
    },
    {
@@ -2195,12 +2195,12 @@
      "headingRad": 4.1262405768366515
     },
     "steps": 300,
-    "return": -2.026193544056656,
+    "return": -1.679789194558966,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.028798523898795884,
-    "finalTiltDeg": 0.11989002682114269,
+    "effort": 0.027244453776559763,
+    "finalTiltDeg": 0.15082706908935295,
     "stepping": {
      "switchedAtSeconds": 0.5800000000000004,
      "touchdowns": 4
@@ -2208,8 +2208,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.380000000000001,
      "stanceSeconds": 4.6199999999995605,
-     "finalJointErrorRad": 0.004737096980111377,
-     "driftMetres": 0.048212511839983395
+     "finalJointErrorRad": 0.007458244646456835,
+     "driftMetres": 0.04861554576233401
     }
    },
    {
@@ -2219,12 +2219,12 @@
      "headingRad": 2.9616394473707244
     },
     "steps": 300,
-    "return": -2.1473063719581296,
+    "return": -1.792727486122092,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03256507410960668,
-    "finalTiltDeg": 0.11157510365695324,
+    "effort": 0.031031859424745855,
+    "finalTiltDeg": 0.16892452734643718,
     "stepping": {
      "switchedAtSeconds": 0.5400000000000004,
      "touchdowns": 4
@@ -2232,8 +2232,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.004727332415967456,
-     "driftMetres": 0.061092222306741155
+     "finalJointErrorRad": 0.007513479387879829,
+     "driftMetres": 0.06147568380272373
     }
    },
    {
@@ -2243,12 +2243,12 @@
      "headingRad": 0.6790920861340562
     },
     "steps": 300,
-    "return": -0.681445465163524,
+    "return": -0.34384080344231704,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01706807841537142,
-    "finalTiltDeg": 0.14209506053804058,
+    "effort": 0.015634228585622932,
+    "finalTiltDeg": 0.09824102118935683,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2256,8 +2256,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9400000000000007,
      "stanceSeconds": 5.059999999999561,
-     "finalJointErrorRad": 0.0043669194662459,
-     "driftMetres": 0.0032202432537593814
+     "finalJointErrorRad": 0.006122236040185192,
+     "driftMetres": 0.0030157789010328293
     }
    },
    {
@@ -2267,12 +2267,12 @@
      "headingRad": 5.839529554268114
     },
     "steps": 300,
-    "return": -0.708424379944877,
+    "return": -0.3025328508865308,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017259720703158014,
-    "finalTiltDeg": 0.11907732894573962,
+    "effort": 0.015564154401634195,
+    "finalTiltDeg": 0.08513312876724682,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2280,8 +2280,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7600000000000006,
      "stanceSeconds": 5.239999999999561,
-     "finalJointErrorRad": 0.0036285641330109364,
-     "driftMetres": 0.0018217163087944346
+     "finalJointErrorRad": 0.005702256020771901,
+     "driftMetres": 0.0016558396536619925
     }
    },
    {
@@ -2291,12 +2291,12 @@
      "headingRad": 2.150048053217221
     },
     "steps": 300,
-    "return": -1.784676868264777,
+    "return": -1.4451146475234953,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02767242561728365,
-    "finalTiltDeg": 0.12588658744741396,
+    "effort": 0.026181893539876985,
+    "finalTiltDeg": 0.14981192174861543,
     "stepping": {
      "switchedAtSeconds": 0.48000000000000037,
      "touchdowns": 5
@@ -2304,8 +2304,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.340000000000001,
      "stanceSeconds": 4.6599999999995605,
-     "finalJointErrorRad": 0.004714077535023176,
-     "driftMetres": 0.04948272629095003
+     "finalJointErrorRad": 0.0070929924946981915,
+     "driftMetres": 0.04985475875525625
     }
    },
    {
@@ -2315,12 +2315,12 @@
      "headingRad": 1.9420047791055024
     },
     "steps": 300,
-    "return": -0.9588191962704824,
+    "return": -0.6130343824847695,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01971628329579278,
-    "finalTiltDeg": 0.11936884480066311,
+    "effort": 0.018204397588485317,
+    "finalTiltDeg": 0.1359622397732636,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -2328,8 +2328,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2400000000000009,
      "stanceSeconds": 4.75999999999956,
-     "finalJointErrorRad": 0.004560798162732249,
-     "driftMetres": 0.03279643101530173
+     "finalJointErrorRad": 0.006600277831766199,
+     "driftMetres": 0.03316367147006385
     }
    },
    {
@@ -2363,12 +2363,12 @@
      "headingRad": 1.948812556162457
     },
     "steps": 300,
-    "return": -0.9732802548218008,
+    "return": -0.627421991479745,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01990309957616789,
-    "finalTiltDeg": 0.12160972384239459,
+    "effort": 0.018402828953354093,
+    "finalTiltDeg": 0.1359478585589459,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -2376,8 +2376,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2400000000000009,
      "stanceSeconds": 4.75999999999956,
-     "finalJointErrorRad": 0.004793859673896561,
-     "driftMetres": 0.03356794486036574
+     "finalJointErrorRad": 0.0065809382332819855,
+     "driftMetres": 0.03393364994827235
     }
    },
    {
@@ -2443,14 +2443,14 @@
    "successRate": 1,
    "falls": 0,
    "limitViolationEpisodes": 0,
-   "meanEffort": 0.03471109727555099,
-   "meanReturn": -1.9355899280284572
+   "meanEffort": 0.03327905809994647,
+   "meanReturn": -1.6036460236364118
   },
   "stepped": 64,
   "handedBack": 64,
   "latestHandBackSeconds": 1.8600000000000014,
-  "maxFinalJointErrorRad": 0.004882094921503377,
-  "maxDriftMetres": 0.3067875075779651,
+  "maxFinalJointErrorRad": 0.009164447674089304,
+  "maxDriftMetres": 0.3072828956834064,
   "outcomes": [
    {
     "seed": 0,
@@ -2459,12 +2459,12 @@
      "headingRad": 0
     },
     "steps": 300,
-    "return": -0.7404979726942094,
+    "return": -0.4099839533587745,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017574787607903267,
-    "finalTiltDeg": 0.12728609338434446,
+    "effort": 0.016137608155563525,
+    "finalTiltDeg": 0.11482923127572203,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2472,8 +2472,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0200000000000007,
      "stanceSeconds": 4.979999999999561,
-     "finalJointErrorRad": 0.004613915963196158,
-     "driftMetres": 0.0027579455235663608
+     "finalJointErrorRad": 0.006142737248895969,
+     "driftMetres": 0.0024668411525246028
     }
    },
    {
@@ -2483,12 +2483,12 @@
      "headingRad": 0.39269908169872414
     },
     "steps": 300,
-    "return": -0.7254786317873179,
+    "return": -0.39230314301835695,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01731018234540566,
-    "finalTiltDeg": 0.12757905620303578,
+    "effort": 0.01589507534146921,
+    "finalTiltDeg": 0.10706843534111166,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2496,8 +2496,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9800000000000008,
      "stanceSeconds": 5.019999999999561,
-     "finalJointErrorRad": 0.004638150943118591,
-     "driftMetres": 0.0027374710427386616
+     "finalJointErrorRad": 0.005969745185857467,
+     "driftMetres": 0.002492526963673296
     }
    },
    {
@@ -2507,12 +2507,12 @@
      "headingRad": 0.7853981633974483
     },
     "steps": 300,
-    "return": -0.7440979120475851,
+    "return": -0.3488109296347832,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01772965606474909,
-    "finalTiltDeg": 0.14085930175065223,
+    "effort": 0.015976672933796666,
+    "finalTiltDeg": 0.07260413457399423,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2520,8 +2520,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.004463410346887353,
-     "driftMetres": 0.003655630419706141
+     "finalJointErrorRad": 0.005746444148996888,
+     "driftMetres": 0.0035161820905557205
     }
    },
    {
@@ -2531,12 +2531,12 @@
      "headingRad": 1.1780972450961724
     },
     "steps": 300,
-    "return": -0.6944438662273892,
+    "return": -0.2851200028394452,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016890558045221094,
-    "finalTiltDeg": 0.09009253832392851,
+    "effort": 0.015170876266978727,
+    "finalTiltDeg": 0.06782481903501147,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2544,8 +2544,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8000000000000006,
      "stanceSeconds": 5.1999999999995605,
-     "finalJointErrorRad": 0.0031471954552140247,
-     "driftMetres": 0.005867324363835421
+     "finalJointErrorRad": 0.005667762720741709,
+     "driftMetres": 0.005903264083489643
     }
    },
    {
@@ -2555,12 +2555,12 @@
      "headingRad": 1.5707963267948966
     },
     "steps": 300,
-    "return": -0.62784348075307,
+    "return": -0.27485962998357755,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.015899702950213087,
-    "finalTiltDeg": 0.11563988405559256,
+    "effort": 0.014381722415073076,
+    "finalTiltDeg": 0.060533234688365474,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2568,8 +2568,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8200000000000006,
      "stanceSeconds": 5.179999999999561,
-     "finalJointErrorRad": 0.004080052475476492,
-     "driftMetres": 0.007434180323629432
+     "finalJointErrorRad": 0.005270743938191658,
+     "driftMetres": 0.007606408999917533
     }
    },
    {
@@ -2579,12 +2579,12 @@
      "headingRad": 1.9634954084936207
     },
     "steps": 300,
-    "return": -0.9534660605522979,
+    "return": -0.6072294285980901,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.019791965114685034,
-    "finalTiltDeg": 0.1281130770331995,
+    "effort": 0.01827678059833564,
+    "finalTiltDeg": 0.12966982338454133,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -2592,8 +2592,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2200000000000009,
      "stanceSeconds": 4.779999999999561,
-     "finalJointErrorRad": 0.004784143401731944,
-     "driftMetres": 0.03255415361321503
+     "finalJointErrorRad": 0.006448307593783453,
+     "driftMetres": 0.03293493786495026
     }
    },
    {
@@ -2603,12 +2603,12 @@
      "headingRad": 2.356194490192345
     },
     "steps": 300,
-    "return": -1.4391676524921517,
+    "return": -1.1008500872482994,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02862306817745289,
-    "finalTiltDeg": 0.1225079036976487,
+    "effort": 0.027116856778388324,
+    "finalTiltDeg": 0.15461206501003436,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -2616,8 +2616,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.340000000000001,
      "stanceSeconds": 4.6599999999995605,
-     "finalJointErrorRad": 0.0045629432545912785,
-     "driftMetres": 0.07074026997376333
+     "finalJointErrorRad": 0.007074045909281401,
+     "driftMetres": 0.07112315954433626
     }
    },
    {
@@ -2627,12 +2627,12 @@
      "headingRad": 2.748893571891069
     },
     "steps": 300,
-    "return": -2.245104660681753,
+    "return": -1.8933568858577414,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04109365579545164,
-    "finalTiltDeg": 0.11463095460545604,
+    "effort": 0.039548389437814926,
+    "finalTiltDeg": 0.17202241664624032,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -2640,8 +2640,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.480000000000001,
      "stanceSeconds": 4.51999999999956,
-     "finalJointErrorRad": 0.004234954311060579,
-     "driftMetres": 0.10456661936498639
+     "finalJointErrorRad": 0.007857447047839083,
+     "driftMetres": 0.10496638977151763
     }
    },
    {
@@ -2651,12 +2651,12 @@
      "headingRad": 3.141592653589793
     },
     "steps": 300,
-    "return": -3.9602240560497863,
+    "return": -3.643616765922727,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.057880828193625625,
-    "finalTiltDeg": 0.08343695429335103,
+    "effort": 0.056519580779296884,
+    "finalTiltDeg": 0.15788482068111476,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -2664,8 +2664,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.0035253290994321507,
-     "driftMetres": 0.14262376304832233
+     "finalJointErrorRad": 0.008384012965234167,
+     "driftMetres": 0.14305213164821193
     }
    },
    {
@@ -2675,12 +2675,12 @@
      "headingRad": 3.5342917352885173
     },
     "steps": 300,
-    "return": -2.7407342626992937,
+    "return": -2.4263337498546313,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.05058427015426192,
-    "finalTiltDeg": 0.08924252430018005,
+    "effort": 0.04923742781600047,
+    "finalTiltDeg": 0.15334154577084483,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -2688,8 +2688,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.480000000000001,
      "stanceSeconds": 4.51999999999956,
-     "finalJointErrorRad": 0.003628155291569124,
-     "driftMetres": 0.13347944048156987
+     "finalJointErrorRad": 0.008150340332320871,
+     "driftMetres": 0.13389894768072552
     }
    },
    {
@@ -2699,12 +2699,12 @@
      "headingRad": 3.9269908169872414
     },
     "steps": 300,
-    "return": -1.705606071086118,
+    "return": -1.375058011709017,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03424303597355675,
-    "finalTiltDeg": 0.1078450956571989,
+    "effort": 0.03277884678252749,
+    "finalTiltDeg": 0.15342055576704802,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -2712,8 +2712,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.380000000000001,
      "stanceSeconds": 4.6199999999995605,
-     "finalJointErrorRad": 0.00379088859541421,
-     "driftMetres": 0.08305606355930427
+     "finalJointErrorRad": 0.007355901843654089,
+     "driftMetres": 0.08348210778131995
     }
    },
    {
@@ -2723,12 +2723,12 @@
      "headingRad": 4.319689898685965
     },
     "steps": 300,
-    "return": -1.3284652342375092,
+    "return": -0.982930980802752,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.021513861002468992,
-    "finalTiltDeg": 0.12739224817323533,
+    "effort": 0.019982930714580686,
+    "finalTiltDeg": 0.1385405515455321,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -2736,8 +2736,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2400000000000009,
      "stanceSeconds": 4.75999999999956,
-     "finalJointErrorRad": 0.00398685985356928,
-     "driftMetres": 0.03442651604158741
+     "finalJointErrorRad": 0.006487991570939988,
+     "driftMetres": 0.034817952662068934
     }
    },
    {
@@ -2747,12 +2747,12 @@
      "headingRad": 4.71238898038469
     },
     "steps": 300,
-    "return": -0.6429692392232488,
+    "return": -0.2869159108046803,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01586718093482153,
-    "finalTiltDeg": 0.09780188043177909,
+    "effort": 0.014342250428163474,
+    "finalTiltDeg": 0.06556756811564549,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2760,8 +2760,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8400000000000006,
      "stanceSeconds": 5.1599999999995605,
-     "finalJointErrorRad": 0.00359509019357096,
-     "driftMetres": 0.007103666496111408
+     "finalJointErrorRad": 0.005437272489512424,
+     "driftMetres": 0.007127859409025658
     }
    },
    {
@@ -2771,12 +2771,12 @@
      "headingRad": 5.105088062083414
     },
     "steps": 300,
-    "return": -0.6882708000062446,
+    "return": -0.28724183163687045,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016905892691387703,
-    "finalTiltDeg": 0.10395988771384679,
+    "effort": 0.01523152581987701,
+    "finalTiltDeg": 0.05573420549071477,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2784,8 +2784,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.7800000000000006,
      "stanceSeconds": 5.219999999999561,
-     "finalJointErrorRad": 0.00346786669752297,
-     "driftMetres": 0.005638929646377531
+     "finalJointErrorRad": 0.005613280563255552,
+     "driftMetres": 0.005571081146913749
     }
    },
    {
@@ -2795,12 +2795,12 @@
      "headingRad": 5.497787143782138
     },
     "steps": 300,
-    "return": -0.6928892917254461,
+    "return": -0.33465049881741366,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017173394592890443,
-    "finalTiltDeg": 0.14389864431975857,
+    "effort": 0.01562808626912132,
+    "finalTiltDeg": 0.10066289203286967,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2808,8 +2808,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9000000000000007,
      "stanceSeconds": 5.099999999999561,
-     "finalJointErrorRad": 0.0044312344579757745,
-     "driftMetres": 0.003586919328204838
+     "finalJointErrorRad": 0.006153103358768508,
+     "driftMetres": 0.003435237370556436
     }
    },
    {
@@ -2819,12 +2819,12 @@
      "headingRad": 5.890486225480862
     },
     "steps": 300,
-    "return": -0.7437401931702087,
+    "return": -0.3905799606012862,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017547309252960417,
-    "finalTiltDeg": 0.13524195527642202,
+    "effort": 0.016054860138258097,
+    "finalTiltDeg": 0.10995803708438866,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2832,8 +2832,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9400000000000007,
      "stanceSeconds": 5.059999999999561,
-     "finalJointErrorRad": 0.0043320706149128085,
-     "driftMetres": 0.002705338515826879
+     "finalJointErrorRad": 0.006086366174652191,
+     "driftMetres": 0.002475609825411674
     }
    },
    {
@@ -2843,12 +2843,12 @@
      "headingRad": 0
     },
     "steps": 300,
-    "return": -1.482736945950703,
+    "return": -1.1989516732799015,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02711736103828358,
-    "finalTiltDeg": 0.08114284448582662,
+    "effort": 0.025902753777829742,
+    "finalTiltDeg": 0.14864728269627295,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 3
@@ -2856,8 +2856,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.440000000000001,
      "stanceSeconds": 4.55999999999956,
-     "finalJointErrorRad": 0.00409837136736757,
-     "driftMetres": 0.02909937496927821
+     "finalJointErrorRad": 0.007614547930698601,
+     "driftMetres": 0.028761224358670564
     }
    },
    {
@@ -2867,12 +2867,12 @@
      "headingRad": 0.39269908169872414
     },
     "steps": 300,
-    "return": -0.8547605504597993,
+    "return": -0.5640497561585295,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.018616645360676018,
-    "finalTiltDeg": 0.10774372151665654,
+    "effort": 0.01741698079066079,
+    "finalTiltDeg": 0.14543266007653363,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -2880,8 +2880,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.300000000000001,
      "stanceSeconds": 4.6999999999995605,
-     "finalJointErrorRad": 0.004656774793458385,
-     "driftMetres": 0.003439346827199076
+     "finalJointErrorRad": 0.006884332973611906,
+     "driftMetres": 0.003088017188715758
     }
    },
    {
@@ -2891,12 +2891,12 @@
      "headingRad": 0.7853981633974483
     },
     "steps": 300,
-    "return": -0.682003154151538,
+    "return": -0.38540603914129756,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017178556842126415,
-    "finalTiltDeg": 0.15019142659114343,
+    "effort": 0.015876327492435418,
+    "finalTiltDeg": 0.0978028157536982,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2904,8 +2904,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0200000000000007,
      "stanceSeconds": 4.979999999999561,
-     "finalJointErrorRad": 0.004359941117120791,
-     "driftMetres": 0.0045781205222247415
+     "finalJointErrorRad": 0.006151860861519698,
+     "driftMetres": 0.004417773884428532
     }
    },
    {
@@ -2915,12 +2915,12 @@
      "headingRad": 1.1780972450961724
     },
     "steps": 300,
-    "return": -0.8486067202467422,
+    "return": -0.3658397297052694,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017093996013582916,
-    "finalTiltDeg": 0.004118975101878183,
+    "effort": 0.015290257721698905,
+    "finalTiltDeg": 0.07899320794041904,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2928,8 +2928,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.8200000000000006,
      "stanceSeconds": 5.179999999999561,
-     "finalJointErrorRad": 0.0033993069822962907,
-     "driftMetres": 0.006894106372975233
+     "finalJointErrorRad": 0.005797860998446536,
+     "driftMetres": 0.007019854301149067
     }
    },
    {
@@ -2939,12 +2939,12 @@
      "headingRad": 1.5707963267948966
     },
     "steps": 300,
-    "return": -0.744263235550761,
+    "return": -0.36175727049388484,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016509483599980116,
-    "finalTiltDeg": 0.11700458423700029,
+    "effort": 0.014867185841257072,
+    "finalTiltDeg": 0.08085503591101428,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -2952,8 +2952,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9600000000000007,
      "stanceSeconds": 5.03999999999956,
-     "finalJointErrorRad": 0.004265230816031806,
-     "driftMetres": 0.008641803760495302
+     "finalJointErrorRad": 0.005894078993154361,
+     "driftMetres": 0.008841457805236798
     }
    },
    {
@@ -2963,12 +2963,12 @@
      "headingRad": 1.9634954084936207
     },
     "steps": 300,
-    "return": -1.069372598011276,
+    "return": -0.7315662633398393,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.021418612347720013,
-    "finalTiltDeg": 0.12457706600457306,
+    "effort": 0.01992296231041768,
+    "finalTiltDeg": 0.13486294081960423,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -2976,8 +2976,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.280000000000001,
      "stanceSeconds": 4.71999999999956,
-     "finalJointErrorRad": 0.004511220961414986,
-     "driftMetres": 0.043570261408078695
+     "finalJointErrorRad": 0.006856812107198684,
+     "driftMetres": 0.04395970168442705
     }
    },
    {
@@ -2987,12 +2987,12 @@
      "headingRad": 2.356194490192345
     },
     "steps": 300,
-    "return": -1.851980769885952,
+    "return": -1.5016901461311545,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.035453519067111736,
-    "finalTiltDeg": 0.10641699448605804,
+    "effort": 0.033925035210374495,
+    "finalTiltDeg": 0.16407704404624507,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3000,8 +3000,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.400000000000001,
      "stanceSeconds": 4.59999999999956,
-     "finalJointErrorRad": 0.004686555432113049,
-     "driftMetres": 0.09515703905093581
+     "finalJointErrorRad": 0.007514928543440713,
+     "driftMetres": 0.095547333284857
     }
    },
    {
@@ -3011,12 +3011,12 @@
      "headingRad": 2.748893571891069
     },
     "steps": 300,
-    "return": -2.5054262661920426,
+    "return": -2.161264284481747,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04801440848937452,
-    "finalTiltDeg": 0.11315608695959613,
+    "effort": 0.04644518473676769,
+    "finalTiltDeg": 0.16648144386331204,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3024,8 +3024,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.004852740188733384,
-     "driftMetres": 0.13329333636717824
+     "finalJointErrorRad": 0.008065006581883805,
+     "driftMetres": 0.1337552322167899
     }
    },
    {
@@ -3035,12 +3035,12 @@
      "headingRad": 3.141592653589793
     },
     "steps": 300,
-    "return": -5.209803836851727,
+    "return": -4.869581045328692,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.07453325611643381,
-    "finalTiltDeg": 0.09258815465767475,
+    "effort": 0.07305395852019943,
+    "finalTiltDeg": 0.17449286468891484,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3048,8 +3048,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6200000000000012,
      "stanceSeconds": 4.37999999999956,
-     "finalJointErrorRad": 0.004773429374578364,
-     "driftMetres": 0.18279725436130323
+     "finalJointErrorRad": 0.008533445532254547,
+     "driftMetres": 0.18323382261038584
     }
    },
    {
@@ -3059,12 +3059,12 @@
      "headingRad": 3.5342917352885173
     },
     "steps": 300,
-    "return": -3.958733781084441,
+    "return": -3.6073121452367336,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0672474133903425,
-    "finalTiltDeg": 0.08601697921425419,
+    "effort": 0.06572124472044186,
+    "finalTiltDeg": 0.17641204029306531,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3072,8 +3072,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6000000000000012,
      "stanceSeconds": 4.39999999999956,
-     "finalJointErrorRad": 0.004882094921503377,
-     "driftMetres": 0.17652552937203908
+     "finalJointErrorRad": 0.00842261967796576,
+     "driftMetres": 0.176938397940692
     }
    },
    {
@@ -3083,12 +3083,12 @@
      "headingRad": 3.9269908169872414
     },
     "steps": 300,
-    "return": -1.8955924833041424,
+    "return": -1.5705503857423173,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.038134111114743144,
-    "finalTiltDeg": 0.10441053172699417,
+    "effort": 0.03672078940049633,
+    "finalTiltDeg": 0.15079560599982747,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3096,8 +3096,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.400000000000001,
      "stanceSeconds": 4.59999999999956,
-     "finalJointErrorRad": 0.0037360584911372285,
-     "driftMetres": 0.10201296913557671
+     "finalJointErrorRad": 0.007465687088913708,
+     "driftMetres": 0.10241287818497045
     }
    },
    {
@@ -3107,12 +3107,12 @@
      "headingRad": 4.319689898685965
     },
     "steps": 300,
-    "return": -1.3099170016556103,
+    "return": -0.9520808277147857,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.022819397720910826,
-    "finalTiltDeg": 0.1176377729100861,
+    "effort": 0.021289117419791243,
+    "finalTiltDeg": 0.15039731002600484,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -3120,8 +3120,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2400000000000009,
      "stanceSeconds": 4.75999999999956,
-     "finalJointErrorRad": 0.004357924730928775,
-     "driftMetres": 0.043426619233592756
+     "finalJointErrorRad": 0.006644041064355122,
+     "driftMetres": 0.04377251939367578
     }
    },
    {
@@ -3131,12 +3131,12 @@
      "headingRad": 4.71238898038469
     },
     "steps": 300,
-    "return": -0.7718590916797092,
+    "return": -0.3852824908977096,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01641038027614174,
-    "finalTiltDeg": 0.10541989180561587,
+    "effort": 0.014761743831711242,
+    "finalTiltDeg": 0.09116827327933308,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3144,8 +3144,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9600000000000007,
      "stanceSeconds": 5.03999999999956,
-     "finalJointErrorRad": 0.003668135063935485,
-     "driftMetres": 0.008147698754092832
+     "finalJointErrorRad": 0.006006133643079115,
+     "driftMetres": 0.00820636532024899
     }
    },
    {
@@ -3155,12 +3155,12 @@
      "headingRad": 5.105088062083414
     },
     "steps": 300,
-    "return": -0.7644178719589204,
+    "return": -0.3597845004963332,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0171216423887315,
-    "finalTiltDeg": 0.10294604812352698,
+    "effort": 0.015454067615832831,
+    "finalTiltDeg": 0.0733346208660287,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3168,8 +3168,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9000000000000007,
      "stanceSeconds": 5.099999999999561,
-     "finalJointErrorRad": 0.0036942708021248105,
-     "driftMetres": 0.006605752509733573
+     "finalJointErrorRad": 0.006000268177414947,
+     "driftMetres": 0.006508498399974173
     }
    },
    {
@@ -3179,12 +3179,12 @@
      "headingRad": 5.497787143782138
     },
     "steps": 300,
-    "return": -0.6969407546179226,
+    "return": -0.39192715230524644,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017135910479666894,
-    "finalTiltDeg": 0.1431612002072624,
+    "effort": 0.01579300112497316,
+    "finalTiltDeg": 0.09977065305110876,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3192,8 +3192,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9800000000000008,
      "stanceSeconds": 5.019999999999561,
-     "finalJointErrorRad": 0.0045567527672626396,
-     "driftMetres": 0.004754597738703711
+     "finalJointErrorRad": 0.0061234695955019736,
+     "driftMetres": 0.004581402830209051
     }
    },
    {
@@ -3203,12 +3203,12 @@
      "headingRad": 5.890486225480862
     },
     "steps": 300,
-    "return": -0.8226982652989518,
+    "return": -0.528291458735276,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.018459350168627906,
-    "finalTiltDeg": 0.1074617305268054,
+    "effort": 0.017196284452378547,
+    "finalTiltDeg": 0.14536367057528096,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 0
@@ -3216,8 +3216,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.260000000000001,
      "stanceSeconds": 4.739999999999561,
-     "finalJointErrorRad": 0.004496927487247171,
-     "driftMetres": 0.0038271830152316597
+     "finalJointErrorRad": 0.006870965414812469,
+     "driftMetres": 0.003545166216172613
     }
    },
    {
@@ -3227,12 +3227,12 @@
      "headingRad": 0
     },
     "steps": 300,
-    "return": -2.068288184130921,
+    "return": -1.8138078091853127,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03930119606179812,
-    "finalTiltDeg": 0.054621457818167594,
+    "effort": 0.0382510450755924,
+    "finalTiltDeg": 0.16079481933784792,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3240,8 +3240,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5600000000000012,
      "stanceSeconds": 4.43999999999956,
-     "finalJointErrorRad": 0.0032613663869437426,
-     "driftMetres": 0.06405563995923384
+     "finalJointErrorRad": 0.007977215299481366,
+     "driftMetres": 0.06364756039484283
     }
    },
    {
@@ -3251,12 +3251,12 @@
      "headingRad": 0.39269908169872414
     },
     "steps": 300,
-    "return": -1.651513742754623,
+    "return": -1.3947743624877569,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03014353922000377,
-    "finalTiltDeg": 0.08152770644509402,
+    "effort": 0.029080310989552216,
+    "finalTiltDeg": 0.15061677965181017,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 3
@@ -3264,8 +3264,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.420000000000001,
      "stanceSeconds": 4.57999999999956,
-     "finalJointErrorRad": 0.003481488084836837,
-     "driftMetres": 0.03813315163914292
+     "finalJointErrorRad": 0.006755979973744886,
+     "driftMetres": 0.03776895982212272
     }
    },
    {
@@ -3275,12 +3275,12 @@
      "headingRad": 0.7853981633974483
     },
     "steps": 300,
-    "return": -0.7660973323238501,
+    "return": -0.5086250993213813,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017963521362607773,
-    "finalTiltDeg": 0.10651664759544123,
+    "effort": 0.01688384554949769,
+    "finalTiltDeg": 0.11324071321920395,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3288,8 +3288,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.2200000000000009,
      "stanceSeconds": 4.779999999999561,
-     "finalJointErrorRad": 0.003805787934431537,
-     "driftMetres": 0.0054441580189290234
+     "finalJointErrorRad": 0.006243055817859,
+     "driftMetres": 0.00522925421152954
     }
    },
    {
@@ -3299,12 +3299,12 @@
      "headingRad": 1.1780972450961724
     },
     "steps": 300,
-    "return": -0.7588516534347952,
+    "return": -0.4212221987660558,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016782937792962152,
-    "finalTiltDeg": 0.12668857495622163,
+    "effort": 0.01531793198482046,
+    "finalTiltDeg": 0.07900536522228555,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3312,8 +3312,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0200000000000007,
      "stanceSeconds": 4.979999999999561,
-     "finalJointErrorRad": 0.004352520986662278,
-     "driftMetres": 0.0076884308924602485
+     "finalJointErrorRad": 0.006108184084530122,
+     "driftMetres": 0.007690559797056299
     }
    },
    {
@@ -3323,12 +3323,12 @@
      "headingRad": 1.5707963267948966
     },
     "steps": 300,
-    "return": -0.7967322946690031,
+    "return": -0.44425071143351813,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016360851443558942,
-    "finalTiltDeg": 0.13650179479578006,
+    "effort": 0.014851055615726375,
+    "finalTiltDeg": 0.07620059429039101,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 2
@@ -3336,8 +3336,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9600000000000007,
      "stanceSeconds": 5.03999999999956,
-     "finalJointErrorRad": 0.004628815717924839,
-     "driftMetres": 0.010517102148397156
+     "finalJointErrorRad": 0.0060280739538395856,
+     "driftMetres": 0.010702280131434504
     }
    },
    {
@@ -3347,12 +3347,12 @@
      "headingRad": 1.9634954084936207
     },
     "steps": 300,
-    "return": -1.489965770847688,
+    "return": -1.1561545581300758,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.025368915009312744,
-    "finalTiltDeg": 0.11677517801389477,
+    "effort": 0.023882247848782498,
+    "finalTiltDeg": 0.13796791817311008,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3360,8 +3360,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.340000000000001,
      "stanceSeconds": 4.6599999999995605,
-     "finalJointErrorRad": 0.004517826666764924,
-     "driftMetres": 0.06409034338059309
+     "finalJointErrorRad": 0.007134015060907162,
+     "driftMetres": 0.06449396103824383
     }
    },
    {
@@ -3371,12 +3371,12 @@
      "headingRad": 2.356194490192345
     },
     "steps": 300,
-    "return": -2.3229336390296638,
+    "return": -1.9814568739917946,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04349252431510446,
-    "finalTiltDeg": 0.10537948911096057,
+    "effort": 0.04195682511895443,
+    "finalTiltDeg": 0.16901270344814823,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3384,8 +3384,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5200000000000011,
      "stanceSeconds": 4.47999999999956,
-     "finalJointErrorRad": 0.0038531356105283576,
-     "driftMetres": 0.12501509940607092
+     "finalJointErrorRad": 0.007966877763725067,
+     "driftMetres": 0.12544391277653613
     }
    },
    {
@@ -3395,12 +3395,12 @@
      "headingRad": 2.748893571891069
     },
     "steps": 300,
-    "return": -3.2569190493236895,
+    "return": -2.943180528896182,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.06279117264485291,
-    "finalTiltDeg": 0.09192855708764786,
+    "effort": 0.06142245221852182,
+    "finalTiltDeg": 0.15998810461606555,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3408,8 +3408,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5600000000000012,
      "stanceSeconds": 4.43999999999956,
-     "finalJointErrorRad": 0.0038401206689877565,
-     "driftMetres": 0.1792182860874404
+     "finalJointErrorRad": 0.008438721329519727,
+     "driftMetres": 0.17968670127293263
     }
    },
    {
@@ -3419,12 +3419,12 @@
      "headingRad": 3.141592653589793
     },
     "steps": 300,
-    "return": -7.3347487548545445,
+    "return": -7.007926123618438,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.10522334862866002,
-    "finalTiltDeg": 0.06743506785093184,
+    "effort": 0.10377377146003573,
+    "finalTiltDeg": 0.17178385929200832,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 7
@@ -3432,8 +3432,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.7600000000000013,
      "stanceSeconds": 4.23999999999956,
-     "finalJointErrorRad": 0.003894605730107137,
-     "driftMetres": 0.25171698358478006
+     "finalJointErrorRad": 0.009096444018306893,
+     "driftMetres": 0.2521991875189121
     }
    },
    {
@@ -3443,12 +3443,12 @@
      "headingRad": 3.5342917352885173
     },
     "steps": 300,
-    "return": -5.5988765979585144,
+    "return": -5.283691024535961,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0927884572138099,
-    "finalTiltDeg": 0.06584891795329856,
+    "effort": 0.09140584498962588,
+    "finalTiltDeg": 0.16996442886639487,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 7
@@ -3456,8 +3456,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.7200000000000013,
      "stanceSeconds": 4.27999999999956,
-     "finalJointErrorRad": 0.0035601018087241254,
-     "driftMetres": 0.24110872583624526
+     "finalJointErrorRad": 0.008912351791188877,
+     "driftMetres": 0.24160583524394383
     }
    },
    {
@@ -3467,12 +3467,12 @@
      "headingRad": 3.9269908169872414
     },
     "steps": 300,
-    "return": -2.365057454420439,
+    "return": -2.0488543971625077,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.04577479540988177,
-    "finalTiltDeg": 0.08918586460289406,
+    "effort": 0.04442301507663815,
+    "finalTiltDeg": 0.15519122904322613,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3480,8 +3480,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.0035918661592517775,
-     "driftMetres": 0.1300253002994741
+     "finalJointErrorRad": 0.008058845457592279,
+     "driftMetres": 0.13044684929278028
     }
    },
    {
@@ -3491,12 +3491,12 @@
      "headingRad": 4.319689898685965
     },
     "steps": 300,
-    "return": -1.6348479385423769,
+    "return": -1.2835698363875114,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.02656685650508756,
-    "finalTiltDeg": 0.12046283358799209,
+    "effort": 0.025078366052751905,
+    "finalTiltDeg": 0.15585233829103284,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -3504,8 +3504,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.300000000000001,
      "stanceSeconds": 4.6999999999995605,
-     "finalJointErrorRad": 0.00433845620355211,
-     "driftMetres": 0.05937652218666448
+     "finalJointErrorRad": 0.006807614584222077,
+     "driftMetres": 0.059736215249373927
     }
    },
    {
@@ -3515,12 +3515,12 @@
      "headingRad": 4.71238898038469
     },
     "steps": 300,
-    "return": -0.899561254582441,
+    "return": -0.5170039368012586,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016432442292935442,
-    "finalTiltDeg": 0.11247332372836848,
+    "effort": 0.014765795814785262,
+    "finalTiltDeg": 0.08937944434516612,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 2
@@ -3528,8 +3528,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9600000000000007,
      "stanceSeconds": 5.03999999999956,
-     "finalJointErrorRad": 0.0040081941170907465,
-     "driftMetres": 0.009675946809614821
+     "finalJointErrorRad": 0.005968924529090536,
+     "driftMetres": 0.009782074052065487
     }
    },
    {
@@ -3539,12 +3539,12 @@
      "headingRad": 5.105088062083414
     },
     "steps": 300,
-    "return": -0.7955415643436308,
+    "return": -0.44401229732116576,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01708781585171629,
-    "finalTiltDeg": 0.14390481472336683,
+    "effort": 0.015597240530519946,
+    "finalTiltDeg": 0.0803686540563847,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3552,8 +3552,8 @@
     "handBack": {
      "handedBackAtSeconds": 0.9800000000000008,
      "stanceSeconds": 5.019999999999561,
-     "finalJointErrorRad": 0.004735377165294041,
-     "driftMetres": 0.006998019430504988
+     "finalJointErrorRad": 0.00609132528375983,
+     "driftMetres": 0.006879705797960662
     }
    },
    {
@@ -3563,12 +3563,12 @@
      "headingRad": 5.497787143782138
     },
     "steps": 300,
-    "return": -0.7690462004451559,
+    "return": -0.4946496592951831,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01754113903591621,
-    "finalTiltDeg": 0.1198755255761609,
+    "effort": 0.016361461950559895,
+    "finalTiltDeg": 0.11024608385094622,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3576,8 +3576,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.1200000000000008,
      "stanceSeconds": 4.87999999999956,
-     "finalJointErrorRad": 0.003601498361356148,
-     "driftMetres": 0.006114684046937968
+     "finalJointErrorRad": 0.006254299162309351,
+     "driftMetres": 0.0059121662216857045
     }
    },
    {
@@ -3587,12 +3587,12 @@
      "headingRad": 5.890486225480862
     },
     "steps": 300,
-    "return": -2.0379020360052857,
+    "return": -1.7647973456506372,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.031536790820614495,
-    "finalTiltDeg": 0.06885279166555147,
+    "effort": 0.030371047608411056,
+    "finalTiltDeg": 0.1584148404757246,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -3600,8 +3600,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.0035034722711128063,
-     "driftMetres": 0.043238903320387954
+     "finalJointErrorRad": 0.007617049225247752,
+     "driftMetres": 0.042874698523741296
     }
    },
    {
@@ -3611,12 +3611,12 @@
      "headingRad": 0
     },
     "steps": 300,
-    "return": -2.808692285786081,
+    "return": -2.5334185709784753,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.05432502739586551,
-    "finalTiltDeg": 0.040392076452683584,
+    "effort": 0.05313142981296374,
+    "finalTiltDeg": 0.1688003905923114,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 7
@@ -3624,8 +3624,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6800000000000013,
      "stanceSeconds": 4.31999999999956,
-     "finalJointErrorRad": 0.0032144191852013226,
-     "driftMetres": 0.11164097732030409
+     "finalJointErrorRad": 0.008586019578217585,
+     "driftMetres": 0.11118828242402863
     }
    },
    {
@@ -3635,12 +3635,12 @@
      "headingRad": 0.39269908169872414
     },
     "steps": 300,
-    "return": -1.777914762085652,
+    "return": -1.503185250542025,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.036177340691794575,
-    "finalTiltDeg": 0.07615988354380757,
+    "effort": 0.03498793077436989,
+    "finalTiltDeg": 0.16638702923467802,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3648,8 +3648,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5400000000000011,
      "stanceSeconds": 4.45999999999956,
-     "finalJointErrorRad": 0.003448032435145909,
-     "driftMetres": 0.060418312674855305
+     "finalJointErrorRad": 0.00785245549026603,
+     "driftMetres": 0.06000203936547188
     }
    },
    {
@@ -3659,12 +3659,12 @@
      "headingRad": 0.7853981633974483
     },
     "steps": 300,
-    "return": -1.2711833977181783,
+    "return": -0.9990295695380722,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.0249507673036968,
-    "finalTiltDeg": 0.08597441648955562,
+    "effort": 0.02377724492758512,
+    "finalTiltDeg": 0.15233662799721873,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 4
@@ -3672,8 +3672,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.0034583324828939,
-     "driftMetres": 0.023652115258388683
+     "finalJointErrorRad": 0.007272310977672336,
+     "driftMetres": 0.0232614250582549
     }
    },
    {
@@ -3683,12 +3683,12 @@
      "headingRad": 1.1780972450961724
     },
     "steps": 300,
-    "return": -0.9313589401283852,
+    "return": -0.6041315976957184,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.017293212630845687,
-    "finalTiltDeg": 0.13588348431807382,
+    "effort": 0.015886947026089802,
+    "finalTiltDeg": 0.09455940833701024,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3696,8 +3696,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.1000000000000008,
      "stanceSeconds": 4.899999999999561,
-     "finalJointErrorRad": 0.004747757870584235,
-     "driftMetres": 0.00781400571543891
+     "finalJointErrorRad": 0.006326944272746882,
+     "driftMetres": 0.0077440983208124274
     }
    },
    {
@@ -3707,12 +3707,12 @@
      "headingRad": 1.5707963267948966
     },
     "steps": 300,
-    "return": -1.0696999306533732,
+    "return": -0.7240867640619267,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016738506255233515,
-    "finalTiltDeg": 0.13588979437305768,
+    "effort": 0.015246218159075982,
+    "finalTiltDeg": 0.09155027369480884,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 2
@@ -3720,8 +3720,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0600000000000007,
      "stanceSeconds": 4.939999999999561,
-     "finalJointErrorRad": 0.004699565693767838,
-     "driftMetres": 0.010436682592328972
+     "finalJointErrorRad": 0.006254955771145099,
+     "driftMetres": 0.010696137150924444
     }
    },
    {
@@ -3731,12 +3731,12 @@
      "headingRad": 1.9634954084936207
     },
     "steps": 300,
-    "return": -2.51003378147095,
+    "return": -2.1579737208012286,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.03273832935816497,
-    "finalTiltDeg": 0.10933525612358881,
+    "effort": 0.031192465926642866,
+    "finalTiltDeg": 0.16603918182242977,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3744,8 +3744,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.440000000000001,
      "stanceSeconds": 4.55999999999956,
-     "finalJointErrorRad": 0.004701337923563642,
-     "driftMetres": 0.09302715954159556
+     "finalJointErrorRad": 0.007708570274015614,
+     "driftMetres": 0.09342296516994221
     }
    },
    {
@@ -3755,12 +3755,12 @@
      "headingRad": 2.356194490192345
     },
     "steps": 300,
-    "return": -3.5192580917877314,
+    "return": -3.2035564054286585,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.059581482837338495,
-    "finalTiltDeg": 0.0835815576017606,
+    "effort": 0.05821968341767059,
+    "finalTiltDeg": 0.16289123763912808,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3768,8 +3768,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5800000000000012,
      "stanceSeconds": 4.41999999999956,
-     "finalJointErrorRad": 0.0036112572866339177,
-     "driftMetres": 0.17769627711620492
+     "finalJointErrorRad": 0.008608956077039154,
+     "driftMetres": 0.17815314990710196
     }
    },
    {
@@ -3779,12 +3779,12 @@
      "headingRad": 2.748893571891069
     },
     "steps": 300,
-    "return": -3.7762371729088735,
+    "return": -3.450562239316636,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.07340175223414619,
-    "finalTiltDeg": 0.08333595887719428,
+    "effort": 0.07196115085222166,
+    "finalTiltDeg": 0.16673730217174654,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 7
@@ -3792,8 +3792,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.6600000000000013,
      "stanceSeconds": 4.33999999999956,
-     "finalJointErrorRad": 0.0045866263025671206,
-     "driftMetres": 0.2090153233106956
+     "finalJointErrorRad": 0.008841420491410568,
+     "driftMetres": 0.20949729463169217
     }
    },
    {
@@ -3803,12 +3803,12 @@
      "headingRad": 3.141592653589793
     },
     "steps": 300,
-    "return": -8.492054647249068,
+    "return": -8.167256773297234,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.1327370339521387,
-    "finalTiltDeg": 0.05974387362729447,
+    "effort": 0.13129265859283487,
+    "finalTiltDeg": 0.16868124632993112,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 8
@@ -3816,8 +3816,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.8600000000000014,
      "stanceSeconds": 4.13999999999956,
-     "finalJointErrorRad": 0.004372176988030385,
-     "driftMetres": 0.3067875075779651
+     "finalJointErrorRad": 0.009092444326721183,
+     "driftMetres": 0.3072828956834064
     }
    },
    {
@@ -3827,12 +3827,12 @@
      "headingRad": 3.5342917352885173
     },
     "steps": 300,
-    "return": -6.403806042278932,
+    "return": -6.079612937183749,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.1077452080122175,
-    "finalTiltDeg": 0.0657692374767775,
+    "effort": 0.10629518105185969,
+    "finalTiltDeg": 0.16575119247768463,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 8
@@ -3840,8 +3840,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.8200000000000014,
      "stanceSeconds": 4.17999999999956,
-     "finalJointErrorRad": 0.004442801065934976,
-     "driftMetres": 0.27772604868528933
+     "finalJointErrorRad": 0.009164447674089304,
+     "driftMetres": 0.2782231415095512
     }
    },
    {
@@ -3851,12 +3851,12 @@
      "headingRad": 3.9269908169872414
     },
     "steps": 300,
-    "return": -3.2172815453566472,
+    "return": -2.891664537449086,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.05661024558052048,
-    "finalTiltDeg": 0.1005266012813717,
+    "effort": 0.05518721046857498,
+    "finalTiltDeg": 0.1690897722611005,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 6
@@ -3864,8 +3864,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.5600000000000012,
      "stanceSeconds": 4.43999999999956,
-     "finalJointErrorRad": 0.004464013817855994,
-     "driftMetres": 0.16392954681800675
+     "finalJointErrorRad": 0.008426217565592142,
+     "driftMetres": 0.1643561878331811
     }
    },
    {
@@ -3875,12 +3875,12 @@
      "headingRad": 4.319689898685965
     },
     "steps": 300,
-    "return": -2.4039335826645276,
+    "return": -2.0597544856036194,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.033462257178689093,
-    "finalTiltDeg": 0.11686790197800058,
+    "effort": 0.03192969525349729,
+    "finalTiltDeg": 0.16780001462748725,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3888,8 +3888,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.460000000000001,
      "stanceSeconds": 4.53999999999956,
-     "finalJointErrorRad": 0.004386327003714663,
-     "driftMetres": 0.08904173457087151
+     "finalJointErrorRad": 0.007598637892028193,
+     "driftMetres": 0.08944491662449762
     }
    },
    {
@@ -3899,12 +3899,12 @@
      "headingRad": 4.71238898038469
     },
     "steps": 300,
-    "return": -1.1485203398651789,
+    "return": -0.7835564448633798,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.016860526114744465,
-    "finalTiltDeg": 0.12911936384214026,
+    "effort": 0.01527916773377541,
+    "finalTiltDeg": 0.11094357911970605,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 2
@@ -3912,8 +3912,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0600000000000007,
      "stanceSeconds": 4.939999999999561,
-     "finalJointErrorRad": 0.004347138045406762,
-     "driftMetres": 0.011592803160511596
+     "finalJointErrorRad": 0.006402726684550553,
+     "driftMetres": 0.01175827747745562
     }
    },
    {
@@ -3923,12 +3923,12 @@
      "headingRad": 5.105088062083414
     },
     "steps": 300,
-    "return": -0.9363010915973989,
+    "return": -0.6161315931657269,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.01726681416952641,
-    "finalTiltDeg": 0.1429684328142876,
+    "effort": 0.01592889361951843,
+    "finalTiltDeg": 0.09090705212045443,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3936,8 +3936,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.0600000000000007,
      "stanceSeconds": 4.939999999999561,
-     "finalJointErrorRad": 0.00475533750886481,
-     "driftMetres": 0.007328429596460223
+     "finalJointErrorRad": 0.006261498760289308,
+     "driftMetres": 0.007146535664685121
     }
    },
    {
@@ -3947,12 +3947,12 @@
      "headingRad": 5.497787143782138
     },
     "steps": 300,
-    "return": -1.086213871922842,
+    "return": -0.8146853709543487,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.020785433658082882,
-    "finalTiltDeg": 0.06462658326492252,
+    "effort": 0.019597608035067157,
+    "finalTiltDeg": 0.1582040043495751,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 1
@@ -3960,8 +3960,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.500000000000001,
      "stanceSeconds": 4.49999999999956,
-     "finalJointErrorRad": 0.0034765585499019758,
-     "driftMetres": 0.007892791333699427
+     "finalJointErrorRad": 0.007944351236354952,
+     "driftMetres": 0.007495534966615411
     }
    },
    {
@@ -3971,12 +3971,12 @@
      "headingRad": 5.890486225480862
     },
     "steps": 300,
-    "return": -1.8362697303469575,
+    "return": -1.5615855489885813,
     "fallen": false,
     "success": true,
     "limitViolationSteps": 0,
-    "effort": 0.035786591341926875,
-    "finalTiltDeg": 0.07553818815224816,
+    "effort": 0.03460758921753823,
+    "finalTiltDeg": 0.15856555685998194,
     "stepping": {
      "switchedAtSeconds": 0.4200000000000003,
      "touchdowns": 5
@@ -3984,8 +3984,8 @@
     "handBack": {
      "handedBackAtSeconds": 1.500000000000001,
      "stanceSeconds": 4.49999999999956,
-     "finalJointErrorRad": 0.0034742825753383277,
-     "driftMetres": 0.05894981293017074
+     "finalJointErrorRad": 0.00755872006993874,
+     "driftMetres": 0.05853516242261825
     }
    }
   ]

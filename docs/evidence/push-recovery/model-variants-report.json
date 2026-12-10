@@ -34,18 +34,18 @@
   },
   "handBack": {
    "episodes": 640,
-   "successRate": 0.628125,
-   "falls": 238,
+   "successRate": 1,
+   "falls": 0,
    "limitViolationEpisodes": 0,
-   "meanEffort": 0.035677949899392936,
-   "meanReturn": -12.632201667497107
+   "meanEffort": 0.02735904238422939,
+   "meanReturn": -1.2800071692797161
   }
  },
  "acceptance": {
   "criterion": "stepping plus hand-back success >= 90% over all variant episodes, no limit-violation episodes",
-  "handBackSuccessRate": 0.628125,
+  "handBackSuccessRate": 1,
   "limitViolationEpisodes": 0,
-  "met": false
+  "met": true
  },
  "rows": [
   {
@@ -74,11 +74,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.95,
-    "falls": 1,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02689936322700292,
-    "meanReturn": -3.3107586800632776
+    "meanEffort": 0.025071369847548174,
+    "meanReturn": -1.3757924819451228
    }
   },
   {
@@ -107,11 +107,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.06159117383787797,
-    "meanReturn": -28.742914784965546
+    "meanEffort": 0.03736622328131679,
+    "meanReturn": -1.8574023790076744
    }
   },
   {
@@ -143,8 +143,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.027444382699852228,
-    "meanReturn": -2.0249259931019683
+    "meanEffort": 0.025766260979256956,
+    "meanReturn": -1.4891359361442529
    }
   },
   {
@@ -173,11 +173,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.05,
-    "falls": 19,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.06460326244390227,
-    "meanReturn": -30.27583254722729
+    "meanEffort": 0.03903130586840583,
+    "meanReturn": -2.0471557714506714
    }
   },
   {
@@ -209,8 +209,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.022887415816690175,
-    "meanReturn": -1.0130983564781528
+    "meanEffort": 0.022732364656603964,
+    "meanReturn": -0.9413730801455786
    }
   },
   {
@@ -242,8 +242,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02944004078125733,
-    "meanReturn": -1.227688475425293
+    "meanEffort": 0.028448889793258485,
+    "meanReturn": -0.9819112128266114
    }
   },
   {
@@ -275,8 +275,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.022377706068994235,
-    "meanReturn": -0.99794291011817
+    "meanEffort": 0.02225305651319775,
+    "meanReturn": -0.9295123246144212
    }
   },
   {
@@ -308,8 +308,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02974714897411245,
-    "meanReturn": -1.275712590757546
+    "meanEffort": 0.028643339509324135,
+    "meanReturn": -1.013110079457975
    }
   },
   {
@@ -338,11 +338,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.95,
-    "falls": 1,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02689936322700292,
-    "meanReturn": -3.3107586800632776
+    "meanEffort": 0.025071369847548174,
+    "meanReturn": -1.3757924819451228
    }
   },
   {
@@ -371,11 +371,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.06159117383787797,
-    "meanReturn": -28.742914784965546
+    "meanEffort": 0.03736622328131679,
+    "meanReturn": -1.8574023790076744
    }
   },
   {
@@ -407,8 +407,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.027444382699852228,
-    "meanReturn": -2.0249259931019683
+    "meanEffort": 0.025766260979256956,
+    "meanReturn": -1.4891359361442529
    }
   },
   {
@@ -437,11 +437,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.05,
-    "falls": 19,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.06460326244390227,
-    "meanReturn": -30.27583254722729
+    "meanEffort": 0.03903130586840583,
+    "meanReturn": -2.0471557714506714
    }
   },
   {
@@ -473,8 +473,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02288718399559655,
-    "meanReturn": -1.0134478765982817
+    "meanEffort": 0.02273162438535406,
+    "meanReturn": -0.9416951827814717
    }
   },
   {
@@ -506,8 +506,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02943200169066166,
-    "meanReturn": -1.2274509981436557
+    "meanEffort": 0.028441555279716712,
+    "meanReturn": -0.9817567779279802
    }
   },
   {
@@ -539,8 +539,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.022380807180665672,
-    "meanReturn": -0.9981358395361666
+    "meanEffort": 0.022256288698363758,
+    "meanReturn": -0.9297527990100798
    }
   },
   {
@@ -572,8 +572,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02977231887820474,
-    "meanReturn": -1.2785430366553712
+    "meanEffort": 0.02866799609548266,
+    "meanReturn": -1.0159639984456275
    }
   },
   {
@@ -605,8 +605,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02803188371903139,
-    "meanReturn": -1.5433957658775772
+    "meanEffort": 0.026159560948127714,
+    "meanReturn": -1.0718892159324878
    }
   },
   {
@@ -635,11 +635,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04341890543949646,
-    "meanReturn": -28.26939057868082
+    "meanEffort": 0.027041043741662857,
+    "meanReturn": -1.2653777987657993
    }
   },
   {
@@ -668,11 +668,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04534789099279232,
-    "meanReturn": -28.507282594090658
+    "meanEffort": 0.028210652569070738,
+    "meanReturn": -1.4657941182319811
    }
   },
   {
@@ -701,11 +701,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.15,
-    "falls": 17,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04139262867292327,
-    "meanReturn": -26.98620562039694
+    "meanEffort": 0.027106908695946667,
+    "meanReturn": -1.1607972062956144
    }
   },
   {
@@ -737,8 +737,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02251333678373789,
-    "meanReturn": -1.0923992912431078
+    "meanEffort": 0.022261528894871083,
+    "meanReturn": -0.9833046044344801
    }
   },
   {
@@ -770,8 +770,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.024552081544356705,
-    "meanReturn": -1.6048998323503618
+    "meanEffort": 0.02345617399351201,
+    "meanReturn": -1.2800954347023847
    }
   },
   {
@@ -800,11 +800,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.05265042285196218,
-    "meanReturn": -28.934213510947625
+    "meanEffort": 0.031793115786752923,
+    "meanReturn": -1.5290167267562607
    }
   },
   {
@@ -833,11 +833,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04326623544919694,
-    "meanReturn": -28.52057596802793
+    "meanEffort": 0.027437892632181438,
+    "meanReturn": -1.1855635610499626
    }
   },
   {
@@ -869,8 +869,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.024173619655277926,
-    "meanReturn": -1.3532476334054244
+    "meanEffort": 0.02331896828847991,
+    "meanReturn": -1.0841224886928917
    }
   },
   {
@@ -902,8 +902,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.023947536499254782,
-    "meanReturn": -1.0910199033501644
+    "meanEffort": 0.023583331860483895,
+    "meanReturn": -0.9495720899035908
    }
   },
   {
@@ -932,11 +932,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.05,
-    "falls": 19,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.044293932385854086,
-    "meanReturn": -30.012407419970696
+    "meanEffort": 0.02750830079230322,
+    "meanReturn": -1.4144653351970218
    }
   },
   {
@@ -965,11 +965,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04228237507134949,
-    "meanReturn": -28.550316971711233
+    "meanEffort": 0.02711956478413081,
+    "meanReturn": -1.4645948208406858
    }
   },
   {
@@ -1001,8 +1001,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.02392549799792581,
-    "meanReturn": -1.3145048149837237
+    "meanEffort": 0.023287931812644592,
+    "meanReturn": -1.0994645773060319
    }
   },
   {
@@ -1031,11 +1031,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04086816171150743,
-    "meanReturn": -28.470670164426895
+    "meanEffort": 0.026260641304461003,
+    "meanReturn": -1.3852938002894508
    }
   },
   {
@@ -1067,8 +1067,8 @@
     "successRate": 1,
     "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.025842520535381802,
-    "meanReturn": -1.6081024063108278
+    "meanEffort": 0.0242475010063755,
+    "meanReturn": -1.1728420857074962
    }
   },
   {
@@ -1097,11 +1097,11 @@
    },
    "handBack": {
     "episodes": 20,
-    "successRate": 0.1,
-    "falls": 18,
+    "successRate": 1,
+    "falls": 0,
     "limitViolationEpisodes": 0,
-    "meanEffort": 0.04518637966706873,
-    "meanReturn": -28.63093678970493
+    "meanEffort": 0.028050804299979422,
+    "meanReturn": -1.1739869605396005
    }
   }
  ]

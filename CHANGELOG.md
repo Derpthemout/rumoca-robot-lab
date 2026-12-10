@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Made hand-back to stance tolerate load and stiffness changes (roadmap A4a). After stepping, the stance controller now uses stiffer, better-damped ankle pitch balance (gain 2.5, rate gain 0.2 instead of 1.6 and 0.14). On A4's frozen set of 32 variants, hand-back now recovers 640/640 pushes (was 62.8%), with no falls or limit violations, so A4 now meets its target. Nominal hand-back and repeated-push success, falls and stepping counts are unchanged.
+
 - Added model-variant robustness testing (roadmap A4). `CoupledMicroduck.applyVariant` scales mass, friction, servo stiffness and force limit from the nominal model. On a frozen set of 32 variants, stepping recovered 99.4% of pushes with no falls, but hand-back to stance recovered only 62.8%, below the 90% target. It fails when the robot is heavier relative to its servo stiffness. The target is unmet and recorded; a load-robust hand-back stance is now prerequisite A4a.
 
 - Added swept-body route clearance (roadmap C1). Rumoca places every Microduck visual-mesh vertex in the gait reference pose to build the robot's ground-plane outline (12.3 cm long, 14.2 cm wide, 8.3 cm reach). Replay routes, configured-LiDAR starts and detours must now clear that outline, swept along each leg and through each in-place turn with a 2 cm margin, in addition to the existing circular footprint. Obstacle and detour scenarios still match in Node and Edge.

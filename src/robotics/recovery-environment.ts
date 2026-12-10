@@ -126,7 +126,7 @@ export class RecoveryEnvironment {
           Math.hypot(...state.root.linearVelocity)<HAND_BACK.speedMetresPerSecond?calm+1:0;
         if(calm>=calmSteps){
           const q=state.q.slice();
-          back=new SupportedStanceController(this.profile,{start:q,startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness});
+          back=new SupportedStanceController(this.profile,{start:q,startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness,...HAND_BACK_BALANCE});
           back.reset();handedBackAtSeconds=state.time;
           return back.act({...state,time:0});
         }
@@ -188,7 +188,7 @@ export class RecoveryEnvironment {
         calm=isCalm(state)?calm+1:0;
         if(calm<calmSteps)return gait!.command(0,0,state);
         mode='back';backAt=state.time;handBacks.push(backAt);calm=0;
-        back=new SupportedStanceController(this.profile,{start:state.q.slice(),startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness});
+        back=new SupportedStanceController(this.profile,{start:state.q.slice(),startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness,...HAND_BACK_BALANCE});
         back.reset();
       }
       const settledStance=mode==='stance'||state.time-backAt>=STANCE_RAMP_SECONDS-1e-9;
@@ -255,6 +255,12 @@ export const STEPPING_TRIGGER={armSeconds:.3,gyroRadPerSecond:.6,tiltRad:.07} as
 export interface SteppingRecord {switchedAtSeconds:number|null;touchdowns:number}
 /** Calm test for handing back from the gait to the stance controller, and the longer hand-back episode. */
 export const HAND_BACK={calmSeconds:.3,tiltRad:5*Math.PI/180,gyroRadPerSecond:.3,speedMetresPerSecond:.05,episodeSeconds:6,minStanceSeconds:2} as const;
+/**
+ * Ankle pitch balance used after hand-back (roadmap A4a). The shared stance gains (1.6, 0.14) let the
+ * trunk pitch oscillate while the joints ramp from the stepped pose; with more load per servo stiffness
+ * that oscillation grows into a backward fall at the end of the ramp. Stiffer, better-damped gains hold it.
+ */
+export const HAND_BACK_BALANCE={pitchGain:2.5,pitchRateGain:.2} as const;
 /** Drift is measured from the root position after the first control step to the final one. */
 /** Repeated-push episode: the second push waits for this much calm, completed stance control. */
 export const REPEATED_PUSH={calmBeforeSecondSeconds:1,episodeSeconds:10} as const;

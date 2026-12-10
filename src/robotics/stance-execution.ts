@@ -19,7 +19,9 @@ const FALL_TILT=Math.PI/4;
 const PITCH_GAIN=1.6,PITCH_RATE_GAIN=.14,ROLL_GAIN=.5,ROLL_RATE_GAIN=.1;
 const TRIM_GAIN=.03,TRIM_LIMIT=.1;
 
-export interface StanceControllerSettings {start:number[];startTorques:number[];target:number[];targetTorques:number[];stiffness:number[]}
+export interface StanceControllerSettings {start:number[];startTorques:number[];target:number[];targetTorques:number[];stiffness:number[];
+  /** Optional: ramp duration (default STANCE_RAMP_SECONDS), smoothstep ramp shape (default linear), ankle pitch gains. */
+  rampSeconds?:number;smoothRamp?:boolean;pitchGain?:number;pitchRateGain?:number}
 
 /**
  * Holds IK joint targets on soft position servos: static gravity feedforward (holding torque / stiffness),
@@ -41,10 +43,10 @@ export class SupportedStanceController implements ControllerAdapter<CoupledSnaps
   reset(){this.trim=this.settings.start.map(()=>0);}
   act(state:CoupledSnapshot){
     const {start,startTorques,target,targetTorques,stiffness}=this.settings;
-    const a=Math.min(1,state.time/STANCE_RAMP_SECONDS);
+    const x=Math.min(1,state.time/(this.settings.rampSeconds??STANCE_RAMP_SECONDS)),a=this.settings.smoothRamp?x*x*(3-2*x):x;
     const desired=start.map((v,i)=>v+a*(target[i]-v));
     const {pitch,roll}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
-    const pc=Math.max(-.4,Math.min(.4,PITCH_GAIN*pitch+PITCH_RATE_GAIN*wy));
+    const pc=Math.max(-.4,Math.min(.4,(this.settings.pitchGain??PITCH_GAIN)*pitch+(this.settings.pitchRateGain??PITCH_RATE_GAIN)*wy));
     const rc=Math.max(-.2,Math.min(.2,ROLL_GAIN*roll+ROLL_RATE_GAIN*wx));
     desired[this.joint('left_ankle')]+=pc;desired[this.joint('right_ankle')]-=pc;
     desired[this.joint('left_hip_roll')]+=rc;desired[this.joint('right_hip_roll')]+=rc;
