@@ -69,7 +69,7 @@ validation notes before that run.
 
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
-| D1 | **Parallel evaluation.** Run episodes across Node worker threads with deterministic per-seed results. | Identical summaries to the single-threaded run on the held-out sets, at least 3× faster on a 4-core machine. |
+| D1 | **Parallel evaluation.** Done 2026-12-09 (3.26× and 4.05× with 4 workers on a 22-thread machine; not measured on 4 cores). Run episodes across Node worker threads with deterministic per-seed results. | Identical summaries to the single-threaded run on the held-out sets, at least 3× faster on a 4-core machine. |
 | D2 | **Gait residual training.** Tooling done 2026-12-09; first run found no improvement. Use the ES trainer to train a residual on the VelStand output. This is one route to A2. | The same pre-declared held-out protocol as objective 6, plus ONNX and browser parity. |
 | D3 | **Experiment manifests.** One JSON manifest per experiment listing seeds, contract version, policy hashes and package versions. | Every committed evidence file is reproducible from its manifest with one command. |
 

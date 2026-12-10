@@ -1,0 +1,55 @@
+{
+ "format": "recovery-parallel-evaluation",
+ "version": 1,
+ "workers": 4,
+ "jobs": 2420,
+ "seconds": 83.67041950000001,
+ "checks": [
+  {
+   "set": "repeated",
+   "identical": true
+  },
+  {
+   "set": "variants",
+   "identical": true
+  },
+  {
+   "set": "handBack",
+   "identical": true
+  },
+  {
+   "set": "stepping",
+   "identical": true
+  },
+  {
+   "set": "candidate",
+   "identical": true
+  },
+  {
+   "set": "baseline",
+   "identical": true
+  }
+ ],
+ "perWorker": [
+  {
+   "readySeconds": 9.36,
+   "jobs": 605,
+   "busySeconds": 74.2
+  },
+  {
+   "readySeconds": 9.36,
+   "jobs": 630,
+   "busySeconds": 74.1
+  },
+  {
+   "readySeconds": 9.36,
+   "jobs": 593,
+   "busySeconds": 74.2
+  },
+  {
+   "readySeconds": 9.36,
+   "jobs": 592,
+   "busySeconds": 74.2
+  }
+ ]
+}

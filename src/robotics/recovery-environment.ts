@@ -61,7 +61,7 @@ export class RecoveryEnvironment {
   private readonly stiffness:number[];
 
   /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance). */
-  constructor(private readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[]){
+  constructor(readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[]){
     this.stand=standingPose(profile);
     this.hold=holdTorques.slice();this.stiffness=sim.actuatorLimits().map(a=>a.stiffness);
     this.joint=name=>profile.joints.findIndex(j=>j.name===name);

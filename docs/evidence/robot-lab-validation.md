@@ -503,3 +503,29 @@ Acceptance, declared in the roadmap before the change: rerun A4's frozen variant
   - Continuous values changed, so the hand-back, repeated-push and browser-comparison fixtures were regenerated.
 - **Checks.** All 81 tests in `npm run test:robot`, `npx tsc --noEmit`, `npm run build` and the Edge check passed. Edge matches Node within 3.3e-14 relative on single-push recovery. On two-push episodes discrete outcomes are identical, and continuous values differ by up to 4.1e-4 relative, close to the 3.3e-4 recorded before.
 - **Limits.** The variant ranges and episode lengths are the frozen A4 ones. Larger mismatches and non-flat ground are untested. The gains are tuned in simulation, not on hardware.
+
+## Parallel recovery evaluation (roadmap D1) — 2026-12-09
+
+Acceptance, from the roadmap and fixed before measurement:
+- identical results to the single-threaded run on the held-out sets;
+- at least 3× faster with 4 workers.
+
+`src/robotics/recovery-jobs.ts` lists every frozen recovery episode as an independent job, 2,420 in all:
+- held-out seeds 1,000,000–1,000,099 for stance baseline, residual candidate, stepping and hand-back;
+- seeds 2,000,000–2,000,099 for repeated pushes;
+- the 32 A4 model variants × 20 seeds × stance, stepping and hand-back.
+
+Each job sets the model variant (or the nominal model) and runs one episode, which resets the simulator. `scripts/evaluate-recovery-parallel.ts` hands jobs from a queue to `worker_threads` workers, each with its own MuJoCo simulator and ONNX session. It puts outcomes back in job order and compares them as JSON with the committed evidence: full outcome lists for stepping, hand-back and repeated pushes; summaries for baseline, candidate and the variant rows. Any difference exits with status 1.
+
+- **Identical results.** Every full run matched every evidence set exactly: two runs each with 1 and 4 workers after the startup fix, one with 8, and three runs before it. Job assignment to workers differed between runs, so the per-episode results do not depend on which worker ran them or what it ran before.
+- **Startup fix.** The first version spent 15–18 s per worker before its first episode, because it compiled the meshed MuJoCo model twice (about 7 s each), once for a separate preview simulator. Each worker now computes the holding torques on its own simulator before any episode. Results stayed identical.
+- **Speed.** Wall-clock seconds for all 2,420 episodes, measured on a 22-thread laptop where other activity made timings vary:
+
+| Run | 1 worker | 4 workers | Speedup | 8 workers |
+| --- | ---: | ---: | ---: | ---: |
+| Before the startup fix | 284.1 | 93.4, 97.5 | 3.04×, 2.91× | 68.6 |
+| After, pair 1 | 273.0 | 83.7 | 3.26× | 53.5 |
+| After, pair 2 | 390.0 | 96.4 | 4.05× | — |
+
+  After the fix, worker startup takes 9.4 s with 4 workers and each worker is busy for 74 s. `docs/evidence/push-recovery/parallel-evaluation-4-workers.json` records pair 1's 4-worker run. Both paired runs exceed 3×. However, the second pair's single-worker time was 43% slower than the first, so the speedup depends on machine load. The roadmap names a 4-core machine, which I did not have; on a machine with only 4 cores, the OS and the main thread share those cores. The criterion is met as measured here, not on the named hardware.
+- **Checks.** `tests/robot-parallel-evaluation.test.ts` checks job listing and reassembly, and runs 2 workers on 124 episodes against the evidence. All 83 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. No browser path changed: `RecoveryEnvironment.sim` only became public. So I did not rerun the Edge check.
