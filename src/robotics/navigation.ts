@@ -59,7 +59,9 @@ function corners(path: Point2[]) {
   });
 }
 
-type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming' | 'plan-refused' | 'recovering' | 'recovery-failed';
+type RoutePhase = 'settling' | 'walking' | 'turning' | 'holding' | 'passed' | 'fallen' | 'tracking-lost' | 'timed-out' | 'goal-miss' | 'braking' | 'blocked' | 'stop-failed' | 'insertion-rejected' | 'replan-refused' | 'resuming' | 'plan-refused' | 'recovering' | 'recovery-failed' | 'leg-passed' | 'leg-blocked';
+/** Result of one mission leg (roadmap C3). */
+export interface MissionLeg {goal:Point2;startedAtSeconds:number;waypoints:Point2[];footprintRadiusMetres:number;passedAtSeconds:number|null;trueGoalErrorMetres:number|null}
 /** A root velocity change applied mid-route (roadmap C2). Heading is in the world frame. */
 export interface ScheduledPush {atSeconds:number;speed:number;headingRad:number}
 /** IMU trigger and calm test shared with the push-recovery contract (STEPPING_TRIGGER, HAND_BACK). */
@@ -88,7 +90,8 @@ export interface NavigationStatus {
     brakingHoldSeconds:number; insertionClearanceMetres?:number;
     detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number;
     lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null};
-    recovery?:RouteRecovery};
+    recovery?:RouteRecovery;
+    mission?:{goals:Point2[];legs:MissionLeg[];blockedLeg?:{index:number;goal:Point2;reason:string}}};
 }
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
@@ -104,6 +107,8 @@ interface NavigationOptions {
   bodyOutline?:BodyOutline;
   /** Push the robot once mid-route; it recovers with the gait and replans to the goal (roadmap C2). */
   push?:ScheduledPush;
+  /** Further goals after the replay route's goal, each planned on the observed map when the previous leg holds (roadmap C3). */
+  missionGoals?:Point2[];
 }
 
 export class NavigationTrial {
@@ -129,6 +134,9 @@ export class NavigationTrial {
   private estimate: Pose2;
   private localizationError = 0;
   private recovery:RouteRecovery|undefined;
+  private legStartedAt=0;
+  private readonly legs:MissionLeg[]=[];
+  private blockedLeg:{index:number;goal:Point2;reason:string}|undefined;
   private recovering=false;
   private readonly keyframes:StoredKeyframe[]=[];
   private lostScan:ReturnType<typeof scanAt>|undefined;
@@ -147,6 +155,10 @@ export class NavigationTrial {
     }
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
     if(push)sim.auditProhibitedContacts(true);
+    const goals=options.missionGoals;
+    if(goals&&(!options.replayRoute||goals.length<1||goals.length>2||!goals.every(g=>g.length===2&&g.every(Number.isFinite)))){
+      throw Error('A mission needs a replay route and one or two further goals.');
+    }
     this.mapping.reset('estimated');
     const initial = this.gait.snapshot();
     try {
@@ -170,6 +182,8 @@ export class NavigationTrial {
     } catch (error) {
       throw new NavigationPlanError(error instanceof Error ? error.message : String(error));
     }
+    if(options.missionGoals&&options.replayRoute)this.legs.push({goal:options.replayRoute.points.at(-1)!,startedAtSeconds:0,waypoints:this.waypoints,
+      footprintRadiusMetres:options.replayRoute.footprintRadiusMetres,passedAtSeconds:null,trueGoalErrorMetres:null});
     this.current = this.makeSnapshot(initial, 'settling');
   }
 
@@ -284,7 +298,7 @@ export class NavigationTrial {
       }
       return this.finish(await this.gait.step(0,0),'braking');
     }
-    if (state.time >= TRIAL_TIMEOUT - 1e-9) return this.finish(state, 'timed-out');
+    if (state.time-this.legStartedAt >= TRIAL_TIMEOUT - 1e-9) return this.finish(state, 'timed-out');
 
     let forward = 0, yaw = 0;
     let phase: RoutePhase = 'settling';
@@ -311,6 +325,8 @@ export class NavigationTrial {
       this.holdTicks = stable ? this.holdTicks + 1 : 0;
       if (this.holdTicks * COUPLED_STEP >= HOLD_SECONDS) {
         const missed = this.options.replayRoute && this.trueGoalError(state) > WAYPOINT_TOLERANCE;
+        if(!missed&&route&&this.options.missionGoals&&this.legs.length<=this.options.missionGoals.length)return this.nextLeg(state,route);
+        const leg=this.legs.at(-1);if(leg){leg.passedAtSeconds=missed?null:state.time;leg.trueGoalErrorMetres=this.trueGoalError(state);}
         return this.finish(state, missed ? 'goal-miss' : 'passed');
       }
     }
@@ -325,6 +341,31 @@ export class NavigationTrial {
   }
 
   private contactsAtResume=0;
+
+  /** Closes the current mission leg and plans the next one from the estimate on the observed map. */
+  private nextLeg(state:CoupledSnapshot,route:ReplayRoute){
+    const leg=this.legs.at(-1)!;
+    leg.passedAtSeconds=state.time;leg.trueGoalErrorMetres=this.trueGoalError(state);
+    const index=this.legs.length,goal=this.options.missionGoals![index-1];
+    const start:Point2=[this.estimate.x,this.estimate.y];
+    let waypoints:Point2[]=[],radius=0,lastError:unknown;
+    for(const r of [Math.min(.5,route.footprintRadiusMetres+.025),route.footprintRadiusMetres]){
+      try {
+        waypoints=smoothObservedDetour(this.mapping.map,start,planObservedDetour(this.mapping.map,start,goal,r),r);
+        if(!waypoints.length||waypoints.length>6)throw Error('The leg requires more than six waypoints or has no motion.');
+        this.assertBodyClearance(start,waypoints);
+        radius=r;lastError=undefined;break;
+      } catch(error){lastError=error;}
+    }
+    if(lastError){
+      const reason=lastError instanceof Error?lastError.message:String(lastError);
+      this.blockedLeg={index,goal,reason};
+      return this.finish(state,'leg-blocked',`Leg ${index+1} to (${goal.map(v=>v.toFixed(3)).join(', ')}) is blocked: ${reason}`);
+    }
+    this.legs.push({goal,startedAtSeconds:state.time,waypoints,footprintRadiusMetres:radius,passedAtSeconds:null,trueGoalErrorMetres:null});
+    this.waypoints=waypoints;this.visited=0;this.holdTicks=0;this.turning=false;this.stopUntil=state.time;this.legStartedAt=state.time;
+    return this.finish(state,'leg-passed');
+  }
 
   private storeKeyframe(scan:ReturnType<typeof scanAt>,pose:Pose2){
     if(!this.options.push)return;
@@ -423,7 +464,7 @@ export class NavigationTrial {
   }
 
   private makeSnapshot(state: CoupledSnapshot, phase: RoutePhase, detail?: string): NavigationSnapshot {
-    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused' || phase === 'plan-refused' || phase === 'recovery-failed';
+    const done = phase === 'passed' || phase === 'fallen' || phase === 'tracking-lost' || phase === 'timed-out' || phase === 'goal-miss' || phase === 'blocked' || phase === 'stop-failed' || phase === 'insertion-rejected' || phase === 'replan-refused' || phase === 'plan-refused' || phase === 'recovery-failed' || phase === 'leg-blocked';
     return {...state, navigation: {
       phase, done, waypoints: this.waypoints, visited: this.visited, estimate: this.estimate,
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
@@ -433,7 +474,8 @@ export class NavigationTrial {
         liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined,
         lidar:this.lidar?{config:this.lidar.config,scansUsed:this.lidarScansUsed,
           lastCaptureSeconds:this.lidarTiming?.lastCaptureSeconds??null,lastDeliverySeconds:this.lidarTiming?.lastDeliverySeconds??null}:undefined,
-        ...(this.recovery?{recovery:{...this.recovery}}:{})}} : {}),
+        ...(this.recovery?{recovery:{...this.recovery}}:{}),
+        ...(this.options.missionGoals?{mission:{goals:[this.legs[0]?.goal??this.waypoints.at(-1)!,...this.options.missionGoals],legs:this.legs.map(l=>({...l})),blockedLeg:this.blockedLeg}}:{})}} : {}),
       goalError: this.goalError(), localizationError: this.localizationError, holdTime: this.holdTicks * COUPLED_STEP, detail,
     }};
   }

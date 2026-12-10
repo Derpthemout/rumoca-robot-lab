@@ -1,0 +1,368 @@
+{
+ "format": "microduck-mission-evaluation",
+ "version": 1,
+ "route": {
+  "initial": {
+   "x": 0,
+   "y": 0,
+   "yaw": 0,
+   "roll": 0
+  },
+  "points": [
+   [
+    0.025000000000000355,
+    0.025000000000000355
+   ],
+   [
+    0.07500000000000018,
+    0.025000000000000355
+   ],
+   [
+    0.125,
+    0.025000000000000355
+   ],
+   [
+    0.125,
+    -0.02499999999999991
+   ],
+   [
+    0.125,
+    -0.07499999999999973
+   ],
+   [
+    0.125,
+    -0.125
+   ]
+  ]
+ },
+ "missions": [
+  {
+   "name": "out-and-back",
+   "goals": [
+    [
+     -0.15,
+     -0.25
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "expect": "passed"
+  },
+  {
+   "name": "across-the-room",
+   "goals": [
+    [
+     -0.3,
+     0.2
+    ],
+    [
+     0.05,
+     0.15
+    ]
+   ],
+   "expect": "passed"
+  },
+  {
+   "name": "goal-inside-block-a",
+   "goals": [
+    [
+     0.4,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "expect": {
+    "blockedLeg": 2
+   }
+  },
+  {
+   "name": "goal-inside-block-b",
+   "goals": [
+    [
+     -0.15,
+     -0.25
+    ],
+    [
+     0.25,
+     0.35
+    ]
+   ],
+   "expect": {
+    "blockedLeg": 3
+   }
+  }
+ ],
+ "results": [
+  {
+   "name": "out-and-back",
+   "goals": [
+    [
+     0.125,
+     -0.125
+    ],
+    [
+     -0.15,
+     -0.25
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 21.819999999998785,
+   "legs": [
+    {
+     "goal": [
+      0.125,
+      -0.125
+     ],
+     "startedAtSeconds": 0,
+     "waypoints": [
+      [
+       0.125,
+       0.025000000000000355
+      ],
+      [
+       0.125,
+       -0.125
+      ]
+     ],
+     "footprintRadiusMetres": 0.1,
+     "passedAtSeconds": 7.3599999999994115,
+     "trueGoalErrorMetres": 0.0151850348036188
+    },
+    {
+     "goal": [
+      -0.15,
+      -0.25
+     ],
+     "startedAtSeconds": 7.3599999999994115,
+     "waypoints": [
+      [
+       -0.125,
+       -0.22499999999999964
+      ]
+     ],
+     "footprintRadiusMetres": 0.125,
+     "passedAtSeconds": 13.640000000001224,
+     "trueGoalErrorMetres": 0.026842958045468542
+    },
+    {
+     "goal": [
+      0,
+      0
+     ],
+     "startedAtSeconds": 13.640000000001224,
+     "waypoints": [
+      [
+       0.025000000000000355,
+       0.025000000000000355
+      ]
+     ],
+     "footprintRadiusMetres": 0.125,
+     "passedAtSeconds": 21.819999999998785,
+     "trueGoalErrorMetres": 0.025934820973045638
+    }
+   ],
+   "blockedLeg": null
+  },
+  {
+   "name": "across-the-room",
+   "goals": [
+    [
+     0.125,
+     -0.125
+    ],
+    [
+     -0.3,
+     0.2
+    ],
+    [
+     0.05,
+     0.15
+    ]
+   ],
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 27.519999999995626,
+   "legs": [
+    {
+     "goal": [
+      0.125,
+      -0.125
+     ],
+     "startedAtSeconds": 0,
+     "waypoints": [
+      [
+       0.125,
+       0.025000000000000355
+      ],
+      [
+       0.125,
+       -0.125
+      ]
+     ],
+     "footprintRadiusMetres": 0.1,
+     "passedAtSeconds": 7.3599999999994115,
+     "trueGoalErrorMetres": 0.0151850348036188
+    },
+    {
+     "goal": [
+      -0.3,
+      0.2
+     ],
+     "startedAtSeconds": 7.3599999999994115,
+     "waypoints": [
+      [
+       -0.2749999999999999,
+       0.2250000000000001
+      ]
+     ],
+     "footprintRadiusMetres": 0.125,
+     "passedAtSeconds": 18.04000000000088,
+     "trueGoalErrorMetres": 0.02708995203526272
+    },
+    {
+     "goal": [
+      0.05,
+      0.15
+     ],
+     "startedAtSeconds": 18.04000000000088,
+     "waypoints": [
+      [
+       0.025000000000000355,
+       0.125
+      ]
+     ],
+     "footprintRadiusMetres": 0.125,
+     "passedAtSeconds": 27.519999999995626,
+     "trueGoalErrorMetres": 0.021241041721205632
+    }
+   ],
+   "blockedLeg": null
+  },
+  {
+   "name": "goal-inside-block-a",
+   "goals": [
+    [
+     0.125,
+     -0.125
+    ],
+    [
+     0.4,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "phase": "leg-blocked",
+   "detail": "Leg 2 to (0.400, 0.000) is blocked: Original goal is blocked or lacks observed clearance.",
+   "endSeconds": 7.3599999999994115,
+   "legs": [
+    {
+     "goal": [
+      0.125,
+      -0.125
+     ],
+     "startedAtSeconds": 0,
+     "waypoints": [
+      [
+       0.125,
+       0.025000000000000355
+      ],
+      [
+       0.125,
+       -0.125
+      ]
+     ],
+     "footprintRadiusMetres": 0.1,
+     "passedAtSeconds": 7.3599999999994115,
+     "trueGoalErrorMetres": 0.0151850348036188
+    }
+   ],
+   "blockedLeg": {
+    "index": 1,
+    "goal": [
+     0.4,
+     0
+    ],
+    "reason": "Original goal is blocked or lacks observed clearance."
+   }
+  },
+  {
+   "name": "goal-inside-block-b",
+   "goals": [
+    [
+     0.125,
+     -0.125
+    ],
+    [
+     -0.15,
+     -0.25
+    ],
+    [
+     0.25,
+     0.35
+    ]
+   ],
+   "phase": "leg-blocked",
+   "detail": "Leg 3 to (0.250, 0.350) is blocked: Original goal is blocked or lacks observed clearance.",
+   "endSeconds": 13.640000000001224,
+   "legs": [
+    {
+     "goal": [
+      0.125,
+      -0.125
+     ],
+     "startedAtSeconds": 0,
+     "waypoints": [
+      [
+       0.125,
+       0.025000000000000355
+      ],
+      [
+       0.125,
+       -0.125
+      ]
+     ],
+     "footprintRadiusMetres": 0.1,
+     "passedAtSeconds": 7.3599999999994115,
+     "trueGoalErrorMetres": 0.0151850348036188
+    },
+    {
+     "goal": [
+      -0.15,
+      -0.25
+     ],
+     "startedAtSeconds": 7.3599999999994115,
+     "waypoints": [
+      [
+       -0.125,
+       -0.22499999999999964
+      ]
+     ],
+     "footprintRadiusMetres": 0.125,
+     "passedAtSeconds": 13.640000000001224,
+     "trueGoalErrorMetres": 0.026842958045468542
+    }
+   ],
+   "blockedLeg": {
+    "index": 2,
+    "goal": [
+     0.25,
+     0.35
+    ],
+    "reason": "Original goal is blocked or lacks observed clearance."
+   }
+  }
+ ]
+}

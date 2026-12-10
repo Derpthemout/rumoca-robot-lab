@@ -689,3 +689,33 @@ Acceptance, declared before the frozen run (development used seeds 8,000,000 onw
   - One push per trial.
   - The unsafe-resume audit counts scene contacts of non-sole geoms, not near misses.
   - Resumes use the odometry estimate. The relocalized case had 0.25 cm error on development seeds, but the frozen set exercised relocalization only once.
+
+## Multi-goal missions (roadmap C3) — 2026-12-10
+
+**Acceptance**, declared with the missions before they ran:
+- A three-goal mission on the replay map completes, with every leg's true goal error within the existing 3.8 cm tolerance.
+- Or it reports the blocked leg explicitly, by index and reason, after every earlier leg reached its goal.
+
+**Missions** (`tests/robot-mission.test.ts`). Each first follows the replay route used by the detour, obstacle and push scenarios, to (0.128, −0.126), and then:
+- `out-and-back`: to (−0.15, −0.25), then back to the start (0, 0).
+- `across-the-room`: to (−0.30, 0.20), then (0.05, 0.15).
+- `goal-inside-block-a`: leg 2 targets (0.40, 0.00), inside block A.
+- `goal-inside-block-b`: leg 2 to (−0.15, −0.25), then leg 3 targets (0.25, 0.35), inside block B.
+
+**Method** (`NavigationTrial` option `missionGoals`). When a leg passes its 2 s hold within tolerance, the trial records the leg and plans the next one. It plans from the odometry estimate on the live observed map, using the detour planner and smoothing with at most six waypoints and the swept-body check when given. It tries the 12.5 cm footprint first, then the route's 10 cm. The 22 s trial timeout applies to each leg. A leg that cannot be planned ends the trial `leg-blocked`, with `Leg N to (x, y) is blocked: <reason>`.
+
+**Results** (`docs/evidence/missions/evaluation.json`):
+
+| Mission | Outcome | True goal error per leg |
+| --- | --- | --- |
+| out-and-back | passed at 21.8 s | 1.52, 2.68, 2.59 cm |
+| across-the-room | passed at 27.5 s | 1.52, 2.71, 2.12 cm |
+| goal-inside-block-a | leg 2 blocked at 7.4 s | 1.52 cm |
+| goal-inside-block-b | leg 3 blocked at 13.6 s | 1.52, 2.68 cm |
+
+- **Blocked legs.** Both report that the goal is blocked or lacks observed clearance, and the robot holds at the previous goal.
+- **Checks.** `npm run test:robot` runs the two blocked missions against the record (about 10 s), and `npm run test:robot:full` adds the two completing missions. The detour, obstacle and push scenarios, `npx tsc --noEmit`, `npm run build` and the Edge check passed. The lab page names the new `leg-passed` and `leg-blocked` phases, but has no mission editor yet.
+- **Limits.**
+  - Goals are planned only through observed free space, and later legs rely on the map built while walking earlier ones.
+  - All missions run in the small lab room.
+  - Legs are planned from the odometry estimate, without loop closure.

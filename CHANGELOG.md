@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Added multi-goal missions (roadmap C3). A replay-route navigation trial can take one or two further goals. Each leg is planned on the live observed map, with the same clearance checks, once the previous leg holds. A leg that cannot be planned ends the mission as `leg-blocked`, naming the leg and the reason. Two declared three-goal missions completed with every leg within 2.7 cm of its goal, and missions with a goal inside a block stopped at the named leg.
+
 - Added push recovery during navigation (roadmap C2). A replay-route navigation trial can be pushed mid-route. The robot recovers with the gait, replans to the goal from its odometry estimate on the observed map with the detour clearance checks, and resumes. If odometry lost track during the recovery, it relocalizes from keyframes stored along the route. On 50 frozen route-plus-push seeds, 49 reached the goal within the 3.8 cm tolerance, with no falls or scene contact after resuming. One correctly refused to resume because the push left it without observed clearance.
 
 - Set a runtime budget for the robot suite (roadmap F2). `npm run test:robot` now checks slices of the frozen evaluations and takes 194 s, down from 508 s, against a 4-minute budget. The new `npm run test:robot:full` runs every frozen sweep (473 s). Every committed evidence fixture is still checked by at least one command.
