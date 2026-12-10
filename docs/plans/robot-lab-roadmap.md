@@ -78,9 +78,21 @@ validation notes before that run.
 
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
-| E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md): Unitree Go1 with the Playground ONNX joystick policy is recommended, pending confirmation. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
-| E2 | **Second robot on `RobotEpisode`.** Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. |
+| E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
+| E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E3 | **Robot selector in the lab.** | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**E2 thresholds (declared 2026-12-10, before any Go1 run).** Go1 runs on Playground's flat feet-only scene. Tilt is the angle between the trunk's up axis and vertical. Height is the root height. All runs start from the `home` keyframe pose placed 1 mm above the floor.
+
+- *Loading:* every vendored file matches `public/robots/go1/hashes.json` (SHA-256 and git blob). The assembled scene compiles in the lab's MuJoCo build, with 12 actuated hinges and a 4 ms timestep that divides the 20 ms control step.
+- *Kinematics:* Rumoca compiles the Go1 tree in `public/robots/go1.json`, and every link and site frame agrees with MuJoCo to 1e-6 m and 1e-6 per rotation element, root-relative, in the home pose and at 35, 50 and 65 % of every joint range.
+- *Standing, held pose:* holding the home pose for 10 s keeps tilt ≤ 5°, height change ≤ 3 cm from 0.5 s onward, and horizontal drift ≤ 5 cm.
+- *Standing, policy:* the joystick policy with a zero command meets the same limits for 10 s.
+- *Walking, policy:* with zero command for 1 s, then 0.5 m/s forward for 5 s, forward travel in those 5 s is between 1.25 and 3.75 m, lateral drift ≤ 0.5 m, heading change ≤ 20°, tilt ≤ 15° and height ≥ 0.18 m throughout.
+- *Turning, policy:* 1 rad/s yaw for 3 s after 1 s at rest turns the heading by 1.5 to 4.5 rad, with tilt ≤ 15° and height ≥ 0.18 m.
+- *Episode:* two runs of the same episode give identical records, and a reset returns the initial state.
+- *Edge:* the production build fetches the Go1 files in Edge, checks their SHA-256 hashes, passes the kinematics check, and runs 2 s of the policy without falling.
+- *Limits on claims:* these show the policy runs in the lab's MuJoCo build. They say nothing about Go1 hardware.
 
 ### F. Housekeeping (small, do early)
 

@@ -294,10 +294,19 @@ try {
 
   await page.locator('#coupledExit').click();
   await page.waitForFunction(() => document.querySelector('#engine').textContent.startsWith('Rumoca'));
+
+  // Roadmap E2: the second robot loads in Edge with pinned files, Rumoca geometry and a short policy walk.
+  await page.locator('#go1Panel summary').click();
+  await page.locator('#go1Check').click();
+  await page.waitForFunction(() => /^(Passed|Failed|Error)/.test(document.querySelector('#go1Status').textContent), {}, {timeout: 120000});
+  const go1 = await page.locator('#go1Status').innerText();
+  assert.match(go1, /^Passed: 11 files match their hashes; Rumoca geometry checked \(4 poses, max /);
+  const go1Walk = Number(go1.match(/walked (-?[\d.]+) m/)[1]);
+  assert.ok(go1Walk > .3, go1);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'return to Rumoca'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'return to Rumoca', 'Go1 hashes, geometry and policy walk'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -312,6 +321,7 @@ try {
     configuredNavigation:{...sensorUse,trueGoalErrorMetres:configuredExecution.replay.trueGoalErrorMetres,
       goalHoldSeconds:configuredExecution.holdTime},
     pushRecovery:{...recovery.summary,maxRelativeDifferenceFromNode:recoveryMaxRelative,repeatedMaxRelativeDifferenceFromNode:repeatedMaxRelative},
+    go1: go1,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

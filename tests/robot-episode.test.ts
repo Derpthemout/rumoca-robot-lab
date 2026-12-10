@@ -90,7 +90,8 @@ it('fails clearly for unsupported controllers, poses and sensing',async()=>{
   const sim=CoupledMicroduck.create(engine,profile,xml,meshes);
   try {
     const gait=new MicroduckReferenceGaitController(sim,profile,infer,()=>[0,0]);
-    expect(()=>new RobotEpisode(robot,gait,{seed:1,maxSteps:10})).toThrow('Controller reference-gait:robots/velstand-v8.onnx requires microduck-reference-gait, which synthetic-sled does not provide.');
+    // Deliberately mismatched: the runtime capability check must refuse it.
+    expect(()=>new RobotEpisode(robot,gait as never,{seed:1,maxSteps:10})).toThrow('Controller reference-gait:robots/velstand-v8.onnx requires microduck-reference-gait, which synthetic-sled does not provide.');
     expect(()=>new RobotEpisode(robot,new JointTargetController('hold',[0,0]),{seed:1,maxSteps:10,lidar})).toThrow(/scan geometry/);
     expect(()=>new RobotEpisode(robot,new JointTargetController('hold',[0,0]),{seed:1,maxSteps:10,lidar:{...lidar,mount:'tilted'} as never,scene})).toThrow(/LiDAR configuration/);
     expect(()=>new RobotEpisode(robot,new JointTargetController('wrong',[0,0,0]),{seed:1,maxSteps:10}).reset()).toThrow('Controller wrong has 3 joints; synthetic-sled has 2.');

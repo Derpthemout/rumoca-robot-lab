@@ -1,0 +1,513 @@
+{
+  "version": 1,
+  "name": "unitree-go1",
+  "description": "Kinematic tree of the Unitree Go1 (MuJoCo Menagerie, BSD-3-Clause) as compiled by MuJoCo from MuJoCo Playground go1_mjx_feetonly.xml. Derived by go1ProfileFromModel; regenerate with GO1_WRITE_PROFILE=1 npx vitest run tests/robot-go1.test.ts.",
+  "source": "public/robots/go1/go1_mjx_feetonly.xml",
+  "links": [
+    {
+      "name": "trunk",
+      "parent": null,
+      "position": [
+        0,
+        0,
+        0.445
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FR_hip",
+      "parent": "trunk",
+      "position": [
+        0.1881,
+        -0.04675,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FR_hip_joint"
+    },
+    {
+      "name": "FR_thigh",
+      "parent": "FR_hip",
+      "position": [
+        0,
+        -0.08,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FR_thigh_joint"
+    },
+    {
+      "name": "FR_calf",
+      "parent": "FR_thigh",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FR_calf_joint"
+    },
+    {
+      "name": "FL_hip",
+      "parent": "trunk",
+      "position": [
+        0.1881,
+        0.04675,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FL_hip_joint"
+    },
+    {
+      "name": "FL_thigh",
+      "parent": "FL_hip",
+      "position": [
+        0,
+        0.08,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FL_thigh_joint"
+    },
+    {
+      "name": "FL_calf",
+      "parent": "FL_thigh",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "FL_calf_joint"
+    },
+    {
+      "name": "RR_hip",
+      "parent": "trunk",
+      "position": [
+        -0.1881,
+        -0.04675,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RR_hip_joint"
+    },
+    {
+      "name": "RR_thigh",
+      "parent": "RR_hip",
+      "position": [
+        0,
+        -0.08,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RR_thigh_joint"
+    },
+    {
+      "name": "RR_calf",
+      "parent": "RR_thigh",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RR_calf_joint"
+    },
+    {
+      "name": "RL_hip",
+      "parent": "trunk",
+      "position": [
+        -0.1881,
+        0.04675,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RL_hip_joint"
+    },
+    {
+      "name": "RL_thigh",
+      "parent": "RL_hip",
+      "position": [
+        0,
+        0.08,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RL_thigh_joint"
+    },
+    {
+      "name": "RL_calf",
+      "parent": "RL_thigh",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "joint": "RL_calf_joint"
+    }
+  ],
+  "joints": [
+    {
+      "name": "FR_hip_joint",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.863,
+        0.863
+      ]
+    },
+    {
+      "name": "FR_thigh_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.686,
+        4.501
+      ]
+    },
+    {
+      "name": "FR_calf_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -2.818,
+        -0.888
+      ]
+    },
+    {
+      "name": "FL_hip_joint",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.863,
+        0.863
+      ]
+    },
+    {
+      "name": "FL_thigh_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.686,
+        4.501
+      ]
+    },
+    {
+      "name": "FL_calf_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -2.818,
+        -0.888
+      ]
+    },
+    {
+      "name": "RR_hip_joint",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.863,
+        0.863
+      ]
+    },
+    {
+      "name": "RR_thigh_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.686,
+        4.501
+      ]
+    },
+    {
+      "name": "RR_calf_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -2.818,
+        -0.888
+      ]
+    },
+    {
+      "name": "RL_hip_joint",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.863,
+        0.863
+      ]
+    },
+    {
+      "name": "RL_thigh_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -0.686,
+        4.501
+      ]
+    },
+    {
+      "name": "RL_calf_joint",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        -2.818,
+        -0.888
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "name": "imu",
+      "link": "trunk",
+      "position": [
+        -0.01592,
+        -0.06659,
+        -0.00617
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FR",
+      "link": "FR_calf",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FL",
+      "link": "FL_calf",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "RR",
+      "link": "RR_calf",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "RL",
+      "link": "RL_calf",
+      "position": [
+        0,
+        0,
+        -0.213
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "link": "trunk",
+      "position": [
+        0.3,
+        0,
+        0
+      ],
+      "quaternion": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

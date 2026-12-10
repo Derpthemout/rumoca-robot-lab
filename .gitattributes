@@ -1,2 +1,4 @@
 # Modelica and Motoko share .mo; every .mo file here is Modelica.
 *.mo linguist-language=Modelica
+# Vendored Go1 files are byte-pinned; see public/robots/go1/hashes.json.
+public/robots/go1/** -text

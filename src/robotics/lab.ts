@@ -155,6 +155,7 @@ function controls(){
   $<HTMLInputElement>('navBenchmarkSeed').disabled=!benchmarkIdle;
   $<HTMLButtonElement>('navBenchmarkStop').disabled=!benchmarkRunning;
   $<HTMLButtonElement>('navBenchmarkExport').disabled=!benchmarkIdle||!navigationReport?.casesCompleted;
+  $<HTMLButtonElement>('go1Check').disabled=busy||running||!ready;
   if(!ready&&!busy)$<HTMLButtonElement>('import').disabled=false;
 }
 async function action(fn:()=>Promise<void>){
@@ -754,6 +755,16 @@ $('runReplayRoute').onclick=()=>action(async()=>{
     displayCoupled(result,true);
     await playCoupled();
   } catch(error) {$('replayRunStatus').textContent=error instanceof Error?error.message:String(error);}
+});
+$('go1Check').onclick=()=>action(async()=>{
+  const status=$('go1Status');
+  status.textContent='Loading Go1 files and checking hashes…';
+  try {
+    const result=await call('go1Check');
+    const {summary:s,modelAgreement:m}=result;
+    status.textContent=`${result.passed?'Passed':'Failed'}: ${result.hashesChecked} files match their hashes; Rumoca geometry checked (${m.poses} poses, max ${m.maxPositionErrorMetres.toExponential(1)} m); `+
+      `walked ${s.forwardMetres.toFixed(2)} m in ${s.seconds.toFixed(2)} s, max tilt ${s.maxTiltDegrees.toFixed(1)}°, lowest trunk ${s.minHeightMetres.toFixed(3)} m. ${result.engine}.`;
+  } catch(error) {status.textContent='Error: '+String(error);throw error;}
 });
 $('recoveryRun').onclick=()=>action(async()=>{
   recoveryReport=undefined;

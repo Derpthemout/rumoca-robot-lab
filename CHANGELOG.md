@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Added the Unitree Go1 as a second robot on `RobotEpisode` (roadmap E2). The Go1 model (MuJoCo Menagerie, BSD-3-Clause) and MuJoCo Playground's ONNX joystick policy (Apache-2.0) are vendored unchanged, with hashes checked in Node and in the browser. They run through the generic MuJoCo backend. Rumoca's kinematics agree with MuJoCo to 5e-16 m. Under the policy, Go1 stands for 10 s with 0.04 cm drift, walks 2.44 m in 5 s at a 0.5 m/s command, and turns 2.55 rad in 3 s at 1 rad/s. A new lab panel loads and checks it in Edge. One declared criterion failed: holding the home pose without the policy drifted 5.35 cm against a 5 cm limit, almost all while settling.
+
 - Added terrain support for the coupled Microduck as groundwork for roadmap A5. `CoupledMicroduck.create` accepts a terrain: a tilted floor or a 1 cm step slab. On a slope the robot starts with its feet flat on the surface, and step slabs count as sole support. A development baseline on five declared terrains shows the existing stance controller falls when facing up a 5° slope, because its static margin is negative. On a 5° side slope the body tilt stays above the 5° settle test. A5 stays open, and a new prerequisite A5a (a slope-compensated stance pose from Rumoca kinematics) was added to the roadmap.
 
 - Recorded the second-robot decision (roadmap E1) in `docs/plans/second-robot-decision.md`. It compares Spot, Go1, Go2, ANYmal C and Barkour vB on licence, assets and controllers. The record recommends the Unitree Go1, the only candidate with a ready ONNX joystick policy, using the Playground policy (Apache-2.0) with the Menagerie model (BSD-3-Clause). It pins every file by hash. E2 waits for the maintainer to confirm the choice.

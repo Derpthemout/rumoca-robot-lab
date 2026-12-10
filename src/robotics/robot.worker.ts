@@ -52,6 +52,23 @@ async function getReferencePolicy(){
   referencePolicy??=await loadReferencePolicy(assetBase);
   return referencePolicy;
 }
+/** Roadmap E2 browser check: hashes, Rumoca/MuJoCo geometry, then 0.5 s at rest and 1.5 s of 0.5 m/s walking. */
+async function go1Check(){
+  if(!compiler)throw Error('Load the Rumoca compiler first');
+  const [{loadMuJoCo},go1,{loadGo1Assets,loadGo1Policy}]=await Promise.all([import('./coupled-browser'),import('./go1'),import('./go1-browser')]);
+  const [engine,assets]=await Promise.all([coupledEngine ?? loadMuJoCo(),loadGo1Assets(assetBase)]);
+  coupledEngine=engine;
+  const infer=await loadGo1Policy(assets.policy);
+  const home=go1.go1HomePose(assets.files);
+  const kinematics=new RobotRuntime(compiler,assets.profile);
+  const robot=go1.createGo1(engine,assets.files,assets.meshes);
+  try {
+    const modelAgreement=go1.verifyGo1Kinematics(q=>kinematics.framesFor(q),robot,assets.profile,home);
+    const {summary}=await go1.runGo1Episode(robot,new go1.Go1JoystickController(home,infer,t=>t<.5?[0,0,0]:[.5,0,0]),2);
+    const passed=summary.maxTiltDegrees<=15&&summary.minHeightMetres>=.18;
+    return {engine:engine.mj_versionString(),hashesChecked:assets.hashesChecked,modelAgreement,summary,passed};
+  } finally {robot.free();kinematics.free();}
+}
 async function execute(data:any){
   if(data.type==='init'){
     compiler??=await import(/* @vite-ignore */ compilerAsset(data.base,'js'));
@@ -66,6 +83,7 @@ async function execute(data:any){
     return lastLidarReplay;
   }
   if(data.type==='stressLidarReplay')return stressLidarReplay(data.trace,data.seed);
+  if(data.type==='go1Check')return go1Check();
   if(!runtime)throw Error('Load a robot first');
   if(data.type==='beginNavigationBenchmark'){
     if(navBenchmark)throw Error('A benchmark is already open');

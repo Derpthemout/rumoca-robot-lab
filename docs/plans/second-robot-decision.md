@@ -1,6 +1,6 @@
 # Second robot: decision record (roadmap E1)
 
-Status: **confirmed by the maintainer on 2026-12-10: Unitree Go1 with the Playground joystick policy.** E2 downloads the pinned files below, once the maintainer approves the download. No code or assets have been added yet.
+Status: **confirmed by the maintainer on 2026-12-10: Unitree Go1 with the Playground joystick policy.** The pinned files below were downloaded on 2026-12-10 with the maintainer's approval. Every git blob hash matched, and they are vendored unchanged in `public/robots/go1/` (see `hashes.json`). Playground's LICENSE, blob `d645695673349e3947e8e5ae42332d0ac3164cd7`, was added to the list. E2's results are in the validation notes.
 
 Date: 2026-12-10. Sources were read through the GitHub API at pinned commits; no files were downloaded or vendored.
 

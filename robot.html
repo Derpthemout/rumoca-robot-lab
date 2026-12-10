@@ -30,6 +30,12 @@
 <table><thead><tr><th scope="col">Seed</th><th scope="col">Outcome</th><th scope="col">Goal error</th></tr></thead>
 <tbody id="navBenchmarkRows"></tbody></table></div>
 </details>
+<details id="go1Panel">
+<summary>Second robot: Unitree Go1</summary>
+<p class="note">Loads the Unitree Go1 model (MuJoCo Menagerie, BSD-3-Clause) and MuJoCo Playground's walking policy (Apache-2.0), checks every file against its pinned SHA-256 hash, compares the Rumoca kinematics with MuJoCo, then runs 0.5 s at rest and 1.5 s walking at 0.5 m/s in a separate simulation. Simulation only; no hardware claim.</p>
+<button id="go1Check" disabled>Load and check Go1</button>
+<p id="go1Status" role="status"></p>
+</details>
 <details id="traceCompare">
 <summary>Compare Microduck traces</summary>
 <p class="note">Run the same commands twice and export both traces. Compare two simulation runs now or use a hardware recording as the reference later.</p>

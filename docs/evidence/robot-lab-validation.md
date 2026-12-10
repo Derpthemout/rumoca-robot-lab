@@ -795,3 +795,46 @@ Acceptance, declared before the frozen run (development used seeds 8,000,000 onw
 - **Steps.** Steps 6 cm ahead barely changed outcomes: step up matched flat exactly, and step down differed by at most 0.002 mm of drift. The contract pushes rarely carry a foot across the edge. A5 needs nearer edges or pushes aimed at the edge, declared before its frozen run.
 
 **Next.** A5a is a slope-compensated stance target: an IK pose from Rumoca kinematics with flat feet on the slope and the trunk upright, plus trigger and settle tests measured relative to that stance. After that, A5 declares its per-terrain criteria and runs held-out seeds.
+
+## Second robot: Unitree Go1 on `RobotEpisode` (roadmap E2) — 2026-12-10
+
+The maintainer confirmed Go1 on 2026-12-10. The thresholds below were declared in the roadmap before any Go1 run.
+
+**Setup.**
+- Files: 11, vendored unchanged under `public/robots/go1/`. `hashes.json` records the source path, size, git blob SHA-1 and SHA-256 of each; every git blob hash matched the pin in the E1 decision record. `.gitattributes` marks the folder `-text`, so line endings stay byte-identical.
+  - From Playground: the policy, 3 scene XML files and its LICENSE.
+  - From Menagerie: 5 STL meshes and the Go1 LICENSE.
+- Scene: Playground's flat feet-only scene. `go1SceneXml` inlines the two includes, points the mesh paths at the vendored `assets/` and names the free joint. Nothing else is rewritten.
+  - Playground's own deployment script loads the rough-terrain variant. The flat scene was pinned in E1 and is used here.
+- Backend: the generic `MujocoArticulatedRobot`, extended with:
+  - actuator names that differ from joint names;
+  - extra named sensors (`local_linvel`);
+  - mesh assets through MuJoCo's virtual file system;
+  - supported placement that ignores non-colliding geoms (here the visual meshes).
+
+  The synthetic sled test is unchanged.
+- Controller: `Go1JoystickController` builds Playground's 48-value observation (local velocity, gyro, gravity in the IMU frame, joint offsets from `home`, joint velocities, last action and command). It applies `home + 0.5 × action` and clamps to the joint range, as MuJoCo clamps the inherited ctrlrange.
+  - The policy runs at the start of each 20 ms step (5 × 4 ms). Playground's callback runs 16 ms into each step; this phase offset is not otherwise modelled.
+
+**Results** (`tests/robot-go1.test.ts`, MuJoCo 4.0.1 WASM, onnxruntime-web):
+
+| Criterion | Limit | Measured | Outcome |
+| --- | --- | --- | --- |
+| Files match hashes | all | 11/11 (Node and Edge) | pass |
+| Rumoca vs MuJoCo frames, 4 poses, 13 links and 6 sites | ≤ 1e-6 m, ≤ 1e-6 | 4.7e-16 m, 1.3e-15 | pass |
+| Policy stand, zero command, 10 s | tilt ≤ 5°, height change ≤ 3 cm, drift ≤ 5 cm | 0.52°, 0.04 cm, 0.04 cm | pass |
+| Held home pose, no policy, 10 s | same | 3.5°, 0.18 cm, **5.35 cm** | **fail** |
+| Walk, 5 s at 0.5 m/s | forward 1.25–3.75 m, lateral ≤ 0.5 m, heading ≤ 20°, tilt ≤ 15°, height ≥ 0.18 m | 2.44 m, 0.17 m, 3.6°, 1.5°, 0.288 m | pass |
+| Turn, 3 s at 1 rad/s | 1.5–4.5 rad, tilt ≤ 15°, height ≥ 0.18 m | 2.55 rad, 2.5°, 0.289 m | pass |
+| Repeat and reset | identical records; reset returns the first observation | identical | pass |
+| Edge, production build | hashes, geometry, 2 s of policy without falling | 11 files, 4.7e-16 m; walked 0.68 m, max tilt 1.3°, lowest trunk 0.289 m | pass |
+
+**The held-pose failure.**
+- Holding `home` with the 35 N·m/rad position servos and no policy, the trunk sinks from 0.278 m to about 0.258 m as the robot settles from its 1 mm drop. The feet slide 5.07 cm in the first 0.5 s, then only 0.28 cm over the remaining 9.5 s.
+- The criterion was not loosened. The test is marked `it.fails` with the measured value, so it turns red if the hold ever meets the limit.
+- The policy stand, which is the controller E2 adopts, meets every limit.
+
+**Limits.**
+- These runs show only that Playground's policy runs in the lab's MuJoCo build on flat ground. They make no claim about Go1 hardware or about MJX parity.
+- The kinematic profile `public/robots/go1.json` is read from MuJoCo's compiled model (`go1ProfileFromModel`; a test checks it matches). The agreement check therefore confirms that Rumoca evaluates the same tree, not that the tree matches the physical robot.
+- There is no 3D rendering of Go1 in the lab yet, and no robot selector; that is E3.

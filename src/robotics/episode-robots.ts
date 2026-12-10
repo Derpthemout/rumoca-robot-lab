@@ -53,18 +53,32 @@ export class JointTargetController implements ControllerAdapter {
 
 export interface MujocoRobotSpec {
   name:string;source:string;rootJoint:string;joints:string[];orientationSensor:string;gyroSensor:string;
+  /** Actuator names in joint order, when they differ from the hinge names. */
+  actuators?:string[];
+  /** Further sensors to report in state.sensors, by name. */
+  extraSensors?:string[];
 }
 
+/** State of a generic MuJoCo robot, with any extra named sensor readings. */
+export interface MujocoRobotState extends ArticulatedState {sensors:Record<string,number[]>}
+
 /** Generic free-root MuJoCo backend: position actuators named after their hinges, an IMU and box/capsule/sphere collision geometry. */
-export class MujocoArticulatedRobot implements ArticulatedRobot {
+export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState> {
   readonly description:RobotDescription;
   private readonly joints:{position:number;velocity:number;actuator:number}[];
   private readonly rootPosition:number;private readonly rootVelocity:number;
   private readonly orientation:number;private readonly gyro:number;
   private readonly substeps:number;
+  private readonly extra:{name:string;address:number;size:number}[];
 
-  static create(engine:MainModule,xml:string,spec:MujocoRobotSpec){
-    const model=engine.MjModel.from_xml_string(xml);
+  /** `assets` are written into MuJoCo's virtual file system under their given paths, for meshes. */
+  static create(engine:MainModule,xml:string,spec:MujocoRobotSpec,assets?:ReadonlyMap<string,Uint8Array>){
+    let model:MjModel;
+    if(assets?.size){
+      const vfs=new engine.MjVFS();
+      try {for(const [path,bytes] of assets)vfs.addBuffer(path,bytes);model=engine.MjModel.from_xml_string(xml,vfs);}
+      finally {vfs.delete();}
+    } else model=engine.MjModel.from_xml_string(xml);
     let data:MjData|undefined;
     try {data=new engine.MjData(model);return new MujocoArticulatedRobot(engine,model,data,spec);}
     catch(error){data?.delete();model.delete();throw error;}
@@ -78,9 +92,11 @@ export class MujocoArticulatedRobot implements ArticulatedRobot {
     this.rootPosition=model.jnt_qposadr[root];this.rootVelocity=model.jnt_dofadr[root];
     this.orientation=model.sensor_adr[lookup(mjOBJ_SENSOR.value,spec.orientationSensor)];
     this.gyro=model.sensor_adr[lookup(mjOBJ_SENSOR.value,spec.gyroSensor)];
+    if(spec.actuators&&spec.actuators.length!==spec.joints.length)throw Error(`${spec.name} needs one actuator per joint`);
+    this.extra=(spec.extraSensors??[]).map(name=>{const id=lookup(mjOBJ_SENSOR.value,name);return {name,address:model.sensor_adr[id],size:model.sensor_dim[id]};});
     const limits:[number,number][]=[];
-    this.joints=spec.joints.map(name=>{
-      const id=lookup(mjOBJ_JOINT.value,name),actuator=lookup(mjOBJ_ACTUATOR.value,name);
+    this.joints=spec.joints.map((name,i)=>{
+      const id=lookup(mjOBJ_JOINT.value,name),actuator=lookup(mjOBJ_ACTUATOR.value,spec.actuators?.[i]??name);
       if(model.jnt_type[id]!==engine.mjtJoint.mjJNT_HINGE.value||model.actuator_trnid[2*actuator]!==id||!model.jnt_limited[id]){
         throw Error(`${spec.name} actuator does not drive a limited hinge: ${name}`);
       }
@@ -105,7 +121,8 @@ export class MujocoArticulatedRobot implements ArticulatedRobot {
     let lowest=Infinity;
     const {mjGEOM_SPHERE,mjGEOM_CAPSULE,mjGEOM_BOX}=engine.mjtGeom;
     for(let g=0;g<model.ngeom;g++){
-      if(model.geom_bodyid[g]===0)continue;
+      // World geometry and geoms that can never collide (visual meshes) do not support the robot.
+      if(model.geom_bodyid[g]===0||(model.geom_contype[g]===0&&model.geom_conaffinity[g]===0))continue;
       const z=data.geom_xpos[3*g+2],r=read(data.geom_xmat,9*g+6,3),size=read(model.geom_size,3*g,3),type=model.geom_type[g];
       if(type===mjGEOM_SPHERE.value)lowest=Math.min(lowest,z-size[0]);
       else if(type===mjGEOM_CAPSULE.value)lowest=Math.min(lowest,z-Math.abs(r[2])*size[1]-size[0]);
@@ -135,7 +152,25 @@ export class MujocoArticulatedRobot implements ArticulatedRobot {
     return this.snapshot();
   }
 
-  snapshot():ArticulatedState{
+  /** World frames of named bodies and sites, for geometry checks against Rumoca. */
+  frames(bodies:string[],sites:string[]){
+    const {engine,model,data}=this,{mjOBJ_BODY,mjOBJ_SITE}=engine.mjtObj;
+    const id=(type:number,name:string)=>{const i=engine.mj_name2id(model,type,name);if(i<0)throw Error(`Missing ${this.description.name} frame: ${name}`);return i;};
+    return [...bodies.map(name=>{const i=id(mjOBJ_BODY.value,name);return {position:read(data.xpos,3*i,3) as Vec3,rotation:read(data.xmat,9*i,9)};}),
+      ...sites.map(name=>{const i=id(mjOBJ_SITE.value,name);return {position:read(data.site_xpos,3*i,3) as Vec3,rotation:read(data.site_xmat,9*i,9)};})];
+  }
+
+  /** Place the root and joints without stepping, then recompute kinematics. */
+  pose(rootPosition:Vec3,rootQuaternion:Quaternion,q:number[]){
+    this.validate(q);
+    const {engine,model,data}=this;
+    rootPosition.forEach((v,i)=>{data.qpos[this.rootPosition+i]=v;});
+    rootQuaternion.forEach((v,i)=>{data.qpos[this.rootPosition+3+i]=v;});
+    this.joints.forEach((joint,i)=>{data.qpos[joint.position]=q[i];});
+    engine.mj_forward(model,data);
+  }
+
+  snapshot():MujocoRobotState{
     const {data,model}=this;
     const q=this.joints.map(j=>Number(data.qpos[j.position])),velocity=this.joints.map(j=>Number(data.qvel[j.velocity]));
     const root={position:read(data.qpos,this.rootPosition,3) as Vec3,quaternion:read(data.qpos,this.rootPosition+3,4) as Quaternion,
@@ -152,7 +187,8 @@ export class MujocoArticulatedRobot implements ArticulatedRobot {
         }
       } finally {contacts.delete();}
     }
-    return {time:data.time,q,velocity,root,contacts:data.ncon,sceneContacts,
+    const sensors=Object.fromEntries(this.extra.map(s=>[s.name,read(data.sensordata,s.address,s.size)]));
+    return {time:data.time,q,velocity,root,contacts:data.ncon,sceneContacts,sensors,
       command:this.joints.map(j=>Number(data.ctrl[j.actuator])),
       imu:{orientation:read(data.sensordata,this.orientation,4) as Quaternion,angularVelocity:read(data.sensordata,this.gyro,3) as Vec3}};
   }

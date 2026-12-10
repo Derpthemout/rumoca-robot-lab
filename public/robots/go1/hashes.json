@@ -1,0 +1,79 @@
+[
+  {
+    "file": "go1_policy.onnx",
+    "source": "google-deepmind/mujoco_playground@0f1d65e7c85749809fdaef0fc2ca4d398bd91404:rss2025/mujoco_playground/experimental/sim2sim/onnx/go1_policy.onnx",
+    "bytes": 772916,
+    "gitBlobSha1": "9169c40b4fb56afddbdea0c79b57231944f3f714",
+    "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2"
+  },
+  {
+    "file": "go1_mjx_feetonly.xml",
+    "source": "google-deepmind/mujoco_playground@0f1d65e7c85749809fdaef0fc2ca4d398bd91404:rss2025/mujoco_playground/_src/locomotion/go1/xmls/go1_mjx_feetonly.xml",
+    "bytes": 12366,
+    "gitBlobSha1": "2c13354eaec1757df343070126ff2a891a426d10",
+    "sha256": "c33da7ff33b33d305163b6b05fadde9430b8777ccf1db88fda2e58d9cfabf82a"
+  },
+  {
+    "file": "scene_mjx_feetonly_flat_terrain.xml",
+    "source": "google-deepmind/mujoco_playground@0f1d65e7c85749809fdaef0fc2ca4d398bd91404:rss2025/mujoco_playground/_src/locomotion/go1/xmls/scene_mjx_feetonly_flat_terrain.xml",
+    "bytes": 2191,
+    "gitBlobSha1": "890a1436eb83ac1727c523dae60877d21d1e1ad4",
+    "sha256": "f89261e90ff2e92b5fcaaecd94fa6d3850c9574c2fc698cd01bfc05140056ed0"
+  },
+  {
+    "file": "sensor_feet.xml",
+    "source": "google-deepmind/mujoco_playground@0f1d65e7c85749809fdaef0fc2ca4d398bd91404:rss2025/mujoco_playground/_src/locomotion/go1/xmls/sensor_feet.xml",
+    "bytes": 441,
+    "gitBlobSha1": "cbc7233e4f3e2aaaa0181f19fb9556e4b438df4b",
+    "sha256": "75c4e09936f4bbc529f4c538485e493283359df7d1bf6678390a830bef9b5e13"
+  },
+  {
+    "file": "PLAYGROUND-LICENSE",
+    "source": "google-deepmind/mujoco_playground@0f1d65e7c85749809fdaef0fc2ca4d398bd91404:LICENSE",
+    "bytes": 11358,
+    "gitBlobSha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "file": "MENAGERIE-GO1-LICENSE",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/LICENSE",
+    "bytes": 1559,
+    "gitBlobSha1": "e472bbd9217c60020b6949b6d8f3b3ede72acb11",
+    "sha256": "2b794acf1e250f5545ae5a47d81e5685ea5488ce077d1087ed8be5f81e9ba5c0"
+  },
+  {
+    "file": "assets/trunk.stl",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/assets/trunk.stl",
+    "bytes": 5619284,
+    "gitBlobSha1": "2659eb1c0ec2dca8bbbf3907ebaf2a536a1f7bba",
+    "sha256": "051a57995dc6f892fc9bc53cd94e9a894f3dc209fd646e94d55d764150013970"
+  },
+  {
+    "file": "assets/hip.stl",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/assets/hip.stl",
+    "bytes": 1505284,
+    "gitBlobSha1": "ae590bfc874b9c6f65bd0280a33891015175cb65",
+    "sha256": "b6599b9dd2751ebd87449203223f5683a6c235268b76fcc443e00e0d974a06c0"
+  },
+  {
+    "file": "assets/thigh.stl",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/assets/thigh.stl",
+    "bytes": 793584,
+    "gitBlobSha1": "353801bb05ff40db35bc93e53e15d510d158960d",
+    "sha256": "bbf7c0a441323088c59276dbec8a32e708a1c61f42d30a6f6775176366ea23f8"
+  },
+  {
+    "file": "assets/thigh_mirror.stl",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/assets/thigh_mirror.stl",
+    "bytes": 950834,
+    "gitBlobSha1": "11ef770c11e972aedfe15d3a16d0fb740a1da642",
+    "sha256": "1a90b89de47a57cb12a2d703f6b008a6ace8a1890a381c27723296fd0d00b9d8"
+  },
+  {
+    "file": "assets/calf.stl",
+    "source": "google-deepmind/mujoco_menagerie@526cc497b73413ecd990200b926be9357c6e6b26:unitree_go1/assets/calf.stl",
+    "bytes": 1447984,
+    "gitBlobSha1": "3e8ac94d7e1cd6831fd27facf604b5d832193995",
+    "sha256": "ad3685e132454fd64e4ca3e5089f0d812fb53958e95c14913a22e3193e9e9ed8"
+  }
+]
