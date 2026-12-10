@@ -1,6 +1,6 @@
 # Second robot: decision record (roadmap E1)
 
-Status: **recommendation, awaiting the maintainer's confirmation.** E2 starts only after the choice is confirmed. No code or assets were added.
+Status: **confirmed by the maintainer on 2026-12-10: Unitree Go1 with the Playground joystick policy.** E2 downloads the pinned files below, once the maintainer approves the download. No code or assets have been added yet.
 
 Date: 2026-12-10. Sources were read through the GitHub API at pinned commits; no files were downloaded or vendored.
 
@@ -72,4 +72,4 @@ Spot is the best match for "Spot-class" and is openly licensed. But it has no ex
 
 ## Decision
 
-- [ ] Confirmed by the maintainer: Unitree Go1 with the Playground joystick policy (or name another candidate).
+- [x] Confirmed by the maintainer on 2026-12-10: Unitree Go1 with the Playground joystick policy.
