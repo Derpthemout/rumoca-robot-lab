@@ -111,7 +111,7 @@ validation notes before that run.
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
 | F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". Done 2026-12-09. | The text matches the validation notes; no stale claims. |
-| F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
+| F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Rebalanced 2026-12-10 after E2 and A5a: 227 s with a compiled-model cache. Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
 
 ### G. Hardware gate (not scheduled)

@@ -841,7 +841,7 @@ The maintainer confirmed Go1 on 2026-12-10. The thresholds below were declared i
 
 ## Slope-compensated stance (roadmap A5a) — 2026-12-10
 
-The criteria were declared in the roadmap before the first slope-stance run (`tests/robot-slope-stance.test.ts`).
+The criteria were declared in the roadmap before the first slope-stance run. The tests started in `tests/robot-slope-stance.test.ts` and now live in `tests/robot-terrain.test.ts`; see the runtime rebalance below.
 
 **Method.**
 - `solveSlopeStance` (`src/robotics/slope-stance.ts`) takes the flat standing feet from Rumoca FK. It rotates them rigidly with the slope about their midpoint, keeping the trunk frame level, and solves both legs with the existing Rumoca pose IK.
@@ -873,3 +873,21 @@ Every declared criterion passed.
 **Runtime.** `npm run test:robot` now takes 300 s: the Go1 tests raised it to 255 s and this test adds about 45 s. That is over F2's 4-minute budget, so the next housekeeping step is to rebalance the suite under F2.
 
 **Next.** A5 can now declare per-terrain criteria using this stance on slopes. Steps still need nearer edges or edge-directed pushes, declared before the held-out run.
+
+## Robot suite runtime rebalance (roadmap F2) — 2026-12-10
+
+After E2 and A5a, `npm run test:robot` took 305 s, over the 4-minute budget.
+
+**Diagnosis.** Compiling the Microduck MJCF with its meshes takes about 7.3 s per `CoupledMicroduck.create`, while 100 control steps take under 0.15 s. Most of the suite's time went to recompiling identical models.
+
+**Change.** No check was removed or moved to the full suite.
+- `CoupledMicroduck.create` now compiles each scene once per engine and mesh set, and gives every simulation its own exact copy (`new MjModel(compiled)`, MuJoCo's `mj_copyModel`). A copy takes about 12 ms. Variants change only the copy: after a variant run, a new copy reproduced the nominal trace exactly.
+- `loadCoupledAssets` fetches the bundled files once per base URL. The browser therefore also reuses the compiled model, instead of compiling and keeping one per trial.
+- The A5a slope-stance tests moved into `tests/robot-terrain.test.ts`, so they share one engine with the terrain tests and each slope scene compiles once.
+
+**Measured.**
+- `npm run test:robot`: 97 tests passed, 8 deferred to full, in 227 s wall time (was 305 s; total test time 403 s, was 600 s).
+- `npm run test:robot:full`: 104 tests passed in 626 s. Every frozen record still matches exactly, so copied models reproduce the original compilations bit for bit.
+- The Edge check passed.
+
+**Limit.** The margin under the 240 s budget is only 13 s, on this machine with 2 workers.

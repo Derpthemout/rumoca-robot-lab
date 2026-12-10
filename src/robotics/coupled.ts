@@ -36,6 +36,9 @@ export interface CoupledModelInfo {
 }
 
 /** The checked-in MJCF references only file-name-only STL assets. */
+/** Pristine compiled models, never handed out: see CoupledMicroduck.create. */
+const compiledModels = new WeakMap<MainModule, WeakMap<ReadonlyMap<string, Uint8Array>, Map<string, MjModel>>>();
+
 export function meshFiles(xml: string) {
   return [...new Set(Array.from(xml.matchAll(/<mesh\s+file="([\w-]+\.stl)"\s*\/>/g), match => match[1]))];
 }
@@ -63,7 +66,20 @@ function withLabScene(xml: string, replayObstacle: boolean, terrain: Terrain = F
     .replace('<worldbody>', '<worldbody>\n' + geoms.join('\n'));
 }
 
-export async function loadCoupledAssets(base: URL) {
+const loadedAssets = new Map<string, ReturnType<typeof fetchCoupledAssets>>();
+/** Fetches the bundled MJCF and meshes once per base URL, so compiled models can be reused (see CoupledMicroduck.create). */
+export function loadCoupledAssets(base: URL) {
+  const key = new URL('robots/', base).href;
+  let pending = loadedAssets.get(key);
+  if (!pending) {
+    pending = fetchCoupledAssets(base);
+    loadedAssets.set(key, pending);
+    pending.catch(() => loadedAssets.delete(key));
+  }
+  return pending;
+}
+
+async function fetchCoupledAssets(base: URL) {
   const url = new URL('robots/', base);
   const response = await fetch(new URL('microduck-walk.xml', url));
   if (!response.ok) throw Error('Microduck MJCF unavailable');
@@ -128,18 +144,29 @@ export class CoupledMicroduck {
 
   static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false, terrain: Terrain = FLAT) {
     validateTerrain(terrain);
-    const vfs = new engine.MjVFS();
-    let model: MjModel;
-    try {
-      for (const name of meshFiles(xml)) {
-        const bytes = meshes.get(name);
-        if (!bytes) throw Error('Missing MJCF mesh: ' + name);
-        vfs.addBuffer('assets/' + name, bytes);
+    const scene = withLabScene(xml,replayObstacle,terrain);
+    // Compiling the meshes takes seconds, so each engine keeps one pristine compiled model per mesh set and scene,
+    // and every simulation gets its own exact copy (mj_copyModel). Variants mutate only the copy.
+    let byMeshes = compiledModels.get(engine);
+    if (!byMeshes) compiledModels.set(engine, byMeshes = new WeakMap());
+    let byScene = byMeshes.get(meshes);
+    if (!byScene) byMeshes.set(meshes, byScene = new Map());
+    let compiled = byScene.get(scene);
+    if (!compiled) {
+      const vfs = new engine.MjVFS();
+      try {
+        for (const name of meshFiles(xml)) {
+          const bytes = meshes.get(name);
+          if (!bytes) throw Error('Missing MJCF mesh: ' + name);
+          vfs.addBuffer('assets/' + name, bytes);
+        }
+        compiled = engine.MjModel.from_xml_string(scene, vfs);
+      } finally {
+        vfs.delete();
       }
-      model = engine.MjModel.from_xml_string(withLabScene(xml,replayObstacle,terrain), vfs);
-    } finally {
-      vfs.delete();
+      byScene.set(scene, compiled);
     }
+    const model: MjModel = new engine.MjModel(compiled);
     let data: MjData | undefined;
     try {
       data = new engine.MjData(model);
