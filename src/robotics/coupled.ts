@@ -274,6 +274,29 @@ export class CoupledMicroduck {
     return lowest;
   }
 
+  /**
+   * Roadmap A5 step evidence: for each sole (left, right), whether any of its vertices lies over the other side
+   * of a step edge from the start (over the slab when starting below it, past the edge when starting on it).
+   * Always [false, false] on other terrain.
+   */
+  solesPastEdge(): [boolean, boolean] {
+    const terrain = this.terrain;
+    if (terrain.kind !== 'step') return [false, false];
+    const start = groundHeight(terrain, 0, 0);
+    const past = (sole: number) => {
+      const {model, data} = this;
+      const mesh = model.geom_dataid[sole], first = model.mesh_vertadr[mesh], end = first + model.mesh_vertnum[mesh];
+      const r = read(data.geom_xmat, sole * 9, 9), c = read(data.geom_xpos, sole * 3, 3);
+      for (let i = first; i < end; i++) {
+        const v = model.mesh_vert.subarray(3 * i, 3 * i + 3);
+        const x = c[0] + r[0] * v[0] + r[1] * v[1] + r[2] * v[2], y = c[1] + r[3] * v[0] + r[4] * v[1] + r[5] * v[2];
+        if (groundHeight(terrain, x, y) !== start) return true;
+      }
+      return false;
+    };
+    return [past(this.soles[0]), past(this.soles[1])];
+  }
+
   private lowestSoleVertex(sole: number) {
     const {model, data} = this;
     let lowest = Infinity;

@@ -138,9 +138,9 @@ async function execute(data:any){
     } finally {sim.free();}
   }
   if(data.type==='runPushLab'){
-    const [{runPushLab,validatePushRequest},{TERRAINS},{loadRecoveryPolicy}]=await Promise.all([import('./push-lab'),import('./terrain'),import('./reference-policy')]);
+    const [{runPushLab,validatePushRequest},{LAB_TERRAINS},{loadRecoveryPolicy}]=await Promise.all([import('./push-lab'),import('./terrain'),import('./reference-policy')]);
     const request=validatePushRequest(data.request);
-    const terrain=request.terrain==='flat'?undefined:TERRAINS[request.terrain];
+    const terrain=request.terrain==='flat'?undefined:LAB_TERRAINS[request.terrain];
     const sim=await createCoupled(runtime.profile,false,terrain);
     try {
       const preview=await createCoupled(runtime.profile,false,terrain);

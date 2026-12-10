@@ -921,3 +921,47 @@ Push testing in the page:
 **Limits.**
 - Push Lab runs on terrains and at speeds outside the evaluated range. The page marks these as exploratory; they are not A5 evidence.
 - Each new terrain compiles its scene once in the browser, about 10 s the first time.
+
+## Recovery on slopes and steps (roadmap A5) — 2026-12-10
+
+The criteria were declared in the roadmap before the first frozen run, after exploring only development seeds 7,000,000–7,000,019.
+
+**Changes.**
+- **Hand-back calm test on slopes.** The VelStand gait is not slope-aware: it stands with its trunk square to the surface. On the 5° side slope the trunk therefore never came within the 5° calm tilt test, and no episode handed back (development seeds: 3/20 successes, 0 hand-backs). The calm test in `runStepping`/`runSteppingHandBack` now measures trunk tilt from the slope's surface normal. On flat and step terrain it is the unchanged tilt from vertical. Return-to-start and repeated-push episodes keep the vertical test: their calm test also gates the stance controller, whose trunk is level.
+- **Near-edge steps.** With the declared steps 6 cm ahead, edge-directed pushes put a sole over the edge in only 1 of 20 development episodes. The new terrains `step-up-1cm-near` and `step-down-1cm-near` (`NEAR_STEP_TERRAINS`) put the edge 4.3 cm ahead, just past the toes; 4.1 cm straddles the start. `edgePushForSeed` keeps the contract speed for the seed and draws the heading within ±45° of the edge normal. `CoupledMicroduck.solesPastEdge` reports whether any sole vertex lies over the other side of the edge.
+- **Lab.** Push Lab offers the near-edge steps and shows each evaluated terrain's held-out result. The 6 cm steps are marked as having only a development baseline.
+
+**Frozen results** (seeds 1,000,000–1,000,099; `tests/robot-terrain-recovery.test.ts`, records in `docs/evidence/terrain/a5-<terrain>.json`). Stance is the A5a level-trunk stance on slopes and the flat standing pose on steps.
+
+| Terrain | Standing, trigger | Hand-back success | Falls | Limit-violation episodes | Stepped and handed back | Sole over the edge (during / at end) | Max drift | Max final joint error | Stance only | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| slope up 5° | holds, no trigger | 100/100 | 0 | 0 | 87/87 | — | 48.6 cm | 0.008 rad | 24/100 | **pass** |
+| slope down 5° | holds, no trigger | 100/100 | 0 | 0 | 82/82 | — | 16.3 cm | 0.017 rad | 29/100 | **pass** |
+| slope side 5° | holds, no trigger | 99/100 | 1 | **1** | 79/80 | — | 82.9 cm (the fall) | 0.589 rad (the fall); 0.051 otherwise | 33/100 | **fail** (limit violations) |
+| step up 1 cm, edge 4.3 cm | holds, no trigger | 100/100 | 0 | 0 | 83/83 | 75 / 0 | 0.25 cm | 0.006 rad | 36/100 | **pass** |
+| step down 1 cm, edge 4.3 cm | holds, no trigger | 100/100 | 0 | 0 | 83/83 | 75 / 69 | 12.1 cm | 0.009 rad | 34/100 | **pass** |
+
+**The side-slope failure.**
+- Seed 1,000,006 is a 0.324 m/s push at 186°, nearly straight backward, near the top of the contract range. The gait stepped at 0.42 s, drifted 83 cm, never became calm enough to hand back, and fell. Two of its steps had a joint past its limit, so the run misses the declared bar of 0 limit-violation episodes.
+- Backward pushes are the known weak direction on flat ground too (A2: VelStand cannot step backward). Here the side slope removes the margin left at 0.32 m/s.
+- The bar is not loosened. The test keeps it as a named known miss, and turns red if any other criterion fails or if this one starts passing.
+
+**Observations, not criteria.**
+- **Step up.** Edge-directed pushes carried a toe over the slab in 75 episodes, but no sole ended on it, and drift stayed under 0.3 cm. The riser stops the foot, and the zero-velocity gait steps back down. The evidence shows recovery against the step, not climbing it.
+- **Step down.** In 69 episodes a sole ended past the edge on the lower level, and all of them recovered.
+- **Drift.** On slopes the gait drifts much further than on flat (18.4 cm held-out): up to 48.6 cm uphill-facing and 83 cm on the side slope. It walks while it waits for the calm test, and gravity along the slope pushes it downhill.
+- **Final joint error.** Joint error from the slope stance reached 0.051 rad on the side slope among recovered episodes, above the 0.01 rad flat bound, which was declared not to apply on slopes. The cause is not yet isolated; a yaw change after stepping, which makes the yaw-0 side-slope stance no longer fit the ground, is the likely suspect.
+
+**Development baseline regenerated.** The calm-test change alters only the side-slope rows of `docs/evidence/terrain/baseline-dev.json`, which uses the surface-tilted stance. Hand-back went from 0/20 to 20/20, the no-push stepping episode now succeeds, and the maximum final tilt fell from 6.29° to 4.03°. Every other row is identical.
+
+**Checks.**
+- `npm run test:robot`: 98 passed, 1 expected failure (the Go1 held pose), 9 deferred to full, in 223 s. A new fast test reproduces frozen side-slope seed 1,000,001, which stepped and then handed back under the new calm test.
+- `npm run test:robot:full`: 111 passed, 1 expected failure, 1 skipped, in 758 s (626 s before; the A5 sweep adds five terrains, and a build and the Edge check overlapped part of the run). Every frozen record, including the flat held-out hand-back evidence, reproduces exactly.
+- TypeScript, the production build and the Edge check passed. Edge also checks the Push Lab terrain hints.
+
+**Limits.**
+- One robot, one gait policy, 5° slopes and 1 cm steps, all in simulation.
+- Slopes are evaluated only at yaw 0 relative to the slope, and steps only with edge-directed pushes on the hand-back strategy. Stance only is recorded; other strategies on terrain remain exploratory.
+- Return to start and repeated pushes were not rerun on terrain.
+
+**Next.** A5's side-slope miss needs a prerequisite before a rerun: better recovery from strong backward pushes. A2a (a backward-capable stepping policy) is that prerequisite. Its acceptance would then include the A5 side-slope set unchanged.

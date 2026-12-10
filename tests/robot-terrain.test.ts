@@ -161,3 +161,21 @@ for(const name of SLOPES){
     } finally {sim.free();}
   },180000);
 }
+
+// Roadmap A5: frozen side-slope seed 1,000,001 (stepped, then handed back under the surface-normal calm test) reproduces its record (tests/robot-terrain-recovery.test.ts runs all 100 in full mode).
+it('reproduces a stepped frozen A5 side-slope hand-back episode',async()=>{
+  const terrain=TERRAINS['slope-side-5'],record=JSON.parse(readFileSync('docs/evidence/terrain/a5-slope-side-5.json','utf8'));
+  const q=solveSlopeStance(profile,fk,terrain).solution.q;
+  const preview=CoupledMicroduck.create(engine,profile,xml,meshes,false,terrain);
+  const hold=preview.staticHoldTorques(q,1,'level');preview.free();
+  const sim=CoupledMicroduck.create(engine,profile,xml,meshes,false,terrain);
+  try {
+    const h=await new RecoveryEnvironment(sim,profile,hold.torques,{pose:q,attitude:'level'}).runSteppingHandBack(1_000_001,gait);
+    const want=record.handBack[1];
+    expect(want.seed).toBe(1_000_001);expect(want.handedBackAtSeconds).not.toBeNull();
+    expect({success:h.success,fallen:h.fallen,limitViolationSteps:h.limitViolationSteps,switchedAtSeconds:h.stepping.switchedAtSeconds,
+      handedBackAtSeconds:h.handBack!.handedBackAtSeconds,driftMetres:+h.handBack!.driftMetres.toFixed(6)})
+      .toEqual({success:want.success,fallen:want.fallen,limitViolationSteps:want.limitViolationSteps,switchedAtSeconds:want.switchedAtSeconds,
+        handedBackAtSeconds:want.handedBackAtSeconds,driftMetres:want.driftMetres});
+  } finally {sim.free();}
+},120000);

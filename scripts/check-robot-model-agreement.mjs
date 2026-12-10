@@ -305,7 +305,13 @@ try {
   await ui('input[name=pushSource][value=seed] + span').click();
   await ui('#pushSeed').fill('1000003');
   await ui('#pushController').selectOption('handBack');
+  // Roadmap A5: each evaluated terrain shows its held-out result.
+  await ui('#pushTerrain').selectOption('slope-side-5');
+  assert.match(await ui('#pushTerrainHint').innerText(),/99\/100 recovered/);
+  await ui('#pushTerrain').selectOption('step-down-1cm-near');
+  assert.match(await ui('#pushTerrainHint').innerText(),/aimed within 45° of the edge: 100\/100 recovered/);
   await ui('#pushTerrain').selectOption('flat');
+  assert.ok(await page.locator('#pushTerrainHint').isHidden());
   await ui('#pushRun').click();
   await page.waitForFunction(()=>{const t=document.querySelector('#pushStatus').textContent;return t!==''&&!t.startsWith('Running');},{}, {timeout:120000});
   assert.match(await ui('#pushStatus').innerText(),/^Simulated .* Playing back in the 3D view\.$/);

@@ -1,6 +1,7 @@
 import {COUPLED_STEP,type CoupledMicroduck,type CoupledSnapshot} from './coupled';
 import type {RobotProfile} from './model';
 import {seededRandom} from './seeded-random';
+import {groundNormal} from './terrain';
 import {STANCE_RAMP_SECONDS,SupportedStanceController} from './stance-execution';
 import {readOrientation,standingPose} from './standing';
 import {ReferenceGait,type GaitInference} from './walking';
@@ -57,6 +58,15 @@ export function pushForSeed(seed:number){
   return {speed:lo+(hi-lo)*random(),headingRad:2*Math.PI*random()};
 }
 
+/**
+ * Roadmap A5 edge-directed push: the contract speed for the seed, with the heading uniform within ±45° of
+ * `edgeHeadingRad` (the direction from the start toward a step edge).
+ */
+export function edgePushForSeed(seed:number,edgeHeadingRad:number):Push{
+  const {speed,headingRad}=pushForSeed(seed);
+  return {speed,headingRad:edgeHeadingRad+(headingRad/(2*Math.PI)-.5)*Math.PI/2};
+}
+
 export type ResidualPolicy=(observation:Float32Array)=>Float32Array|number[]|Promise<Float32Array|number[]>;
 
 export class RecoveryEnvironment {
@@ -78,6 +88,18 @@ export class RecoveryEnvironment {
     this.joint=name=>profile.joints.findIndex(j=>j.name===name);
     this.controller=new SupportedStanceController(profile,{start:this.stand,startTorques:holdTorques,target:this.stand,
       targetTorques:holdTorques,stiffness:sim.actuatorLimits().map(a=>a.stiffness)});
+  }
+
+  /**
+   * Trunk tilt from the normal of the ground the gait stands on (roadmap A5). The gait is not slope-aware and
+   * stands with its trunk square to the surface, so the hand-back calm test measures tilt from that normal.
+   * On flat ground this is the tilt from vertical, unchanged.
+   */
+  private gaitTilt(state:CoupledSnapshot){
+    if(this.sim.terrain.kind!=='slope')return readOrientation(state).tilt;
+    const [w,x,y,z]=state.imu.orientation,n=groundNormal(this.sim.terrain);
+    const up=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+    return Math.acos(Math.max(-1,Math.min(1,up[0]*n[0]+up[1]*n[1]+up[2]*n[2])));
   }
 
   static observe(state:CoupledSnapshot){
@@ -132,8 +154,7 @@ export class RecoveryEnvironment {
     const outcome=await this.episode(seed,async state=>{
       if(back)return back.act({...state,time:state.time-handedBackAtSeconds!});
       if(handBack&&gait){
-        const {tilt}=readOrientation(state);
-        calm=state.support.every(Boolean)&&tilt<HAND_BACK.tiltRad&&Math.hypot(...state.imu.angularVelocity)<HAND_BACK.gyroRadPerSecond&&
+        calm=state.support.every(Boolean)&&this.gaitTilt(state)<HAND_BACK.tiltRad&&Math.hypot(...state.imu.angularVelocity)<HAND_BACK.gyroRadPerSecond&&
           Math.hypot(...state.root.linearVelocity)<HAND_BACK.speedMetresPerSecond?calm+1:0;
         if(calm>=calmSteps){
           const q=state.q.slice();

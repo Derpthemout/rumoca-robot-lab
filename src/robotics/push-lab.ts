@@ -3,7 +3,7 @@ import type {Frame,RobotProfile,Vec3} from './model';
 import {RECOVERY_CONTRACT,RecoveryEnvironment,pushForSeed,secondPushForSeed,type Push,type RecoveryOutcome,type ResidualPolicy} from './recovery-environment';
 import {solveSlopeStance} from './slope-stance';
 import {readOrientation,standingPose} from './standing';
-import {FLAT,TERRAINS,type Terrain} from './terrain';
+import {FLAT,LAB_TERRAINS,type Terrain} from './terrain';
 import type {GaitInference} from './walking';
 
 /**
@@ -19,7 +19,7 @@ export const PUSH_CONTROLLERS={
   repeated:'Two pushes (second after hand-back)',
 } as const;
 export type PushController=keyof typeof PUSH_CONTROLLERS;
-export const PUSH_TERRAINS=['flat',...Object.keys(TERRAINS)] as const;
+export const PUSH_TERRAINS=['flat',...Object.keys(LAB_TERRAINS)] as const;
 export type PushTerrain=(typeof PUSH_TERRAINS)[number];
 /** Custom pushes may go beyond the contract's 0.10–0.35 m/s range, up to the strong-push range's 0.8 m/s. */
 export const MAX_CUSTOM_PUSH=.8;
@@ -59,7 +59,7 @@ export interface PushLabDependencies {
 
 export async function runPushLab(request:PushLabRequest,deps:PushLabDependencies):Promise<PushLabResult>{
   const {controller,terrain:terrainName,push:source}=validatePushRequest(request);
-  const terrain=terrainName==='flat'?FLAT:TERRAINS[terrainName];
+  const terrain=terrainName==='flat'?FLAT:LAB_TERRAINS[terrainName];
   if(deps.sim.terrain!==terrain&&JSON.stringify(deps.sim.terrain)!==JSON.stringify(terrain))throw Error('Simulator terrain does not match the request');
   // On slopes, the A5a stance keeps the trunk level with both feet flat on the surface.
   const slope=terrain.kind==='slope'?solveSlopeStance(deps.profile,deps.fk,terrain):undefined;

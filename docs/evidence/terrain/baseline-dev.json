@@ -120,7 +120,7 @@
     "finalTiltDeg": 3.873934999924581
    },
    "standingWithTrigger": {
-    "success": false,
+    "success": true,
     "fallen": false,
     "switchedAtSeconds": 0.3000000000000002
    },
@@ -135,10 +135,10 @@
     "maxFinalTiltDeg": 6.119515414179696
    },
    "handBack": {
-    "success": 0,
+    "success": 20,
     "falls": 0,
-    "maxFinalTiltDeg": 6.289690418508772,
-    "maxDriftMetres": 0.1892423706476614
+    "maxFinalTiltDeg": 4.031116355241227,
+    "maxDriftMetres": 0.19679463087522686
    }
   },
   {

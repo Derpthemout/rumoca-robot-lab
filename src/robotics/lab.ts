@@ -3,7 +3,7 @@ import type {DetourScenariosReport} from './detour-scenarios';
 import type {ObstacleScenariosReport} from './obstacle-scenarios';
 import type {RecoveryComparison} from './recovery-evaluation';
 import type {PushController,PushLabRequest,PushLabResult,PushLabSample} from './push-lab';
-import {slopeQuaternion,TERRAINS} from './terrain';
+import {LAB_TERRAINS,slopeQuaternion} from './terrain';
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
 import {planReplayRoute,type LidarReplayReport,type ReplayRoute} from './lidar-replay';
@@ -969,7 +969,21 @@ const PUSH_LABELS:Record<PushController,string>={
 };
 $<HTMLSelectElement>('pushController').replaceChildren(...Object.entries(PUSH_LABELS).map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;}));
 $<HTMLSelectElement>('pushController').value='handBack';
-$<HTMLSelectElement>('pushTerrain').onchange=()=>{$('pushTerrainHint').hidden=$<HTMLSelectElement>('pushTerrain').value==='flat';};
+// Roadmap A5 held-out results (seeds 1,000,000–1,000,099, contract speeds), for "Stepping, then back to stance".
+const A5_EVALUATED='Evaluated in roadmap A5 for “Stepping, then back to stance” with tested-range pushes';
+const TERRAIN_HINTS:Record<string,string>={
+  'slope-up-5':A5_EVALUATED+': 100/100 recovered. Other strategies are exploratory here.',
+  'slope-down-5':A5_EVALUATED+': 100/100 recovered. Other strategies are exploratory here.',
+  'slope-side-5':A5_EVALUATED+': 99/100 recovered; one nearly backward push fell. Other strategies are exploratory here.',
+  'step-up-1cm-near':A5_EVALUATED+' aimed within 45° of the edge: 100/100 recovered, though no foot ended up on the step. Other strategies are exploratory here.',
+  'step-down-1cm-near':A5_EVALUATED+' aimed within 45° of the edge: 100/100 recovered. Other strategies are exploratory here.',
+};
+const syncTerrainHint=()=>{
+  const name=$<HTMLSelectElement>('pushTerrain').value;
+  $('pushTerrainHint').hidden=name==='flat';
+  $('pushTerrainHint').textContent=TERRAIN_HINTS[name]??'Only a development baseline exists for this terrain; treat results as exploratory.';
+};
+$<HTMLSelectElement>('pushTerrain').onchange=syncTerrainHint;syncTerrainHint();
 document.querySelectorAll<HTMLInputElement>('input[name=pushSource]').forEach(radio=>{radio.onchange=()=>{
   const seeded=document.querySelector<HTMLInputElement>('input[name=pushSource]:checked')?.value==='seed';
   $('pushCustom').hidden=seeded;$('pushSeedRow').hidden=!seeded;
@@ -1057,7 +1071,7 @@ const terrainGroup=new THREE.Group();scene.add(terrainGroup);
 function showTerrain(name:string){
   terrainGroup.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose();}});terrainGroup.clear();
   const floor=obstacles[0];floor.visible=true;
-  const terrain=name==='flat'?undefined:TERRAINS[name];if(!terrain)return;
+  const terrain=name==='flat'?undefined:LAB_TERRAINS[name];if(!terrain)return;
   const material=new THREE.MeshStandardMaterial({color:0x2c4656,roughness:.9});
   if(terrain.kind==='slope'){
     const [w,qx,qy,qz]=slopeQuaternion(terrain),mesh=new THREE.Mesh(new THREE.BoxGeometry(2,2,.02),material);

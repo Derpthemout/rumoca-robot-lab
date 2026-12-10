@@ -1,0 +1,2451 @@
+{
+ "format": "microduck-terrain-recovery",
+ "version": 1,
+ "terrain": "slope-down-5",
+ "definition": {
+  "kind": "slope",
+  "pitchDeg": -5,
+  "rollDeg": 0
+ },
+ "seeds": [
+  1000000,
+  100
+ ],
+ "pushes": "pushForSeed (contract)",
+ "standingPose": {
+  "kind": "A5a level-trunk slope stance",
+  "offset": {
+   "lateral": 0,
+   "down": 0
+  }
+ },
+ "summary": {
+  "standing": {
+   "success": true,
+   "fallen": false,
+   "triggerSeconds": null
+  },
+  "stance": {
+   "success": 29,
+   "falls": 71,
+   "limitViolationEpisodes": 0,
+   "crossed": 0
+  },
+  "handBack": {
+   "success": 100,
+   "falls": 0,
+   "limitViolationEpisodes": 0,
+   "stepped": 82,
+   "handedBack": 82,
+   "crossed": 0,
+   "endPast": 0,
+   "maxDriftMetres": 0.163244,
+   "maxFinalJointErrorRad": 0.017427,
+   "maxFinalTiltDeg": 0.9992
+  }
+ },
+ "handBack": [
+  {
+   "seed": 1000000,
+   "push": {
+    "speed": 0.246674,
+    "headingDeg": 91.884
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1827,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.007761,
+   "finalJointErrorRad": 0.005048,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000001,
+   "push": {
+    "speed": 0.328423,
+    "headingDeg": 167.1
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.704,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5800000000000012,
+   "driftMetres": 0.139905,
+   "finalJointErrorRad": 0.009429,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000002,
+   "push": {
+    "speed": 0.185215,
+    "headingDeg": 352.86
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1398,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008164,
+   "finalJointErrorRad": 0.00632,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000003,
+   "push": {
+    "speed": 0.225517,
+    "headingDeg": 340.144
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1374,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008501,
+   "finalJointErrorRad": 0.006239,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000004,
+   "push": {
+    "speed": 0.182181,
+    "headingDeg": 104.745
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1905,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.005792,
+   "finalJointErrorRad": 0.004583,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000005,
+   "push": {
+    "speed": 0.174615,
+    "headingDeg": 221.821
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.737,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.380000000000001,
+   "driftMetres": 0.038888,
+   "finalJointErrorRad": 0.007946,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000006,
+   "push": {
+    "speed": 0.324041,
+    "headingDeg": 186.021
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.498,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5600000000000012,
+   "driftMetres": 0.156031,
+   "finalJointErrorRad": 0.009105,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000007,
+   "push": {
+    "speed": 0.323007,
+    "headingDeg": 242.273
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3773,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.320000000000001,
+   "driftMetres": 0.038135,
+   "finalJointErrorRad": 0.005671,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000008,
+   "push": {
+    "speed": 0.26167,
+    "headingDeg": 305.614
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1324,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.029707,
+   "finalJointErrorRad": 0.009433,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000009,
+   "push": {
+    "speed": 0.17501,
+    "headingDeg": 226.94
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.8309,
+   "switchedAtSeconds": 0.5400000000000004,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.045709,
+   "finalJointErrorRad": 0.011108,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000010,
+   "push": {
+    "speed": 0.165404,
+    "headingDeg": 93.987
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1096,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006179,
+   "finalJointErrorRad": 0.002907,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000011,
+   "push": {
+    "speed": 0.322671,
+    "headingDeg": 55.409
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.9992,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.046573,
+   "finalJointErrorRad": 0.011359,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000012,
+   "push": {
+    "speed": 0.344017,
+    "headingDeg": 195.587
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3414,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5800000000000012,
+   "driftMetres": 0.163244,
+   "finalJointErrorRad": 0.005807,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000013,
+   "push": {
+    "speed": 0.297573,
+    "headingDeg": 5.708
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3216,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.380000000000001,
+   "driftMetres": 0.0373,
+   "finalJointErrorRad": 0.007738,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000014,
+   "push": {
+    "speed": 0.120386,
+    "headingDeg": 189.671
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.631,
+   "switchedAtSeconds": 0.5400000000000004,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.042007,
+   "finalJointErrorRad": 0.009126,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000015,
+   "push": {
+    "speed": 0.335084,
+    "headingDeg": 24.461
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5173,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.480000000000001,
+   "driftMetres": 0.052889,
+   "finalJointErrorRad": 0.007394,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000016,
+   "push": {
+    "speed": 0.164005,
+    "headingDeg": 348.835
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1272,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007967,
+   "finalJointErrorRad": 0.005716,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000017,
+   "push": {
+    "speed": 0.1633,
+    "headingDeg": 332.025
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1243,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007892,
+   "finalJointErrorRad": 0.006018,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000018,
+   "push": {
+    "speed": 0.263688,
+    "headingDeg": 23.39
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4797,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5200000000000011,
+   "driftMetres": 0.031479,
+   "finalJointErrorRad": 0.008482,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000019,
+   "push": {
+    "speed": 0.194346,
+    "headingDeg": 346.079
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1263,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008217,
+   "finalJointErrorRad": 0.006077,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000020,
+   "push": {
+    "speed": 0.261092,
+    "headingDeg": 216.47
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4753,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.440000000000001,
+   "driftMetres": 0.072756,
+   "finalJointErrorRad": 0.006492,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000021,
+   "push": {
+    "speed": 0.13966,
+    "headingDeg": 87
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1094,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006255,
+   "finalJointErrorRad": 0.002046,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000022,
+   "push": {
+    "speed": 0.11489,
+    "headingDeg": 177.915
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.769,
+   "switchedAtSeconds": 0.5600000000000004,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.044575,
+   "finalJointErrorRad": 0.010964,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000023,
+   "push": {
+    "speed": 0.326223,
+    "headingDeg": 205.316
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2432,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.137448,
+   "finalJointErrorRad": 0.010641,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000024,
+   "push": {
+    "speed": 0.124963,
+    "headingDeg": 69.634
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0859,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.00652,
+   "finalJointErrorRad": 0.002332,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000025,
+   "push": {
+    "speed": 0.296366,
+    "headingDeg": 329.657
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1904,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.440000000000001,
+   "driftMetres": 0.033351,
+   "finalJointErrorRad": 0.009004,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000026,
+   "push": {
+    "speed": 0.330416,
+    "headingDeg": 270.787
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3466,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6800000000000013,
+   "driftMetres": 0.024385,
+   "finalJointErrorRad": 0.011445,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000027,
+   "push": {
+    "speed": 0.119006,
+    "headingDeg": 71.519
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0969,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006487,
+   "finalJointErrorRad": 0.001704,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000028,
+   "push": {
+    "speed": 0.297283,
+    "headingDeg": 57.945
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2675,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.045163,
+   "finalJointErrorRad": 0.008891,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000029,
+   "push": {
+    "speed": 0.145927,
+    "headingDeg": 244.607
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0238,
+   "switchedAtSeconds": 0.7400000000000005,
+   "handedBackAtSeconds": 1.5600000000000012,
+   "driftMetres": 0.022146,
+   "finalJointErrorRad": 0.003503,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000030,
+   "push": {
+    "speed": 0.302569,
+    "headingDeg": 32.937
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.6339,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.047066,
+   "finalJointErrorRad": 0.007804,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000031,
+   "push": {
+    "speed": 0.28678,
+    "headingDeg": 50.627
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3127,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.440000000000001,
+   "driftMetres": 0.044028,
+   "finalJointErrorRad": 0.008341,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000032,
+   "push": {
+    "speed": 0.270602,
+    "headingDeg": 7.317
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.7648,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.035675,
+   "finalJointErrorRad": 0.010109,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000033,
+   "push": {
+    "speed": 0.31596,
+    "headingDeg": 36.088
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.6188,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6000000000000012,
+   "driftMetres": 0.069405,
+   "finalJointErrorRad": 0.007961,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000034,
+   "push": {
+    "speed": 0.273172,
+    "headingDeg": 141.302
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5963,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.056423,
+   "finalJointErrorRad": 0.008782,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000035,
+   "push": {
+    "speed": 0.164992,
+    "headingDeg": 8.855
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1401,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007947,
+   "finalJointErrorRad": 0.006085,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000036,
+   "push": {
+    "speed": 0.336858,
+    "headingDeg": 41.398
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2375,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.360000000000001,
+   "driftMetres": 0.045968,
+   "finalJointErrorRad": 0.007476,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000037,
+   "push": {
+    "speed": 0.249021,
+    "headingDeg": 247.527
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4972,
+   "switchedAtSeconds": 0.5800000000000004,
+   "handedBackAtSeconds": 1.480000000000001,
+   "driftMetres": 0.039114,
+   "finalJointErrorRad": 0.007631,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000038,
+   "push": {
+    "speed": 0.158829,
+    "headingDeg": 14.831
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1486,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007873,
+   "finalJointErrorRad": 0.005944,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000039,
+   "push": {
+    "speed": 0.225557,
+    "headingDeg": 100.023
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2148,
+   "switchedAtSeconds": 1.2400000000000009,
+   "handedBackAtSeconds": 2.0599999999999947,
+   "driftMetres": 0.022594,
+   "finalJointErrorRad": 0.017427,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000040,
+   "push": {
+    "speed": 0.297907,
+    "headingDeg": 312.346
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4359,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.360000000000001,
+   "driftMetres": 0.03997,
+   "finalJointErrorRad": 0.007376,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000041,
+   "push": {
+    "speed": 0.182798,
+    "headingDeg": 314.245
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1285,
+   "switchedAtSeconds": 0.44000000000000034,
+   "handedBackAtSeconds": 0.9000000000000007,
+   "driftMetres": 0.007749,
+   "finalJointErrorRad": 0.004664,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000042,
+   "push": {
+    "speed": 0.151193,
+    "headingDeg": 139.636
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.6771,
+   "switchedAtSeconds": 0.5600000000000004,
+   "handedBackAtSeconds": 1.5200000000000011,
+   "driftMetres": 0.046613,
+   "finalJointErrorRad": 0.01015,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000043,
+   "push": {
+    "speed": 0.122041,
+    "headingDeg": 153.545
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4795,
+   "switchedAtSeconds": 0.5600000000000004,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.039464,
+   "finalJointErrorRad": 0.007307,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000044,
+   "push": {
+    "speed": 0.165795,
+    "headingDeg": 65.757
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1081,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.007168,
+   "finalJointErrorRad": 0.002233,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000045,
+   "push": {
+    "speed": 0.191056,
+    "headingDeg": 106.643
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1402,
+   "switchedAtSeconds": 0.8000000000000006,
+   "handedBackAtSeconds": 1.6200000000000012,
+   "driftMetres": 0.022632,
+   "finalJointErrorRad": 0.004381,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000046,
+   "push": {
+    "speed": 0.254921,
+    "headingDeg": 163.347
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.6069,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.088237,
+   "finalJointErrorRad": 0.008648,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000047,
+   "push": {
+    "speed": 0.33337,
+    "headingDeg": 37.344
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2085,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.051968,
+   "finalJointErrorRad": 0.007178,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000048,
+   "push": {
+    "speed": 0.176187,
+    "headingDeg": 125.677
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2981,
+   "switchedAtSeconds": 0.5600000000000004,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.037331,
+   "finalJointErrorRad": 0.005028,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000049,
+   "push": {
+    "speed": 0.112582,
+    "headingDeg": 134.988
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3963,
+   "switchedAtSeconds": 0.6600000000000005,
+   "handedBackAtSeconds": 2.039999999999997,
+   "driftMetres": 0.010806,
+   "finalJointErrorRad": 0.013653,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000050,
+   "push": {
+    "speed": 0.319803,
+    "headingDeg": 168.932
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.7083,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5800000000000012,
+   "driftMetres": 0.13764,
+   "finalJointErrorRad": 0.010195,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000051,
+   "push": {
+    "speed": 0.131072,
+    "headingDeg": 19.51
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0433,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006997,
+   "finalJointErrorRad": 0.002744,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000052,
+   "push": {
+    "speed": 0.14665,
+    "headingDeg": 4.238
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1441,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007809,
+   "finalJointErrorRad": 0.005991,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000053,
+   "push": {
+    "speed": 0.334944,
+    "headingDeg": 80.591
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4519,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6400000000000012,
+   "driftMetres": 0.027719,
+   "finalJointErrorRad": 0.009969,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000054,
+   "push": {
+    "speed": 0.177375,
+    "headingDeg": 39.683
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1336,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.007832,
+   "finalJointErrorRad": 0.00616,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000055,
+   "push": {
+    "speed": 0.327264,
+    "headingDeg": 113.974
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5397,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.300000000000001,
+   "driftMetres": 0.029117,
+   "finalJointErrorRad": 0.007071,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000056,
+   "push": {
+    "speed": 0.139179,
+    "headingDeg": 120.409
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2458,
+   "switchedAtSeconds": 0.7000000000000005,
+   "handedBackAtSeconds": 2.0999999999999903,
+   "driftMetres": 0.012473,
+   "finalJointErrorRad": 0.011711,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000057,
+   "push": {
+    "speed": 0.169202,
+    "headingDeg": 104.675
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1366,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.005805,
+   "finalJointErrorRad": 0.001914,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000058,
+   "push": {
+    "speed": 0.322669,
+    "headingDeg": 61.081
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5843,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.042846,
+   "finalJointErrorRad": 0.008583,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000059,
+   "push": {
+    "speed": 0.181293,
+    "headingDeg": 48.077
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0637,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.007361,
+   "finalJointErrorRad": 0.003345,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000060,
+   "push": {
+    "speed": 0.345268,
+    "headingDeg": 164.936
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5154,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5600000000000012,
+   "driftMetres": 0.138435,
+   "finalJointErrorRad": 0.008028,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000061,
+   "push": {
+    "speed": 0.166724,
+    "headingDeg": 190.294
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0387,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.04285,
+   "finalJointErrorRad": 0.003595,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000062,
+   "push": {
+    "speed": 0.153918,
+    "headingDeg": 152.419
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0407,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.340000000000001,
+   "driftMetres": 0.027841,
+   "finalJointErrorRad": 0.003452,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000063,
+   "push": {
+    "speed": 0.219334,
+    "headingDeg": 0.969
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1472,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008502,
+   "finalJointErrorRad": 0.006981,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000064,
+   "push": {
+    "speed": 0.27196,
+    "headingDeg": 337.067
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3761,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.028793,
+   "finalJointErrorRad": 0.0089,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000065,
+   "push": {
+    "speed": 0.319686,
+    "headingDeg": 280.974
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1699,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6200000000000012,
+   "driftMetres": 0.027818,
+   "finalJointErrorRad": 0.010913,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000066,
+   "push": {
+    "speed": 0.184503,
+    "headingDeg": 159.151
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.383,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.400000000000001,
+   "driftMetres": 0.043832,
+   "finalJointErrorRad": 0.006127,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000067,
+   "push": {
+    "speed": 0.237714,
+    "headingDeg": 140.695
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.8363,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6000000000000012,
+   "driftMetres": 0.049685,
+   "finalJointErrorRad": 0.010918,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000068,
+   "push": {
+    "speed": 0.223739,
+    "headingDeg": 35.871
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1371,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.00843,
+   "finalJointErrorRad": 0.006353,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000069,
+   "push": {
+    "speed": 0.206398,
+    "headingDeg": 251.979
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1063,
+   "switchedAtSeconds": 0.7000000000000005,
+   "handedBackAtSeconds": 1.5400000000000011,
+   "driftMetres": 0.025109,
+   "finalJointErrorRad": 0.005693,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000070,
+   "push": {
+    "speed": 0.193407,
+    "headingDeg": 323.891
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1277,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008019,
+   "finalJointErrorRad": 0.005999,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000071,
+   "push": {
+    "speed": 0.18297,
+    "headingDeg": 100.651
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1349,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006118,
+   "finalJointErrorRad": 0.004687,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000072,
+   "push": {
+    "speed": 0.234324,
+    "headingDeg": 260.5
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1036,
+   "switchedAtSeconds": 1.0200000000000007,
+   "handedBackAtSeconds": 1.8400000000000014,
+   "driftMetres": 0.023986,
+   "finalJointErrorRad": 0.012456,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000073,
+   "push": {
+    "speed": 0.288205,
+    "headingDeg": 74.182
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2098,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.6000000000000012,
+   "driftMetres": 0.025269,
+   "finalJointErrorRad": 0.010658,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000074,
+   "push": {
+    "speed": 0.252899,
+    "headingDeg": 140.617
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.8388,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5600000000000012,
+   "driftMetres": 0.052287,
+   "finalJointErrorRad": 0.010787,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000075,
+   "push": {
+    "speed": 0.249152,
+    "headingDeg": 173.094
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3517,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.460000000000001,
+   "driftMetres": 0.0913,
+   "finalJointErrorRad": 0.0075,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000076,
+   "push": {
+    "speed": 0.208238,
+    "headingDeg": 52.981
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1215,
+   "switchedAtSeconds": 0.44000000000000034,
+   "handedBackAtSeconds": 0.9000000000000007,
+   "driftMetres": 0.008009,
+   "finalJointErrorRad": 0.005582,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000077,
+   "push": {
+    "speed": 0.188319,
+    "headingDeg": 163.409
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4255,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.420000000000001,
+   "driftMetres": 0.048846,
+   "finalJointErrorRad": 0.006797,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000078,
+   "push": {
+    "speed": 0.288459,
+    "headingDeg": 122.824
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1704,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.320000000000001,
+   "driftMetres": 0.034828,
+   "finalJointErrorRad": 0.003343,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000079,
+   "push": {
+    "speed": 0.119949,
+    "headingDeg": 337.278
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0738,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006975,
+   "finalJointErrorRad": 0.002641,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000080,
+   "push": {
+    "speed": 0.277323,
+    "headingDeg": 337.53
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1595,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.033423,
+   "finalJointErrorRad": 0.010006,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000081,
+   "push": {
+    "speed": 0.332865,
+    "headingDeg": 316.031
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.4928,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.480000000000001,
+   "driftMetres": 0.051606,
+   "finalJointErrorRad": 0.00741,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000082,
+   "push": {
+    "speed": 0.316029,
+    "headingDeg": 314.526
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2594,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.360000000000001,
+   "driftMetres": 0.046318,
+   "finalJointErrorRad": 0.006692,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000083,
+   "push": {
+    "speed": 0.263363,
+    "headingDeg": 77.592
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0817,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.9800000000000008,
+   "driftMetres": 0.008725,
+   "finalJointErrorRad": 0.006089,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000084,
+   "push": {
+    "speed": 0.242984,
+    "headingDeg": 101.339
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.3559,
+   "switchedAtSeconds": 0.7800000000000006,
+   "handedBackAtSeconds": 2.1999999999999793,
+   "driftMetres": 0.020862,
+   "finalJointErrorRad": 0.012091,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000085,
+   "push": {
+    "speed": 0.232226,
+    "headingDeg": 75.315
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1508,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.008215,
+   "finalJointErrorRad": 0.005223,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000086,
+   "push": {
+    "speed": 0.214959,
+    "headingDeg": 273.273
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0556,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.00661,
+   "finalJointErrorRad": 0.003285,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000087,
+   "push": {
+    "speed": 0.249779,
+    "headingDeg": 59.249
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2909,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5400000000000011,
+   "driftMetres": 0.033177,
+   "finalJointErrorRad": 0.010129,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000088,
+   "push": {
+    "speed": 0.107043,
+    "headingDeg": 302.973
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0924,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006493,
+   "finalJointErrorRad": 0.001565,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000089,
+   "push": {
+    "speed": 0.328082,
+    "headingDeg": 327.235
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2603,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.340000000000001,
+   "driftMetres": 0.041601,
+   "finalJointErrorRad": 0.007157,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000090,
+   "push": {
+    "speed": 0.179522,
+    "headingDeg": 236.416
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.7564,
+   "switchedAtSeconds": 0.5800000000000004,
+   "handedBackAtSeconds": 1.500000000000001,
+   "driftMetres": 0.038513,
+   "finalJointErrorRad": 0.010748,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000091,
+   "push": {
+    "speed": 0.129538,
+    "headingDeg": 169.689
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.8665,
+   "switchedAtSeconds": 0.5400000000000004,
+   "handedBackAtSeconds": 1.6600000000000013,
+   "driftMetres": 0.050937,
+   "finalJointErrorRad": 0.010935,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000092,
+   "push": {
+    "speed": 0.301153,
+    "headingDeg": 38.909
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.2993,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.5600000000000012,
+   "driftMetres": 0.060183,
+   "finalJointErrorRad": 0.009623,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000093,
+   "push": {
+    "speed": 0.219533,
+    "headingDeg": 334.58
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1379,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 0.8800000000000007,
+   "driftMetres": 0.008451,
+   "finalJointErrorRad": 0.006356,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000094,
+   "push": {
+    "speed": 0.236027,
+    "headingDeg": 123.189
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.135,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.340000000000001,
+   "driftMetres": 0.027996,
+   "finalJointErrorRad": 0.003417,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000095,
+   "push": {
+    "speed": 0.317656,
+    "headingDeg": 111.269
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.5169,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.300000000000001,
+   "driftMetres": 0.022283,
+   "finalJointErrorRad": 0.006698,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000096,
+   "push": {
+    "speed": 0.119346,
+    "headingDeg": 338.521
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.069,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006962,
+   "finalJointErrorRad": 0.002248,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000097,
+   "push": {
+    "speed": 0.316528,
+    "headingDeg": 111.659
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.466,
+   "switchedAtSeconds": 0.4200000000000003,
+   "handedBackAtSeconds": 1.300000000000001,
+   "driftMetres": 0.022625,
+   "finalJointErrorRad": 0.005973,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000098,
+   "push": {
+    "speed": 0.19145,
+    "headingDeg": 70.436
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.1117,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.007427,
+   "finalJointErrorRad": 0.002588,
+   "crossed": false,
+   "endPast": false
+  },
+  {
+   "seed": 1000099,
+   "push": {
+    "speed": 0.117858,
+    "headingDeg": 277.514
+   },
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "finalTiltDeg": 0.0722,
+   "switchedAtSeconds": null,
+   "handedBackAtSeconds": null,
+   "driftMetres": 0.006148,
+   "finalJointErrorRad": 0.002357,
+   "crossed": false,
+   "endPast": false
+  }
+ ],
+ "stanceOnly": [
+  {
+   "seed": 1000000,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000001,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000002,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000003,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000004,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000005,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000006,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000007,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000008,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000009,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000010,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000011,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000012,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000013,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000014,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000015,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000016,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000017,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000018,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000019,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000020,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000021,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000022,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000023,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000024,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000025,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000026,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000027,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000028,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000029,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000030,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000031,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000032,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000033,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000034,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000035,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000036,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000037,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000038,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000039,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000040,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000041,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000042,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000043,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000044,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000045,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000046,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000047,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000048,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000049,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000050,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000051,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000052,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000053,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000054,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000055,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000056,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000057,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000058,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000059,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000060,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000061,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000062,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000063,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000064,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000065,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000066,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000067,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000068,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000069,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000070,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000071,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000072,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000073,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000074,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000075,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000076,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000077,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000078,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000079,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000080,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000081,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000082,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000083,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000084,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000085,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000086,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000087,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000088,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000089,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000090,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000091,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000092,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000093,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000094,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000095,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000096,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000097,
+   "success": false,
+   "fallen": true,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000098,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  },
+  {
+   "seed": 1000099,
+   "success": true,
+   "fallen": false,
+   "limitViolationSteps": 0,
+   "crossed": false
+  }
+ ]
+}

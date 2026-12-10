@@ -19,6 +19,18 @@ export const TERRAINS:Readonly<Record<string,Terrain>>={
   'step-down-1cm':{kind:'step',heightMetres:.01,edgeMetres:.06,headingDeg:0,robotOn:'upper'},
 };
 
+/**
+ * Roadmap A5 step terrains with the edge 4.3 cm ahead, just past the toes, so that edge-directed pushes carry a
+ * sole over it. The 6 cm steps in TERRAINS stay as declared for the development baseline.
+ */
+export const NEAR_STEP_TERRAINS:Readonly<Record<string,Terrain>>={
+  'step-up-1cm-near':{kind:'step',heightMetres:.01,edgeMetres:.043,headingDeg:0,robotOn:'lower'},
+  'step-down-1cm-near':{kind:'step',heightMetres:.01,edgeMetres:.043,headingDeg:0,robotOn:'upper'},
+};
+
+/** Every named terrain the lab offers: the declared terrains and the A5 near-edge steps. */
+export const LAB_TERRAINS:Readonly<Record<string,Terrain>>={...TERRAINS,...NEAR_STEP_TERRAINS};
+
 export function validateTerrain(t:Terrain){
   if(t.kind==='flat')return t;
   if(t.kind==='slope'){
