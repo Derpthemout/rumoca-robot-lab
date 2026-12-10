@@ -1,0 +1,1108 @@
+{
+ "format": "microduck-model-variants",
+ "version": 1,
+ "ranges": {
+  "massScale": [
+   0.9,
+   1.1
+  ],
+  "frictionScale": [
+   0.7,
+   1.3
+  ],
+  "stiffnessScale": [
+   0.85,
+   1.15
+  ],
+  "forceScale": [
+   0.85,
+   1.15
+  ]
+ },
+ "seeds": [
+  1000000,
+  20
+ ],
+ "overall": {
+  "stepping": {
+   "episodes": 640,
+   "successRate": 0.99375,
+   "falls": 0,
+   "limitViolationEpisodes": 0,
+   "meanEffort": 0.04594382223388975,
+   "meanReturn": -1.051509422789884
+  },
+  "handBack": {
+   "episodes": 640,
+   "successRate": 0.628125,
+   "falls": 238,
+   "limitViolationEpisodes": 0,
+   "meanEffort": 0.035677949899392936,
+   "meanReturn": -12.632201667497107
+  }
+ },
+ "acceptance": {
+  "criterion": "stepping plus hand-back success >= 90% over all variant episodes, no limit-violation episodes",
+  "handBackSuccessRate": 0.628125,
+  "limitViolationEpisodes": 0,
+  "met": false
+ },
+ "rows": [
+  {
+   "variant": {
+    "id": "corner-0",
+    "massScale": 0.9,
+    "frictionScale": 0.7,
+    "stiffnessScale": 0.85,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.015524830073172865,
+    "meanReturn": -24.144722681133217
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04525252495911822,
+    "meanReturn": -1.1841149628466643
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 1,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02689936322700292,
+    "meanReturn": -3.3107586800632776
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-1",
+    "massScale": 1.1,
+    "frictionScale": 0.7,
+    "stiffnessScale": 0.85,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.021907389557145333,
+    "meanReturn": -26.897624456377127
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06401719193806135,
+    "meanReturn": -1.3522897408694479
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06159117383787797,
+    "meanReturn": -28.742914784965546
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-2",
+    "massScale": 0.9,
+    "frictionScale": 1.3,
+    "stiffnessScale": 0.85,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.0160768548237955,
+    "meanReturn": -24.164508449181074
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04651411079780575,
+    "meanReturn": -1.289626179051979
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.027444382699852228,
+    "meanReturn": -2.0249259931019683
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-3",
+    "massScale": 1.1,
+    "frictionScale": 1.3,
+    "stiffnessScale": 0.85,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022680680915131333,
+    "meanReturn": -26.961456383460625
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06759777948808439,
+    "meanReturn": -1.518797916806826
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.05,
+    "falls": 19,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06460326244390227,
+    "meanReturn": -30.27583254722729
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-4",
+    "massScale": 0.9,
+    "frictionScale": 0.7,
+    "stiffnessScale": 1.15,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.35,
+    "falls": 13,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.01691605930519138,
+    "meanReturn": -19.69375993808542
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03743019184047541,
+    "meanReturn": -0.8639976623828243
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022887415816690175,
+    "meanReturn": -1.0130983564781528
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-5",
+    "massScale": 1.1,
+    "frictionScale": 0.7,
+    "stiffnessScale": 1.15,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022803494362756534,
+    "meanReturn": -23.884368829793125
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04485703285513618,
+    "meanReturn": -0.8256516917882802
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02944004078125733,
+    "meanReturn": -1.227688475425293
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-6",
+    "massScale": 0.9,
+    "frictionScale": 1.3,
+    "stiffnessScale": 1.15,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.45,
+    "falls": 11,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017202292189636186,
+    "meanReturn": -16.573389706329895
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03651519841510407,
+    "meanReturn": -0.8536468908210478
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022377706068994235,
+    "meanReturn": -0.99794291011817
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-7",
+    "massScale": 1.1,
+    "frictionScale": 1.3,
+    "stiffnessScale": 1.15,
+    "forceScale": 0.85
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.25,
+    "falls": 15,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.023301218258587723,
+    "meanReturn": -22.84350635273402
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.0449535077921101,
+    "meanReturn": -0.8482036980337787
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02974714897411245,
+    "meanReturn": -1.275712590757546
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-8",
+    "massScale": 0.9,
+    "frictionScale": 0.7,
+    "stiffnessScale": 0.85,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.015524830073172865,
+    "meanReturn": -24.144722681133217
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04525252495911822,
+    "meanReturn": -1.1841149628466643
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 1,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02689936322700292,
+    "meanReturn": -3.3107586800632776
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-9",
+    "massScale": 1.1,
+    "frictionScale": 0.7,
+    "stiffnessScale": 0.85,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.021907389557145333,
+    "meanReturn": -26.897624456377127
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06401719193806135,
+    "meanReturn": -1.3522897408694479
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06159117383787797,
+    "meanReturn": -28.742914784965546
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-10",
+    "massScale": 0.9,
+    "frictionScale": 1.3,
+    "stiffnessScale": 0.85,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.0160768548237955,
+    "meanReturn": -24.164508449181074
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04651411079780575,
+    "meanReturn": -1.289626179051979
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.027444382699852228,
+    "meanReturn": -2.0249259931019683
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-11",
+    "massScale": 1.1,
+    "frictionScale": 1.3,
+    "stiffnessScale": 0.85,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022680680915131333,
+    "meanReturn": -26.961456383460625
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 0.95,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06759777948808439,
+    "meanReturn": -1.518797916806826
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.05,
+    "falls": 19,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.06460326244390227,
+    "meanReturn": -30.27583254722729
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-12",
+    "massScale": 0.9,
+    "frictionScale": 0.7,
+    "stiffnessScale": 1.15,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.35,
+    "falls": 13,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.01691605930519138,
+    "meanReturn": -19.69375993808542
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.037429080362532174,
+    "meanReturn": -0.8643145009448361
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02288718399559655,
+    "meanReturn": -1.0134478765982817
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-13",
+    "massScale": 1.1,
+    "frictionScale": 0.7,
+    "stiffnessScale": 1.15,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022803494362756534,
+    "meanReturn": -23.884368829793125
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.0448409575351153,
+    "meanReturn": -0.8255654056611295
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02943200169066166,
+    "meanReturn": -1.2274509981436557
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-14",
+    "massScale": 0.9,
+    "frictionScale": 1.3,
+    "stiffnessScale": 1.15,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.45,
+    "falls": 11,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017202292189636186,
+    "meanReturn": -16.573389706329895
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03651491775136554,
+    "meanReturn": -0.8538401944156663
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.022380807180665672,
+    "meanReturn": -0.9981358395361666
+   }
+  },
+  {
+   "variant": {
+    "id": "corner-15",
+    "massScale": 1.1,
+    "frictionScale": 1.3,
+    "stiffnessScale": 1.15,
+    "forceScale": 1.15
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.25,
+    "falls": 15,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.023301218258587723,
+    "meanReturn": -22.84350635273402
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.045018603487910966,
+    "meanReturn": -0.8511014717662018
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02977231887820474,
+    "meanReturn": -1.2785430366553712
+   }
+  },
+  {
+   "variant": {
+    "id": "random-0",
+    "massScale": 1.039042967418209,
+    "frictionScale": 0.7316770703531801,
+    "stiffnessScale": 1.0017032377189024,
+    "forceScale": 0.9987624085741117
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02020213761843632,
+    "meanReturn": -23.989047871713904
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.042256930356891084,
+    "meanReturn": -0.872228335983924
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02803188371903139,
+    "meanReturn": -1.5433957658775772
+   }
+  },
+  {
+   "variant": {
+    "id": "random-1",
+    "massScale": 1.0178371326997877,
+    "frictionScale": 0.9683072895742952,
+    "stiffnessScale": 0.9168122885515912,
+    "forceScale": 0.9685789771610871
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.019733709060423425,
+    "meanReturn": -26.81777428560264
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04468284518583952,
+    "meanReturn": -1.004781563602921
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04341890543949646,
+    "meanReturn": -28.26939057868082
+   }
+  },
+  {
+   "variant": {
+    "id": "random-2",
+    "massScale": 0.9932910175994039,
+    "frictionScale": 1.0437592746224253,
+    "stiffnessScale": 0.864685715874657,
+    "forceScale": 1.1259568386245518
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.01885274634445434,
+    "meanReturn": -26.841251864697377
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04834517493752743,
+    "meanReturn": -1.1698925731428678
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04534789099279232,
+    "meanReturn": -28.507282594090658
+   }
+  },
+  {
+   "variant": {
+    "id": "random-3",
+    "massScale": 1.0489839165005834,
+    "frictionScale": 1.0615150968078524,
+    "stiffnessScale": 0.979186047706753,
+    "forceScale": 1.005478848470375
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 17,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.020932197323716588,
+    "meanReturn": -25.7373486542989
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.043749415215942694,
+    "meanReturn": -0.9298440353946316
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.15,
+    "falls": 17,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04139262867292327,
+    "meanReturn": -26.98620562039694
+   }
+  },
+  {
+   "variant": {
+    "id": "random-4",
+    "massScale": 0.9133636897429824,
+    "frictionScale": 1.2004869270604104,
+    "stiffnessScale": 1.0665205657016485,
+    "forceScale": 0.9086619420209899
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.45,
+    "falls": 11,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.01693853209523324,
+    "meanReturn": -16.556105702964125
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03700518749492648,
+    "meanReturn": -0.8894910893503225
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02251333678373789,
+    "meanReturn": -1.0923992912431078
+   }
+  },
+  {
+   "variant": {
+    "id": "random-5",
+    "massScale": 0.9011009419336915,
+    "frictionScale": 1.183202720200643,
+    "stiffnessScale": 0.889575863117352,
+    "forceScale": 0.9374649177771062
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.016194610932897778,
+    "meanReturn": -24.271745342096274
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.041212876838964504,
+    "meanReturn": -1.1165678182113479
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.024552081544356705,
+    "meanReturn": -1.6048998323503618
+   }
+  },
+  {
+   "variant": {
+    "id": "random-6",
+    "massScale": 1.076218755124137,
+    "frictionScale": 0.833791466243565,
+    "stiffnessScale": 0.8764806285966188,
+    "forceScale": 1.082217076513916
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.021249230302999782,
+    "meanReturn": -27.05697911793127
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.052598368779812096,
+    "meanReturn": -1.1162843108841867
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.05265042285196218,
+    "meanReturn": -28.934213510947625
+   }
+  },
+  {
+   "variant": {
+    "id": "random-7",
+    "massScale": 1.0511115751694888,
+    "frictionScale": 1.0197764961980282,
+    "stiffnessScale": 0.9702827467117459,
+    "forceScale": 1.0776777167338878
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.021036820171769714,
+    "meanReturn": -27.103625391133313
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04434738301134995,
+    "meanReturn": -0.9432650704499199
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04326623544919694,
+    "meanReturn": -28.52057596802793
+   }
+  },
+  {
+   "variant": {
+    "id": "random-8",
+    "massScale": 0.9477026774082333,
+    "frictionScale": 1.0518503760453313,
+    "stiffnessScale": 0.9645736294798553,
+    "forceScale": 0.9081705237505957
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017696977130335034,
+    "meanReturn": -24.315955887823907
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03903230524998728,
+    "meanReturn": -0.9317472917516536
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.024173619655277926,
+    "meanReturn": -1.3532476334054244
+   }
+  },
+  {
+   "variant": {
+    "id": "random-9",
+    "massScale": 0.9627280752640218,
+    "frictionScale": 1.249119182722643,
+    "stiffnessScale": 1.0879829099634661,
+    "forceScale": 0.929227568837814
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.4,
+    "falls": 12,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.018500256168869987,
+    "meanReturn": -18.368759399848052
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.038186357206995994,
+    "meanReturn": -0.837930082198981
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.023947536499254782,
+    "meanReturn": -1.0910199033501644
+   }
+  },
+  {
+   "variant": {
+    "id": "random-10",
+    "massScale": 0.987110280431807,
+    "frictionScale": 1.2531662845052778,
+    "stiffnessScale": 0.8845922074979171,
+    "forceScale": 0.8855263198260217
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.018941778774022477,
+    "meanReturn": -26.88627219169627
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04693685390075592,
+    "meanReturn": -1.1456525193295428
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.05,
+    "falls": 19,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.044293932385854086,
+    "meanReturn": -30.012407419970696
+   }
+  },
+  {
+   "variant": {
+    "id": "random-11",
+    "massScale": 0.9566005575936288,
+    "frictionScale": 1.1767716287169605,
+    "stiffnessScale": 0.8641704490641132,
+    "forceScale": 0.9997113987104966
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.15,
+    "falls": 17,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.0177980930338041,
+    "meanReturn": -25.48440161801209
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.047318709615551756,
+    "meanReturn": -1.2117019342467166
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04228237507134949,
+    "meanReturn": -28.550316971711233
+   }
+  },
+  {
+   "variant": {
+    "id": "random-12",
+    "massScale": 0.9347020324785262,
+    "frictionScale": 1.2026406278833748,
+    "stiffnessScale": 0.987983207963407,
+    "forceScale": 0.8896397901466115
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.35,
+    "falls": 13,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017239797282196517,
+    "meanReturn": -19.76014387028451
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.03901984518227317,
+    "meanReturn": -0.9615107622003937
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.02392549799792581,
+    "meanReturn": -1.3145048149837237
+   }
+  },
+  {
+   "variant": {
+    "id": "random-13",
+    "massScale": 0.958549000415951,
+    "frictionScale": 1.0928177000489085,
+    "stiffnessScale": 0.8721633365144953,
+    "forceScale": 1.0872362993424758
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.15,
+    "falls": 17,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017810557387815805,
+    "meanReturn": -25.61842972470991
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04535048766794088,
+    "meanReturn": -1.1470094051735027
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04086816171150743,
+    "meanReturn": -28.470670164426895
+   }
+  },
+  {
+   "variant": {
+    "id": "random-14",
+    "massScale": 0.9526214729994535,
+    "frictionScale": 0.7918928286992013,
+    "stiffnessScale": 0.9152180243749171,
+    "forceScale": 1.0967516327975317
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.2,
+    "falls": 16,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.017306651881617098,
+    "meanReturn": -23.933569537901086
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04106280906386781,
+    "meanReturn": -0.9835816021375324
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.025842520535381802,
+    "meanReturn": -1.6081024063108278
+   }
+  },
+  {
+   "variant": {
+    "id": "random-15",
+    "massScale": 1.0730754069518298,
+    "frictionScale": 0.9738722887821496,
+    "stiffnessScale": 0.9748138503171503,
+    "forceScale": 1.1023328620241954
+   },
+   "stance": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.021682584414852515,
+    "meanReturn": -26.95705072069971
+   },
+   "stepping": {
+    "episodes": 20,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04477405736995502,
+    "meanReturn": -0.9108340202542538
+   },
+   "handBack": {
+    "episodes": 20,
+    "successRate": 0.1,
+    "falls": 18,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.04518637966706873,
+    "meanReturn": -28.63093678970493
+   }
+  }
+ ]
+}

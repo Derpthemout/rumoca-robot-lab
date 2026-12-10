@@ -196,3 +196,21 @@ describe('gait residual hook and strong-push distribution (roadmap D2)',()=>{
     expect(run.heldOut.contract.withResidual).toEqual(run.heldOut.contract.stepping);
   });
 });
+
+describe('model variants (roadmap A4)',()=>{
+  it('restores the nominal model exactly and reproduces a recorded variant row',async()=>{
+    const record=JSON.parse(readFileSync(evidence+'model-variants-report.json','utf8'));
+    const nominal=await environment.runSteppingHandBack(heldOut[0],gait);
+    try {
+      expect(()=>sim.applyVariant({massScale:2,frictionScale:1,stiffnessScale:1,forceScale:1})).toThrow(/\[0.5, 1.5\]/);
+      const row=record.rows[0];
+      sim.applyVariant(row.variant);
+      const seeds=Array.from({length:record.seeds[1]},(_,i)=>record.seeds[0]+i);
+      const stance=[],stepping=[],handBack=[];
+      for(const seed of seeds){stance.push(await environment.run(seed));stepping.push(await environment.runStepping(seed,gait));handBack.push(await environment.runSteppingHandBack(seed,gait));}
+      expect(JSON.parse(JSON.stringify({stance:summarize(stance),stepping:summarize(stepping),handBack:summarize(handBack)})))
+        .toEqual({stance:row.stance,stepping:row.stepping,handBack:row.handBack});
+    } finally {sim.applyVariant({massScale:1,frictionScale:1,stiffnessScale:1,forceScale:1});}
+    expect(await environment.runSteppingHandBack(heldOut[0],gait)).toEqual(nominal);
+  },300000);
+});

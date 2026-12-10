@@ -74,6 +74,9 @@ export async function loadCoupledAssets(base: URL) {
   return {xml, meshes: new Map(assets)};
 }
 
+/** Multiplicative model perturbation for robustness tests; 1 everywhere is the nominal model. */
+export interface ModelVariant {massScale:number;frictionScale:number;stiffnessScale:number;forceScale:number}
+
 type JointIndex = {position: number; velocity: number; actuator: number};
 
 /** Counter-clockwise convex hull (monotone chain). */
@@ -359,6 +362,31 @@ export class CoupledMicroduck {
     this.joints.forEach((joint, i) => { data.qpos[joint.position] = q[i]; });
     this.setCommand(q);
     engine.mj_forward(model, data);
+  }
+
+  private nominal?:{mass:Float64Array;inertia:Float64Array;gain:Float64Array;bias:Float64Array;range:Float64Array;friction:Float64Array};
+  /**
+   * Scales the model from its nominal (as-loaded) values: every body's mass and inertia, sole and floor
+   * friction, servo stiffness (gain and matching bias), and actuator force range. Scales of 1 restore the
+   * nominal model. Call between episodes; the next reset uses the new parameters.
+   */
+  applyVariant(variant:ModelVariant){
+    const {massScale,frictionScale,stiffnessScale,forceScale}=variant;
+    if(![massScale,frictionScale,stiffnessScale,forceScale].every(v=>Number.isFinite(v)&&v>=.5&&v<=1.5))throw Error('Variant scales must lie in [0.5, 1.5]');
+    const m=this.model;
+    this.nominal??={mass:Float64Array.from(m.body_mass),inertia:Float64Array.from(m.body_inertia),gain:Float64Array.from(m.actuator_gainprm),
+      bias:Float64Array.from(m.actuator_biasprm),range:Float64Array.from(m.actuator_forcerange),friction:Float64Array.from(m.geom_friction)};
+    const n=this.nominal;
+    for(let b=1;b<n.mass.length;b++){m.body_mass[b]=n.mass[b]*massScale;for(let k=0;k<3;k++)m.body_inertia[3*b+k]=n.inertia[3*b+k]*massScale;}
+    m.actuator_gainprm.set(n.gain);m.actuator_biasprm.set(n.bias);m.actuator_forcerange.set(n.range);m.geom_friction.set(n.friction);
+    for(const joint of this.joints){
+      const a=joint.actuator;
+      m.actuator_gainprm[10*a]=n.gain[10*a]*stiffnessScale;
+      m.actuator_biasprm[10*a+1]=n.bias[10*a+1]*stiffnessScale;
+      m.actuator_forcerange[2*a]=n.range[2*a]*forceScale;m.actuator_forcerange[2*a+1]=n.range[2*a+1]*forceScale;
+    }
+    for(const id of [this.floor,...this.soles])m.geom_friction[3*id]=n.friction[3*id]*frictionScale;
+    this.engine.mj_forward(m,this.data);
   }
 
   /** Set both materials so MuJoCo's equal-priority friction combination uses the requested value. */

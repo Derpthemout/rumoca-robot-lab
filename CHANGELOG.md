@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added model-variant robustness testing (roadmap A4). `CoupledMicroduck.applyVariant` scales mass, friction, servo stiffness and force limit from the nominal model. On a frozen set of 32 variants, stepping recovered 99.4% of pushes with no falls, but hand-back to stance recovered only 62.8%, below the 90% target. It fails when the robot is heavier relative to its servo stiffness. The target is unmet and recorded; a load-robust hand-back stance is now prerequisite A4a.
+
 - Added swept-body route clearance (roadmap C1). Rumoca places every Microduck visual-mesh vertex in the gait reference pose to build the robot's ground-plane outline (12.3 cm long, 14.2 cm wide, 8.3 cm reach). Replay routes, configured-LiDAR starts and detours must now clear that outline, swept along each leg and through each in-place turn with a 2 cm margin, in addition to the existing circular footprint. Obstacle and detour scenarios still match in Node and Edge.
 
 - Added a gait-residual hook for stepping recovery, a strong-push distribution (0.40–0.80 m/s, any heading) and a `--trainer stepping` option for the evolution-strategies trainer (roadmap D2). The first training run found no improvement over plain stepping. Roadmap A2 (backward-push recovery) is blocked: VelStand does not step backward, and neither velocity commands nor this residual reduced backward falls.

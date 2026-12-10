@@ -465,3 +465,25 @@ Acceptance was declared before the checks: the outline encloses every mesh verte
 - On the lab's 5 cm grid, a route through cell centres has cell edges 2.5, 7.5 or 12.5 cm to the side. So for axis-aligned legs the minimum 10 cm circle and the body with margin agree everywhere except behind the robot. Because the turn sweep (8.3 + 2 cm) slightly exceeds 10 cm, the body check can in principle refuse a turn the circle allows, but no fixture or scenario showed this. The planner still plans with the circle, so routes the body would allow but the circle refuses are not yet offered; that needs a heading-aware planner.
 - All 80 tests in `npm run test:robot` passed, plus `npx tsc --noEmit`, `npm run build` and the Edge check. The configured-LiDAR navigation goal error is unchanged at 1.27 cm.
 - Limits: the outline comes from visual meshes in one reference pose plus a fixed swing margin, not from measured gait swing volumes. The map is a single horizontal slice, so low obstacles and overhangs are not seen. The check assumes in-place turns at waypoints.
+
+## Model-variant robustness (roadmap A4) — target not met — 2026-12-09
+
+`CoupledMicroduck.applyVariant` always starts from the as-loaded model and scales:
+- every body's mass and inertia;
+- sole and floor friction;
+- servo stiffness (gain and its matching bias);
+- actuator force range.
+
+Unit scales reproduce the nominal outcome exactly. The controllers keep the nominal holding torques and stiffness, as a controller tuned on the nominal model would. The frozen set (`frozenVariantSet`) covers mass ±10%, friction ±30%, stiffness ±15% and force limit ±15%. It contains the 16 corners of those ranges and 16 seeded draws (seeds 4,000,000 onward), each run on held-out push seeds 1,000,000–1,000,019 with stance, stepping and hand-back.
+
+Acceptance, from the roadmap and fixed before the run: stepping plus hand-back must recover at least 90% of all variant episodes, with no limit-violation episodes.
+
+| All 32 variants × 20 pushes | Success | Falls | Limit-violation episodes |
+| --- | ---: | ---: | ---: |
+| Stepping (2.4 s) | 99.4% | 0 | 0 |
+| Stepping plus hand-back (6 s) | **62.8%** | 238 | 0 |
+
+- **Result.** The target is not met. Hand-back passes 19 or 20 of 20 on every variant at mass 0.9×, including stiffness 0.85×. It falls on 18 or 19 of 20 for heavy and soft corners (mass 1.1×, stiffness 0.85×), and on 17–19 of 20 for several draws with only 2–8% more load per stiffness, for example random-3 at mass 1.05× and stiffness 0.98×. Friction and force limit made no visible difference. Stance alone recovers 2–9 of 20 depending on load, matching its nominal behaviour, and the 4 stepping failures are unsettled endings rather than falls.
+- **Diagnosis on development seeds.** Falls come 1.8–1.9 s after hand-back, as the 2 s ramp reaches the standing pose. Stretching the ramp to 4 s only postpones the fall past the 6 s episode end; it left joints up to 0.08 rad from standing. Raising trim gain and limit made hand-back worse even on the nominal model (4 of 20). My working explanation is that the post-stepping standing equilibrium relies on the nominal holding-torque feedforward. That reading is consistent with every result above, but I have not proven it.
+- **Next.** The prerequisite is now roadmap A4a: a hand-back stance that tolerates load and stiffness mismatch, for example by adapting the feedforward from measured joint error or by holding under the gait until fully settled. The target is unchanged.
+- **Checks.** `npm run test:variants` (181 s) re-runs the frozen set against `docs/evidence/push-recovery/model-variants-report.json`. `npm run test:robot` (81 tests) checks the nominal restore and reproduces the corner-0 row. `npx tsc --noEmit` and `npm run build` passed. The browser is unaffected, since no browser path calls `applyVariant`.
