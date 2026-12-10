@@ -3,6 +3,7 @@ import type {MainModule, MjData, MjModel} from '@mujoco/mujoco';
 import type {Frame, RobotProfile, Vec3} from './model';
 import {homePose, validatePose} from './motion';
 import {labBoxes,replayObstacleSize} from './lab-scene';
+import {FLAT,groundHeight,groundNormal,multiplyQuaternion,slopeQuaternion,terrainGeoms,validateTerrain,type Terrain} from './terrain';
 
 export const COUPLED_STEP = .02;
 export const COUPLED_TIMESTEP = .002;
@@ -39,17 +40,20 @@ export function meshFiles(xml: string) {
   return [...new Set(Array.from(xml.matchAll(/<mesh\s+file="([\w-]+\.stl)"\s*\/>/g), match => match[1]))];
 }
 
-function withLabScene(xml: string, replayObstacle: boolean) {
+function withLabScene(xml: string, replayObstacle: boolean, terrain: Terrain = FLAT) {
   if (!xml.includes('<worldbody>') || !xml.includes('<default>')) throw Error('Invalid Microduck MJCF');
   // Add ground/obstacle contact for outer shells while preserving published self-collision groups.
   const shellPattern = /<geom\s+[^>]*class="visual"[^>]*mesh="(?:left_shell|right_shell|top_head_shell|bottom_head_shell|face_part)"[^>]*\/>/g;
   const robot = xml.replace(shellPattern, geom => geom.replace('/>', 'contype="4" conaffinity="0"/>'));
   // World geoms accept sole, self-collision and outer-shell categories.
+  const surface = terrainGeoms(terrain, labBoxes.find(box => box.name === 'floor')!);
   const geoms = labBoxes.map(box => {
+    if (box.name === 'floor' && surface.floor) return surface.floor;
     const halfSize = box.size.map(n => n / 2).join(' ');
     return '<geom name="lab_' + box.name + '" type="box" size="' + halfSize +
       '" pos="' + box.center.join(' ') + '" contype="1" conaffinity="7"/>';
   });
+  if (surface.extra) geoms.push(surface.extra);
   if(replayObstacle){
     const size=replayObstacleSize.map(value=>value/2).join(' ');
     geoms.push('<body name="lab_replay_obstacle" mocap="true" pos="0 0 -2">'+
@@ -108,6 +112,8 @@ export class CoupledMicroduck {
   private readonly rootVelocity: number;
   private readonly soles: [number, number];
   private readonly floor: number;
+  /** Geoms soles may stand on: the floor and, on a step terrain, the slab. */
+  private readonly ground: number[];
   private readonly orientationAddress: number;
   private readonly gyroAddress: number;
   private readonly obstacleGeom:number;
@@ -120,7 +126,8 @@ export class CoupledMicroduck {
   private prohibitedSubsteps=0;
   private sceneContactSubsteps=0;
 
-  static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false) {
+  static create(engine: MainModule, profile: RobotProfile, xml: string, meshes: ReadonlyMap<string, Uint8Array>, replayObstacle=false, terrain: Terrain = FLAT) {
+    validateTerrain(terrain);
     const vfs = new engine.MjVFS();
     let model: MjModel;
     try {
@@ -129,14 +136,14 @@ export class CoupledMicroduck {
         if (!bytes) throw Error('Missing MJCF mesh: ' + name);
         vfs.addBuffer('assets/' + name, bytes);
       }
-      model = engine.MjModel.from_xml_string(withLabScene(xml,replayObstacle), vfs);
+      model = engine.MjModel.from_xml_string(withLabScene(xml,replayObstacle,terrain), vfs);
     } finally {
       vfs.delete();
     }
     let data: MjData | undefined;
     try {
       data = new engine.MjData(model);
-      return new CoupledMicroduck(engine, model, data, profile);
+      return new CoupledMicroduck(engine, model, data, profile, terrain);
     } catch (error) {
       data?.delete();
       model.delete();
@@ -149,6 +156,8 @@ export class CoupledMicroduck {
     private readonly model: MjModel,
     private readonly data: MjData,
     private readonly profile: RobotProfile,
+    /** Roadmap A5 terrain the model was built with. */
+    readonly terrain: Terrain = FLAT,
   ) {
     const {mjOBJ_JOINT, mjOBJ_ACTUATOR, mjOBJ_BODY, mjOBJ_SITE, mjOBJ_GEOM, mjOBJ_SENSOR} = engine.mjtObj;
     const lookup = (type: number, name: string) => {
@@ -160,6 +169,8 @@ export class CoupledMicroduck {
     if (model.jnt_type[root] !== engine.mjtJoint.mjJNT_FREE.value) throw Error('Microduck root is not free');
     this.soles = ['left_foot_collision', 'right_foot_collision'].map(name => lookup(mjOBJ_GEOM.value, name)) as [number, number];
     this.floor = lookup(mjOBJ_GEOM.value, 'lab_floor');
+    const step = engine.mj_name2id(model, mjOBJ_GEOM.value, 'lab_step');
+    this.ground = step < 0 ? [this.floor] : [this.floor, step];
     this.orientationAddress = model.sensor_adr[lookup(mjOBJ_SENSOR.value, 'orientation')];
     this.gyroAddress = model.sensor_adr[lookup(mjOBJ_SENSOR.value, 'angular-velocity')];
     this.rootJoint = root;
@@ -199,11 +210,32 @@ export class CoupledMicroduck {
     if (placement && ![placement.x, placement.y, placement.yaw].every(Number.isFinite)) throw Error('Invalid standing placement');
     this.initialize(0, roll, q, placement);
     const {model, data, engine} = this;
-    const lowest = Math.min(...this.soles.map(sole => this.lowestSoleVertex(sole)));
+    const lowest = Math.min(...this.soles.map(sole => this.soleClearance(sole)));
     if (!Number.isFinite(lowest)) throw Error('Sole geometry has no vertices');
-    data.qpos[this.rootPosition + 2] = .001 - lowest;
+    data.qpos[this.rootPosition + 2] += (.001 - lowest) / groundNormal(this.terrain)[2];
     engine.mj_forward(model, data);
     return this.snapshot();
+  }
+
+  /** Smallest distance of a sole vertex above the terrain surface; both soles must start on one level. */
+  private soleClearance(sole: number) {
+    const {model, data} = this;
+    const n = groundNormal(this.terrain);
+    let lowest = Infinity;
+    const levels = new Set<number>();
+    const mesh = model.geom_dataid[sole];
+    const first = model.mesh_vertadr[mesh];
+    const end = first + model.mesh_vertnum[mesh];
+    const r = read(data.geom_xmat, sole * 9, 9), c = read(data.geom_xpos, sole * 3, 3);
+    for (let i = first; i < end; i++) {
+      const v = model.mesh_vert.subarray(3 * i, 3 * i + 3);
+      const p = [0, 1, 2].map(k => c[k] + r[3 * k] * v[0] + r[3 * k + 1] * v[1] + r[3 * k + 2] * v[2]);
+      const base = this.terrain.kind === 'slope' ? 0 : groundHeight(this.terrain, p[0], p[1]);
+      levels.add(base);
+      lowest = Math.min(lowest, n[0] * p[0] + n[1] * p[1] + n[2] * (p[2] - base));
+    }
+    if (levels.size > 1) throw Error('The standing start straddles a step edge');
+    return lowest;
   }
 
   private lowestSoleVertex(sole: number) {
@@ -366,7 +398,8 @@ export class CoupledMicroduck {
     const yaw = placement?.yaw ?? 0;
     const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2);
     const cr = Math.cos(roll / 2), sr = Math.sin(roll / 2);
-    data.qpos.set([cy * cr, cy * sr, sy * sr, sy * cr], this.rootPosition + 3);
+    // On a slope the robot starts with its feet flat on the surface: the floor rotation applied to the yaw-roll start.
+    data.qpos.set(multiplyQuaternion(slopeQuaternion(this.terrain), [cy * cr, cy * sr, sy * sr, sy * cr]), this.rootPosition + 3);
     this.joints.forEach((joint, i) => { data.qpos[joint.position] = q[i]; });
     this.setCommand(q);
     engine.mj_forward(model, data);
@@ -393,7 +426,7 @@ export class CoupledMicroduck {
       m.actuator_biasprm[10*a+1]=n.bias[10*a+1]*stiffnessScale;
       m.actuator_forcerange[2*a]=n.range[2*a]*forceScale;m.actuator_forcerange[2*a+1]=n.range[2*a+1]*forceScale;
     }
-    for(const id of [this.floor,...this.soles])m.geom_friction[3*id]=n.friction[3*id]*frictionScale;
+    for(const id of [...this.ground,...this.soles])m.geom_friction[3*id]=n.friction[3*id]*frictionScale;
     this.engine.mj_forward(m,this.data);
   }
 
@@ -401,7 +434,7 @@ export class CoupledMicroduck {
   setSoleFloorFriction(coefficient: number) {
     if (!Number.isFinite(coefficient) || coefficient < .2 || coefficient > 2) throw Error('Invalid sliding friction');
     const friction = this.model.geom_friction;
-    for (const id of [this.floor, ...this.soles]) friction[id * 3] = coefficient;
+    for (const id of [...this.ground, ...this.soles]) friction[id * 3] = coefficient;
   }
 
   placeReplayObstacle(x:number,y:number){
@@ -491,7 +524,7 @@ export class CoupledMicroduck {
             const a = contact.geom1, b = contact.geom2;
             if (bodyIds[a] === 0 || bodyIds[b] === 0) sceneContacts++;
             if(this.isRobotObstacleContact(a,b,bodyIds))robotObstacleContacts++;
-            const sole = this.soles.indexOf(a === this.floor ? b : b === this.floor ? a : -1);
+            const sole = this.soles.indexOf(this.ground.includes(a) ? b : this.ground.includes(b) ? a : -1);
             if (sole >= 0) support[sole] = true;
           } finally {
             contact.delete();

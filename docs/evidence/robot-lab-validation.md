@@ -762,3 +762,36 @@ Acceptance, declared before the frozen run (development used seeds 8,000,000 onw
   - Position comes from an ideal 128-ray scanner in the lab room. A free standing robot without such a sensor would need another position source.
   - Heading is not restored.
   - The model variants (A4) were not rerun with the return walk.
+
+## Terrain groundwork and development baseline (roadmap A5, open) — 2026-12-10
+
+**What was added** (`src/robotics/terrain.ts`):
+- A sixth argument to `CoupledMicroduck.create` selects a terrain.
+  - A slope rotates the 2 m floor slab about the origin.
+  - A step adds a slab of 1–3 cm whose edge lies a set distance from the origin. The robot starts either below the slab (a step up ahead) or on it (a step down ahead).
+- `resetStanding` places the soles 1 mm above the surface along its normal. On a slope, the robot's start orientation is the floor rotation, so the feet are flat and the trunk tilts with the slope.
+- Step slabs count as ground for foot support and for the friction variants.
+- The flat path is unchanged: identical arithmetic, and the fast suite passes.
+- Declared terrains (`TERRAINS`):
+  - slopes of +5° (facing uphill), −5° (facing downhill) and 5° sideways;
+  - 1 cm steps up and down, with edges 6 cm ahead.
+- `tests/robot-terrain.test.ts` checks the geometry. Each terrain must start flat-footed with both soles in contact within 0.1 s, with the expected 5° or 0° start tilt and the step height offset.
+
+**Development baseline** (`docs/evidence/terrain/baseline-dev.json`, `npm run test:robot:full`). Development seeds 7,000,000–7,000,019 with contract pushes, using the existing controllers unchanged. No acceptance is claimed.
+
+| Terrain | Standing (no push) | Stance controller alone | Stepping | Stepping + hand-back |
+| --- | --- | --- | --- | --- |
+| flat | holds | 5/20 | 20/20 | 20/20 |
+| slope up 5° | **falls backward** | 0/20 (20 falls) | 1/20 (15 falls) | 0/20 (20 falls) |
+| slope down 5° | holds (1.9° tilt) | 12/20 | 20/20 | 20/20 |
+| slope side 5° | holds (3.9° tilt); the trigger fires at 0.3 s | 4/20 | 0/20 (no falls; tilt 6.1° fails the 5° settle test) | 0/20 (no falls) |
+| step up 1 cm | holds | 5/20 | 20/20 | 20/20 |
+| step down 1 cm | holds | 5/20 | 20/20 | 20/20 |
+
+**Findings.**
+- **Facing uphill.** With the feet flat on the slope, the trunk tilts back with the slope, and the centre of mass falls behind the heels. The static support margin is −1.3 mm at 5° and +3.8 mm at 3°, against 10.7 mm on the flat. The ankle feedback cannot recover, and the robot falls backward within 0.6 s even at 3°.
+- **Ankle offset test.** Offsetting the ankles while keeping the slope-aligned root only lifted the feet off the surface. An upright-trunk, flat-foot stance on a slope needs a kinematic pose solve.
+- **Side slope.** The robot stands, but the 5° slope tilt itself exceeds the 0.07 rad stepping trigger and the contract's 5° settle test. Both criteria assume level ground.
+- **Steps.** Steps 6 cm ahead barely changed outcomes: step up matched flat exactly, and step down differed by at most 0.002 mm of drift. The contract pushes rarely carry a foot across the edge. A5 needs nearer edges or pushes aimed at the edge, declared before its frozen run.
+
+**Next.** A5a is a slope-compensated stance target: an IK pose from Rumoca kinematics with flat feet on the slope and the trunk upright, plus trigger and settle tests measured relative to that stance. After that, A5 declares its per-terrain criteria and runs held-out seeds.

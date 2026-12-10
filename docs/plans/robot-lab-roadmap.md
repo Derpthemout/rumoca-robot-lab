@@ -47,7 +47,8 @@ validation notes before that run.
 | A3 | **Return to start.** Done 2026-12-10 (held-out max drift 2.88 cm). After hand-back, walk back to the pre-push position with the existing route follower. | Held-out final drift ≤ 3 cm (now up to 18 cm). No falls, and the episode ends under stance control. |
 | A4 | **Model variation.** Done 2026-12-09 with A4a (hand-back 640/640 across the frozen variants). Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |
 | A4a | **Load-robust hand-back stance.** Done 2026-12-09 (stiffer ankle pitch balance after hand-back). Keep the post-stepping stance upright when load or stiffness differs from nominal. | Rerun A4's frozen set unchanged: stepping plus hand-back ≥ 90%, no limit violations, nominal results unchanged. |
-| A5 | **Non-flat ground.** Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
+| A5 | **Non-flat ground.** Terrain groundwork and a development baseline landed 2026-12-10; open, waiting on A5a. Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
+| A5a | **Slope-compensated stance.** Solve a standing pose with Rumoca kinematics that keeps both feet flat on a declared slope with the trunk upright. Measure the trigger and settle tests relative to that stance. | On ±5° and 5° side slopes, the robot stands with no push, and the static margin is within 2 mm of flat. Flat results are unchanged. |
 
 ### B. Perception and mapping
 

@@ -1,0 +1,217 @@
+{
+ "format": "microduck-terrain-baseline",
+ "version": 1,
+ "seeds": [
+  7000000,
+  20
+ ],
+ "note": "Development seeds; no acceptance claimed.",
+ "terrains": [
+  {
+   "name": "flat",
+   "terrain": {
+    "kind": "flat"
+   },
+   "standing": {
+    "success": true,
+    "fallen": false,
+    "finalTiltDeg": 0.05237462463831668
+   },
+   "standingWithTrigger": {
+    "success": true,
+    "fallen": false,
+    "switchedAtSeconds": null
+   },
+   "stance": {
+    "success": 5,
+    "falls": 15,
+    "maxFinalTiltDeg": 0.19601585676244873
+   },
+   "stepping": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.38785009873239407
+   },
+   "handBack": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.16944130566650636,
+    "maxDriftMetres": 0.13978440062695274
+   }
+  },
+  {
+   "name": "slope-up-5",
+   "terrain": {
+    "kind": "slope",
+    "pitchDeg": 5,
+    "rollDeg": 0
+   },
+   "standing": {
+    "success": false,
+    "fallen": true,
+    "finalTiltDeg": 50.562222103374694
+   },
+   "standingWithTrigger": {
+    "success": false,
+    "fallen": true,
+    "switchedAtSeconds": 0.3000000000000002
+   },
+   "stance": {
+    "success": 0,
+    "falls": 20,
+    "maxFinalTiltDeg": 0
+   },
+   "stepping": {
+    "success": 1,
+    "falls": 15,
+    "maxFinalTiltDeg": 2.7152539122192882
+   },
+   "handBack": {
+    "success": 0,
+    "falls": 20,
+    "maxFinalTiltDeg": 0,
+    "maxDriftMetres": 0.6629186152204869
+   }
+  },
+  {
+   "name": "slope-down-5",
+   "terrain": {
+    "kind": "slope",
+    "pitchDeg": -5,
+    "rollDeg": 0
+   },
+   "standing": {
+    "success": true,
+    "fallen": false,
+    "finalTiltDeg": 1.908348372885261
+   },
+   "standingWithTrigger": {
+    "success": true,
+    "fallen": false,
+    "switchedAtSeconds": null
+   },
+   "stance": {
+    "success": 12,
+    "falls": 6,
+    "maxFinalTiltDeg": 2.7722605212984237
+   },
+   "stepping": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 2.7624085794507955
+   },
+   "handBack": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 1.9462382524641393,
+    "maxDriftMetres": 0.1048035388086565
+   }
+  },
+  {
+   "name": "slope-side-5",
+   "terrain": {
+    "kind": "slope",
+    "pitchDeg": 0,
+    "rollDeg": 5
+   },
+   "standing": {
+    "success": true,
+    "fallen": false,
+    "finalTiltDeg": 3.873934999924581
+   },
+   "standingWithTrigger": {
+    "success": false,
+    "fallen": false,
+    "switchedAtSeconds": 0.3000000000000002
+   },
+   "stance": {
+    "success": 4,
+    "falls": 16,
+    "maxFinalTiltDeg": 3.9969224729585022
+   },
+   "stepping": {
+    "success": 0,
+    "falls": 0,
+    "maxFinalTiltDeg": 6.119515414179696
+   },
+   "handBack": {
+    "success": 0,
+    "falls": 0,
+    "maxFinalTiltDeg": 6.289690418508772,
+    "maxDriftMetres": 0.1892423706476614
+   }
+  },
+  {
+   "name": "step-up-1cm",
+   "terrain": {
+    "kind": "step",
+    "heightMetres": 0.01,
+    "edgeMetres": 0.06,
+    "headingDeg": 0,
+    "robotOn": "lower"
+   },
+   "standing": {
+    "success": true,
+    "fallen": false,
+    "finalTiltDeg": 0.05237462463831668
+   },
+   "standingWithTrigger": {
+    "success": true,
+    "fallen": false,
+    "switchedAtSeconds": null
+   },
+   "stance": {
+    "success": 5,
+    "falls": 15,
+    "maxFinalTiltDeg": 0.19601585676244873
+   },
+   "stepping": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.38785009873239407
+   },
+   "handBack": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.16944130566650636,
+    "maxDriftMetres": 0.13978440062695274
+   }
+  },
+  {
+   "name": "step-down-1cm",
+   "terrain": {
+    "kind": "step",
+    "heightMetres": 0.01,
+    "edgeMetres": 0.06,
+    "headingDeg": 0,
+    "robotOn": "upper"
+   },
+   "standing": {
+    "success": true,
+    "fallen": false,
+    "finalTiltDeg": 0.05237462463831668
+   },
+   "standingWithTrigger": {
+    "success": true,
+    "fallen": false,
+    "switchedAtSeconds": null
+   },
+   "stance": {
+    "success": 5,
+    "falls": 15,
+    "maxFinalTiltDeg": 0.19601585676244873
+   },
+   "stepping": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.3878500987135998
+   },
+   "handBack": {
+    "success": 20,
+    "falls": 0,
+    "maxFinalTiltDeg": 0.17184503215497063,
+    "maxDriftMetres": 0.1397823109868128
+   }
+  }
+ ]
+}
