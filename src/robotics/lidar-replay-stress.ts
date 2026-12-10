@@ -1,7 +1,8 @@
 import {replayLidarTrace, type LidarReplayReport} from './lidar-replay';
 import {seededRandom} from './seeded-random';
+import type {PlanarScan} from './mapping';
 
-const conditions = [
+export const STRESS_CONDITIONS = [
   {name: 'As recorded', noiseHalfWidthMetres: 0, missedReturnProbability: 0},
   {name: 'Range noise', noiseHalfWidthMetres: .005, missedReturnProbability: 0},
   {name: 'Missed returns', noiseHalfWidthMetres: 0, missedReturnProbability: .2},
@@ -28,35 +29,43 @@ function summarize(report: LidarReplayReport, baseline: LidarReplayReport) {
   };
 }
 
+/** Seeded hit loss and range noise for one stress condition, applied to every scan it is given. */
+export function stressPerturbation(condition: {noiseHalfWidthMetres: number; missedReturnProbability: number}, seed: number) {
+  const {noiseHalfWidthMetres, missedReturnProbability} = condition;
+  const counts = {tested: 0, removed: 0};
+  const draw = seededRandom(seed);
+  const perturb = (scan: PlanarScan): PlanarScan => {
+    const missingRays = [...(scan.missingRays ?? [])];
+    const ranges = scan.ranges.map((range, index) => {
+      if (range === null) return null;
+      counts.tested++;
+      const dropout = draw();
+      const error = (2 * draw() - 1) * noiseHalfWidthMetres;
+      if (dropout < missedReturnProbability) {
+        counts.removed++;
+        missingRays.push(index);
+        return null;
+      }
+      return noiseHalfWidthMetres ? Math.min(scan.maxRange, Math.max(.005, range + error)) : range;
+    });
+    return {...scan, ranges, missingRays};
+  };
+  return Object.assign(perturb, {counts});
+}
+
 /** Apply synthetic errors to existing hits after the known initial scan. */
 export function stressLidarReplay(trace: unknown, seed: number) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('Enter a whole-number seed from 0 to 4294967295.');
   const baseline = replayLidarTrace(trace);
   if (baseline.map.scans < 2) throw Error('Record at least two usable LiDAR scans with baseline tracking.');
-  const trials = conditions.map(condition => {
+  const trials = STRESS_CONDITIONS.map(condition => {
     const {noiseHalfWidthMetres, missedReturnProbability} = condition;
     if (noiseHalfWidthMetres === 0 && missedReturnProbability === 0) {
       return {...condition, returnsTested: 0, returnsRemoved: 0, ...summarize(baseline, baseline)};
     }
-    let returnsTested = 0, returnsRemoved = 0;
-    const draw = seededRandom(seed);
-    const result = replayLidarTrace(trace, scan => {
-      const missingRays = [...(scan.missingRays ?? [])];
-      const ranges = scan.ranges.map((range, index) => {
-        if (range === null) return null;
-        returnsTested++;
-        const dropout = draw();
-        const error = (2 * draw() - 1) * noiseHalfWidthMetres;
-        if (dropout < missedReturnProbability) {
-          returnsRemoved++;
-          missingRays.push(index);
-          return null;
-        }
-        return noiseHalfWidthMetres ? Math.min(scan.maxRange, Math.max(.005, range + error)) : range;
-      });
-      return {...scan, ranges, missingRays};
-    });
-    return {...condition, returnsTested, returnsRemoved, ...summarize(result, baseline)};
+    const perturb = stressPerturbation(condition, seed);
+    const result = replayLidarTrace(trace, perturb);
+    return {...condition, returnsTested: perturb.counts.tested, returnsRemoved: perturb.counts.removed, ...summarize(result, baseline)};
   });
   return {
     format: 'microduck-lidar-replay-stress', version: 2, seed, observations: baseline.observations,

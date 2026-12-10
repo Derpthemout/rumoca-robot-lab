@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added verified loop closure for LiDAR replay maps (roadmap B1). `closeReplayLoops` picks keyframes from the range-only odometry and matches revisited scans against earlier keyframes. A match becomes a pose-graph constraint only if it passes checks on residual, overlap, geometry, drift and agreement from perturbed starting guesses. It then rebuilds the map from the optimized poses. On a recorded 29 s walking loop, the final position error fell from 3.38 cm to 0.03 cm and the yaw error from 3.18° to 0.20°. The 240 frozen stress runs gave no false closures.
+
 - Added parallel recovery evaluation (roadmap D1). `npm run eval:recovery -- --workers N` runs all 2,420 frozen recovery episodes on Node worker threads and checks the reassembled results against the committed single-threaded evidence. Every run with 1, 4 and 8 workers matched exactly. Four workers ran 3.26× and 4.0× faster than one worker in two paired runs on this 22-thread machine, whose timings varied widely; it was not measured on a 4-core machine.
 
 - Made hand-back to stance tolerate load and stiffness changes (roadmap A4a). After stepping, the stance controller now uses stiffer, better-damped ankle pitch balance (gain 2.5, rate gain 0.2 instead of 1.6 and 0.14). On A4's frozen set of 32 variants, hand-back now recovers 640/640 pushes (was 62.8%), with no falls or limit violations, so A4 now meets its target. Nominal hand-back and repeated-push success, falls and stepping counts are unchanged.

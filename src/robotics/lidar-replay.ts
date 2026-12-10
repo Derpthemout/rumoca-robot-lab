@@ -45,7 +45,9 @@ type SkippedScan = {index: number; time: number | null; reason: string};
 
 /** Replays recorded ranges in order, using simulation pose only for the first anchor and diagnostics. */
 export function replayLidarTrace(value: unknown,
-    perturbScan?: (scan: PlanarScan) => PlanarScan) {
+    perturbScan?: (scan: PlanarScan) => PlanarScan,
+    /** Called with each scan as fused (after any perturbation) and its tracking record. */
+    observe?: (scan: PlanarScan, record: NonNullable<ReturnType<MappingSession['integrate']>>) => void) {
   const trace = object(value);
   if (trace?.format !== 'microduck-coupled-trace' || trace.version !== 1 || trace.source !== 'simulation' ||
       !Array.isArray(trace.samples) || !trace.samples.length || trace.samples.length > 3000) {
@@ -93,7 +95,8 @@ export function replayLidarTrace(value: unknown,
     try {
       const scan = candidate.scan;
       const observed = activeMount !== undefined && perturbScan ? perturbScan(scan) : scan;
-      session.integrate(observed, time);
+      const record = session.integrate(observed, time);
+      if (record) observe?.(observed, record);
       activeMount = candidate.mountKey;
       scannerPlacement ??= candidate.placement ?? 'mounted';
       lidarConfig ??= candidate.config;

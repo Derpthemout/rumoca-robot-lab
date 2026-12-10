@@ -529,3 +529,48 @@ Each job sets the model variant (or the nominal model) and runs one episode, whi
 
   After the fix, worker startup takes 9.4 s with 4 workers and each worker is busy for 74 s. `docs/evidence/push-recovery/parallel-evaluation-4-workers.json` records pair 1's 4-worker run. Both paired runs exceed 3×. However, the second pair's single-worker time was 43% slower than the first, so the speedup depends on machine load. The roadmap names a 4-core machine, which I did not have; on a machine with only 4 cores, the OS and the main thread share those cores. The criterion is met as measured here, not on the named hardware.
 - **Checks.** `tests/robot-parallel-evaluation.test.ts` checks job listing and reassembly, and runs 2 workers on 124 episodes against the evidence. All 83 tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. No browser path changed: `RecoveryEnvironment.sim` only became public. So I did not rerun the Edge check.
+
+## Loop closure on replay maps (roadmap B1) — 2026-12-09
+
+Acceptance, from the roadmap and made concrete before the frozen stress seeds were run:
+- **Recorded loop:** on the wide loop trace, the final pose error after loop closure must be below odometry alone, in both position and yaw.
+- **No false closures:** no accepted closure may disagree with the truth relative pose by more than 5 cm or 5°. This applies to every recorded trace, and to the four replay stress conditions with frozen seeds 100–119 on each trace.
+- **Determinism:** a rerun reproduces the same report.
+
+**Traces.** The coupled simulation records Microduck walking under the VelStand policy, with the level virtual LiDAR (128 rays, 3 m, no added noise) at 10 Hz in the lab scene. Each walk starts at (−0.10, 0.15) facing +x.
+- `wide-loop`: forward 0.35, yaw −0.3, one full turn. 29 s, 290 scans. It spans x −0.39 to 0.33 and y −0.66 to 0.43, and ends 0.37 m from where it started.
+- `tight-loop`: yaw −0.5. 15 s, 152 scans.
+- `straight-walk`: about 0.3 m straight, with no revisit.
+
+The traces are committed in `docs/evidence/loop-closure/`, and `UPDATE_LOOP_TRACE=1` re-records them. At 5 Hz the odometry lost tracking within a few scans on both loops, matching the known 5 Hz corner limit, so 10 Hz is required.
+
+**Method** (`src/robotics/loop-closure.ts`):
+1. A keyframe is taken every 0.10 m or 15° of estimated motion.
+2. A keyframe looks for the nearest earlier keyframe within 0.35 m (estimated), reached after at least 1 m of path.
+3. Its scan is aligned by point-to-polyline ICP to that keyframe's scan, starting from the odometry estimate.
+4. The match is accepted only if:
+   - RMS residual is at most 1.5 cm;
+   - overlap is at least 80%;
+   - the matched geometry is not degenerate;
+   - the correction is within the drift bound (5 cm + 5 cm per metre travelled, and 3° + 3° per metre);
+   - alignments from four guesses offset by ±4 cm and ±4° land within 1 cm and 0.5° of the same pose.
+5. Accepted matches join the odometry edges in a 2D pose graph, solved by Gauss–Newton with the first keyframe fixed.
+6. Every scan keeps its odometry offset from the keyframe before it, and the occupancy map is rebuilt from the corrected poses.
+
+Truth poses are used only to score closures and errors.
+
+**Results** (`docs/evidence/loop-closure/evaluation.json`):
+
+| Trace | Closures accepted / tried | Final error: odometry → closed | Mean position error over all scans |
+| --- | ---: | --- | --- |
+| wide-loop | 3 / 7 (4 failed residual) | 3.38 cm, 3.18° → 0.03 cm, 0.20° | 1.45 → 0.23 cm |
+| tight-loop | 2 / 4 | 0.27 cm, 0.70° → 0.00 cm, 0.03° | 0.16 → 0.02 cm |
+| straight-walk | 0 / 0 | unchanged | unchanged |
+
+- **Stress.** Range noise, missed returns, and both together, each with seeds 100–119, gave 0 false closures on all three traces: 183 accepted on the wide loop, 118 on the tight loop, none on the straight walk. Every wide-loop run with closures ended with a lower final error than odometry alone (60 of 60). On the tight loop, 57 of 60 did; the other 3 already had small drift. Severe return loss (95%) loses tracking after two scans on every trace, so no closure is attempted, as before.
+- **Development.** Stress seeds 1–5 were used while building the checks and gave the same picture. Reruns reproduce the record exactly.
+- **Checks.** All 85 tests in `npm run test:robot` (one recorder test skipped), `npx tsc --noEmit`, `npm run build` and the Edge check passed. The replay stress code now shares `stressPerturbation` and keeps its previous output.
+- **Limits.**
+  - Each scan of this small room sees most of it, so revisits are easy to recognise. Larger or repetitive spaces are untested. The false-closure checks have not faced deliberate perceptual aliasing.
+  - Scans are noise-free unless stressed, and drift on these walks is a few centimetres.
+  - Closure runs after the replay, as a batch. The lab's replay panel and navigation still use the odometry-only map.
