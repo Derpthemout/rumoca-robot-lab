@@ -1,0 +1,3442 @@
+{
+ "format": "push-recovery-return-to-start",
+ "version": 1,
+ "returnToStart": {
+  "episodeSeconds": 12,
+  "scanTicks": 5,
+  "maxReturnSeconds": 5,
+  "stopRadiusMetres": 0.015,
+  "arriveRadiusMetres": 0.02,
+  "maxApproaches": 2
+ },
+ "handBack": {
+  "calmSeconds": 0.3,
+  "tiltRad": 0.08726646259971647,
+  "gyroRadPerSecond": 0.3,
+  "speedMetresPerSecond": 0.05,
+  "episodeSeconds": 6,
+  "minStanceSeconds": 2
+ },
+ "seeds": [
+  1000000,
+  100
+ ],
+ "summary": {
+  "episodes": 100,
+  "successRate": 1,
+  "falls": 0,
+  "limitViolationEpisodes": 0,
+  "meanEffort": 0.020763836958306147,
+  "meanReturn": -1.7582949291990488
+ },
+ "stepped": 84,
+ "walkedBack": 41,
+ "trackingLost": 0,
+ "timedOut": 0,
+ "maxDriftMetres": 0.02879608387591524,
+ "maxEstimatedDisplacementMetres": 0.17630442937887408,
+ "maxFinalJointErrorRad": 0.004751079991717089,
+ "latestHandBackSeconds": 3.9799999999997833,
+ "outcomes": [
+  {
+   "seed": 1000000,
+   "push": {
+    "speed": 0.246673962182831,
+    "headingRad": 1.6036824706690764
+   },
+   "steps": 600,
+   "return": -0.12327338795326838,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01102648959729699,
+   "finalTiltDeg": 0.0768195135814065,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0021770437577197654,
+    "driftMetres": 0.006056720899264847
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000038123953812522957
+   }
+  },
+  {
+   "seed": 1000001,
+   "push": {
+    "speed": 0.3284230104414746,
+    "headingRad": 2.9164381957800196
+   },
+   "steps": 600,
+   "return": -7.249207922992667,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.04953968858700864,
+   "finalTiltDeg": 0.03976079579106035,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 14
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.3399999999998538,
+    "stanceSeconds": 8.660000000000823,
+    "finalJointErrorRad": 0.0019247806244230363,
+    "driftMetres": 0.01965704735122141
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.5200000000000011,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012754347729025856,
+    "arrivedAtSeconds": 2.7999999999999132,
+    "estimatedDisplacementMetres": 0.13547325084840608,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000007147981296426091
+   }
+  },
+  {
+   "seed": 1000002,
+   "push": {
+    "speed": 0.18521545608527956,
+    "headingRad": 6.158565060886114
+   },
+   "steps": 600,
+   "return": -0.3219191583112232,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014395492965295732,
+   "finalTiltDeg": 0.023603738069314803,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.002023561466551249,
+    "driftMetres": 0.0014011980374465062
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008315184064847766,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008315184064847766,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012023708570997952
+   }
+  },
+  {
+   "seed": 1000003,
+   "push": {
+    "speed": 0.22551689578685907,
+    "headingRad": 5.936635532836181
+   },
+   "steps": 600,
+   "return": -0.3597418293339777,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014540428225446727,
+   "finalTiltDeg": 0.023442848924504673,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7600000000000006,
+    "stanceSeconds": 11.240000000000677,
+    "finalJointErrorRad": 0.0019692650006110646,
+    "driftMetres": 0.0017743097966332537
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008381501961825232,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008381501961825232,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000011029753319514116
+   }
+  },
+  {
+   "seed": 1000004,
+   "push": {
+    "speed": 0.1821805127779953,
+    "headingRad": 1.8281454919520292
+   },
+   "steps": 600,
+   "return": -3.169708883931282,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.024091559351462958,
+   "finalTiltDeg": 0.025661417074585753,
+   "stepping": {
+    "switchedAtSeconds": 1.0400000000000007,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.7599999999999176,
+    "stanceSeconds": 9.240000000000759,
+    "finalJointErrorRad": 0.001736831583242793,
+    "driftMetres": 0.014684913191403734
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.7600000000000013,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.011867357023180189,
+    "arrivedAtSeconds": 2.1999999999999793,
+    "estimatedDisplacementMetres": 0.023335334163839108,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001057709174815827
+   }
+  },
+  {
+   "seed": 1000005,
+   "push": {
+    "speed": 0.1746149871847592,
+    "headingRad": 3.8715146783433907
+   },
+   "steps": 600,
+   "return": -2.8982871458972923,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02596087602561383,
+   "finalTiltDeg": 0.022126605812198854,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 7
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2799999999999705,
+    "stanceSeconds": 9.720000000000706,
+    "finalJointErrorRad": 0.001641430912529643,
+    "driftMetres": 0.019348316489758752
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.280000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.013577815030305421,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.03723587248820404,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000010582250625061153
+   }
+  },
+  {
+   "seed": 1000006,
+   "push": {
+    "speed": 0.3240409437799826,
+    "headingRad": 3.2466864603801113
+   },
+   "steps": 600,
+   "return": -9.532433045103396,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.060719466567378824,
+   "finalTiltDeg": 0.06703208265333441,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 16
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.8399999999997987,
+    "stanceSeconds": 8.160000000000878,
+    "finalJointErrorRad": 0.003039970305358519,
+    "driftMetres": 0.011462515384310168
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.6200000000000012,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.005395264413005038,
+    "arrivedAtSeconds": 3.299999999999858,
+    "estimatedDisplacementMetres": 0.16361207176230583,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000017806349251145603
+   }
+  },
+  {
+   "seed": 1000007,
+   "push": {
+    "speed": 0.32300684044603256,
+    "headingRad": 4.228464487992868
+   },
+   "steps": 600,
+   "return": -2.0510014917520447,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023780289017878427,
+   "finalTiltDeg": 0.020390029102426224,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2999999999999683,
+    "stanceSeconds": 9.700000000000708,
+    "finalJointErrorRad": 0.0015929876013374986,
+    "driftMetres": 0.02055482629207363
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.320000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.013377738220820007,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.0435279700044678,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00003009443359945106
+   }
+  },
+  {
+   "seed": 1000008,
+   "push": {
+    "speed": 0.2616695466218516,
+    "headingRad": 5.3339646340656115
+   },
+   "steps": 600,
+   "return": -0.32565263864548444,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014581397708103357,
+   "finalTiltDeg": 0.02891719180235031,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7600000000000006,
+    "stanceSeconds": 11.240000000000677,
+    "finalJointErrorRad": 0.0019852015713640037,
+    "driftMetres": 0.003604599881612101
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00912148821070262,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00912148821070262,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009379371753870466
+   }
+  },
+  {
+   "seed": 1000009,
+   "push": {
+    "speed": 0.17500959496246649,
+    "headingRad": 3.9608573953918835
+   },
+   "steps": 600,
+   "return": -3.6574555375142426,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.028204604547883528,
+   "finalTiltDeg": 0.02647758080264465,
+   "stepping": {
+    "switchedAtSeconds": 0.5400000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4799999999999485,
+    "stanceSeconds": 9.520000000000728,
+    "finalJointErrorRad": 0.0015538803404420687,
+    "driftMetres": 0.012695112838864204
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.400000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.007546246244396879,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.048021082215796394,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000006783052650942978
+   }
+  },
+  {
+   "seed": 1000010,
+   "push": {
+    "speed": 0.16540384987602008,
+    "headingRad": 1.640381115109208
+   },
+   "steps": 600,
+   "return": -0.09000633812836638,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012340857444763613,
+   "finalTiltDeg": 0.05882752947185325,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.002009936541888635,
+    "driftMetres": 0.003020707166057062
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001629134031652457
+   }
+  },
+  {
+   "seed": 1000011,
+   "push": {
+    "speed": 0.3226707009831443,
+    "headingRad": 0.9670615588870501
+   },
+   "steps": 600,
+   "return": -0.3933164941424905,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014835497501770215,
+   "finalTiltDeg": 0.02724054041235447,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.0018353010800435943,
+    "driftMetres": 0.0051080360581014055
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009804211042975255,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009804211042975255,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000017339176346374004
+   }
+  },
+  {
+   "seed": 1000012,
+   "push": {
+    "speed": 0.3440169454202987,
+    "headingRad": 3.4136300765603926
+   },
+   "steps": 600,
+   "return": -9.822671875685614,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.06339492347544473,
+   "finalTiltDeg": 0.08501536982586592,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 16
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.9799999999997833,
+    "stanceSeconds": 8.020000000000893,
+    "finalJointErrorRad": 0.004751079991717089,
+    "driftMetres": 0.018497362557404456
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.6200000000000012,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.011825853233875028,
+    "arrivedAtSeconds": 3.399999999999847,
+    "estimatedDisplacementMetres": 0.17630442937887408,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000030016661665271278
+   }
+  },
+  {
+   "seed": 1000013,
+   "push": {
+    "speed": 0.2975729828700423,
+    "headingRad": 0.09962341920100302
+   },
+   "steps": 600,
+   "return": -0.4477078321883227,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014741708165414357,
+   "finalTiltDeg": 0.016077999119197346,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.0000000000000007,
+    "stanceSeconds": 11.000000000000677,
+    "finalJointErrorRad": 0.0019944458719536318,
+    "driftMetres": 0.002528906004726644
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009300795568981196,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009300795568981196,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000028322097688555342
+   }
+  },
+  {
+   "seed": 1000014,
+   "push": {
+    "speed": 0.12038626250578091,
+    "headingRad": 3.310384268849511
+   },
+   "steps": 600,
+   "return": -3.7725247142794727,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.029871570171780017,
+   "finalTiltDeg": 0.03736016278812993,
+   "stepping": {
+    "switchedAtSeconds": 0.5600000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.639999999999931,
+    "stanceSeconds": 9.360000000000746,
+    "finalJointErrorRad": 0.0016452942146137587,
+    "driftMetres": 0.01990119213407565
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.440000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.013225786869799774,
+    "arrivedAtSeconds": 2.0000000000000013,
+    "estimatedDisplacementMetres": 0.052504851015501904,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001965308808416672
+   }
+  },
+  {
+   "seed": 1000015,
+   "push": {
+    "speed": 0.33508416564436627,
+    "headingRad": 0.42692354106768776
+   },
+   "steps": 600,
+   "return": -0.5058955117202072,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014868560715350764,
+   "finalTiltDeg": 0.017700499691543036,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.1200000000000008,
+    "stanceSeconds": 10.880000000000676,
+    "finalJointErrorRad": 0.002131880872532299,
+    "driftMetres": 0.002948827168496269
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.010154835130204955,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.010154835130204955,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000019915300593976317
+   }
+  },
+  {
+   "seed": 1000016,
+   "push": {
+    "speed": 0.16400520959869025,
+    "headingRad": 6.088318051981942
+   },
+   "steps": 600,
+   "return": -0.3033483716202961,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01430186638109037,
+   "finalTiltDeg": 0.022680284235017507,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0020966881750027477,
+    "driftMetres": 0.0011888203075801468
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00820297733957437,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00820297733957437,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000011613591061475722
+   }
+  },
+  {
+   "seed": 1000017,
+   "push": {
+    "speed": 0.16330016336869446,
+    "headingRad": 5.794922184512114
+   },
+   "steps": 600,
+   "return": -0.29172346146072403,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01424487263888438,
+   "finalTiltDeg": 0.02400790841942585,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.002165434455015325,
+    "driftMetres": 0.0012048981536335597
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008161017838545845,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008161017838545845,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000028536101326466584
+   }
+  },
+  {
+   "seed": 1000018,
+   "push": {
+    "speed": 0.2636877220007591,
+    "headingRad": 0.40823476553088595
+   },
+   "steps": 600,
+   "return": -0.378519056058546,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014553595397162064,
+   "finalTiltDeg": 0.021053946440920117,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9000000000000007,
+    "stanceSeconds": 11.100000000000676,
+    "finalJointErrorRad": 0.0022121587830495337,
+    "driftMetres": 0.00212977585644162
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008735027558263638,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008735027558263638,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000007653798046552198
+   }
+  },
+  {
+   "seed": 1000019,
+   "push": {
+    "speed": 0.19434553259052334,
+    "headingRad": 6.040210981340782
+   },
+   "steps": 600,
+   "return": -0.32743889509142926,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014399485290122168,
+   "finalTiltDeg": 0.022049174955755892,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.002072536415775983,
+    "driftMetres": 0.00147871309529772
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008288045051908626,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008288045051908626,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009488921081569726
+   }
+  },
+  {
+   "seed": 1000020,
+   "push": {
+    "speed": 0.26109235829208044,
+    "headingRad": 3.7781148856957008
+   },
+   "steps": 600,
+   "return": -4.073103856019633,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.034360551492247024,
+   "finalTiltDeg": 0.030360724843760976,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 10
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.7799999999999154,
+    "stanceSeconds": 9.220000000000761,
+    "finalJointErrorRad": 0.001820554336843074,
+    "driftMetres": 0.02004891827073476
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.440000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.013444307462801112,
+    "arrivedAtSeconds": 2.1999999999999793,
+    "estimatedDisplacementMetres": 0.07801608263081622,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000315081416691259
+   }
+  },
+  {
+   "seed": 1000021,
+   "push": {
+    "speed": 0.13966023807879538,
+    "headingRad": 1.518439117792699
+   },
+   "steps": 600,
+   "return": -0.08650680644076654,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012653600686267766,
+   "finalTiltDeg": 0.05293252187867149,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0017961026575579186,
+    "driftMetres": 0.00178056313369062
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000018851232531217967
+   }
+  },
+  {
+   "seed": 1000022,
+   "push": {
+    "speed": 0.1148901729262434,
+    "headingRad": 3.105205157195941
+   },
+   "steps": 600,
+   "return": -3.378413384312107,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.028114873280188225,
+   "finalTiltDeg": 0.028806105483136033,
+   "stepping": {
+    "switchedAtSeconds": 0.5600000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.0015777646465750098,
+    "driftMetres": 0.01452246420789807
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.420000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.008468269819195247,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.04851084725112941,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000017680823775065763
+   }
+  },
+  {
+   "seed": 1000023,
+   "push": {
+    "speed": 0.3262234104564413,
+    "headingRad": 3.583436542961305
+   },
+   "steps": 600,
+   "return": -7.83278952892675,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.05271833098234226,
+   "finalTiltDeg": 0.0430627824000239,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 15
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.599999999999825,
+    "stanceSeconds": 8.400000000000851,
+    "finalJointErrorRad": 0.0018349118663860686,
+    "driftMetres": 0.01843663164137742
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.5600000000000012,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012350286985476184,
+    "arrivedAtSeconds": 2.999999999999891,
+    "estimatedDisplacementMetres": 0.14421276847068767,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000007047570733861631
+   }
+  },
+  {
+   "seed": 1000024,
+   "push": {
+    "speed": 0.12496316516771913,
+    "headingRad": 1.215349870280397
+   },
+   "steps": 600,
+   "return": -0.10004284266154774,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012831239681747732,
+   "finalTiltDeg": 0.04383691194374674,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0014495818747455314,
+    "driftMetres": 0.0012587013820112814
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000011446735016056908
+   }
+  },
+  {
+   "seed": 1000025,
+   "push": {
+    "speed": 0.2963660167530179,
+    "headingRad": 5.753607439587154
+   },
+   "steps": 600,
+   "return": -0.41386931023745016,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014673196172763345,
+   "finalTiltDeg": 0.0187839719441052,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9400000000000007,
+    "stanceSeconds": 11.060000000000676,
+    "finalJointErrorRad": 0.002272856228766329,
+    "driftMetres": 0.002661067524949813
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008896783469548405,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008896783469548405,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000017926326678979035
+   }
+  },
+  {
+   "seed": 1000026,
+   "push": {
+    "speed": 0.3304162769578397,
+    "headingRad": 4.7261187079400955
+   },
+   "steps": 600,
+   "return": -0.36935847968819213,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013869215411364932,
+   "finalTiltDeg": 0.024629108966885156,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8600000000000007,
+    "stanceSeconds": 11.140000000000676,
+    "finalJointErrorRad": 0.002080240189519189,
+    "driftMetres": 0.007754501808554185
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008632034668751324,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008632034668751324,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000011546136072854686
+   }
+  },
+  {
+   "seed": 1000027,
+   "push": {
+    "speed": 0.11900595345068724,
+    "headingRad": 1.2482342045249128
+   },
+   "steps": 600,
+   "return": -0.09484727579870092,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012802123343274687,
+   "finalTiltDeg": 0.04656101069969895,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0016204590642183714,
+    "driftMetres": 0.0012118815381011768
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009863812530303274
+   }
+  },
+  {
+   "seed": 1000028,
+   "push": {
+    "speed": 0.2972834054031409,
+    "headingRad": 1.0113333264581579
+   },
+   "steps": 600,
+   "return": -0.3545233353702182,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014737411851844101,
+   "finalTiltDeg": 0.02627317810286039,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.001967514383552249,
+    "driftMetres": 0.0049005717210429435
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.010754901045411682,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.010754901045411682,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00000932543763468133
+   }
+  },
+  {
+   "seed": 1000029,
+   "push": {
+    "speed": 0.1459273266606033,
+    "headingRad": 4.269197344085537
+   },
+   "steps": 600,
+   "return": -1.5691789385497068,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02126952562592843,
+   "finalTiltDeg": 0.03464686963959639,
+   "stepping": {
+    "switchedAtSeconds": 0.7200000000000005,
+    "touchdowns": 3
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.9599999999998956,
+    "stanceSeconds": 9.04000000000078,
+    "finalJointErrorRad": 0.002064243386034661,
+    "driftMetres": 0.02879608387591524
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.460000000000001,
+    "approaches": 2,
+    "handBackDistanceMetres": 0.02091865007150869,
+    "arrivedAtSeconds": 2.3999999999999573,
+    "estimatedDisplacementMetres": 0.022533076456084263,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001695810169197177
+   }
+  },
+  {
+   "seed": 1000030,
+   "push": {
+    "speed": 0.30256853947648776,
+    "headingRad": 0.5748633466915513
+   },
+   "steps": 600,
+   "return": -0.4098738240842302,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014602656301337683,
+   "finalTiltDeg": 0.019174880856262892,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9800000000000008,
+    "stanceSeconds": 11.020000000000676,
+    "finalJointErrorRad": 0.0021970512843620393,
+    "driftMetres": 0.002694297527515994
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009176282395800378,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009176282395800378,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000010130318363026311
+   }
+  },
+  {
+   "seed": 1000031,
+   "push": {
+    "speed": 0.2867802257183939,
+    "headingRad": 0.8836158426723123
+   },
+   "steps": 600,
+   "return": -0.35719932604904103,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014743628670352872,
+   "finalTiltDeg": 0.02258982082122171,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.002108257882700637,
+    "driftMetres": 0.003938881187452396
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00928621450298976,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00928621450298976,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001695106081521502
+   }
+  },
+  {
+   "seed": 1000032,
+   "push": {
+    "speed": 0.2706024325103499,
+    "headingRad": 0.12769756323036024
+   },
+   "steps": 600,
+   "return": -0.40225013161930023,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014622376219474334,
+   "finalTiltDeg": 0.020500426866675255,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9000000000000007,
+    "stanceSeconds": 11.100000000000676,
+    "finalJointErrorRad": 0.0020433816293820573,
+    "driftMetres": 0.002149692279557137
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008782857095451561,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008782857095451561,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001693775544416141
+   }
+  },
+  {
+   "seed": 1000033,
+   "push": {
+    "speed": 0.31595965605229137,
+    "headingRad": 0.6298631109324958
+   },
+   "steps": 600,
+   "return": -0.4198603685751204,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01462766835694066,
+   "finalTiltDeg": 0.01979518850392663,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.0000000000000007,
+    "stanceSeconds": 11.000000000000677,
+    "finalJointErrorRad": 0.0018929082288803856,
+    "driftMetres": 0.002999863476288953
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009692643354280462,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009692643354280462,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000011816223717970652
+   }
+  },
+  {
+   "seed": 1000034,
+   "push": {
+    "speed": 0.27317201558034865,
+    "headingRad": 2.4661935198191687
+   },
+   "steps": 600,
+   "return": -3.0568963909146083,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.028487089011302102,
+   "finalTiltDeg": 0.025098940709273404,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.0016194319137810631,
+    "driftMetres": 0.01990664643954691
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.340000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012956901091882165,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.0614133318170991,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001819241945283975
+   }
+  },
+  {
+   "seed": 1000035,
+   "push": {
+    "speed": 0.1649915863177739,
+    "headingRad": 0.1545403135215113
+   },
+   "steps": 600,
+   "return": -0.3033714475348867,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014312540702793024,
+   "finalTiltDeg": 0.023383000020679414,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.002073626713722243,
+    "driftMetres": 0.0011954374165585415
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008215349356048113,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008215349356048113,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012583684127555981
+   }
+  },
+  {
+   "seed": 1000036,
+   "push": {
+    "speed": 0.33685827571898697,
+    "headingRad": 0.7225263477339644
+   },
+   "steps": 600,
+   "return": -0.42778108368678786,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014622571542894643,
+   "finalTiltDeg": 0.02235294702621135,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.0200000000000007,
+    "stanceSeconds": 10.980000000000675,
+    "finalJointErrorRad": 0.0021645977993969834,
+    "driftMetres": 0.003796502406113835
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009933591478693563,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009933591478693563,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000021094376029066573
+   }
+  },
+  {
+   "seed": 1000037,
+   "push": {
+    "speed": 0.2490207375027239,
+    "headingRad": 4.320152866907593
+   },
+   "steps": 600,
+   "return": -3.4704066662027646,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02797828647333026,
+   "finalTiltDeg": 0.021759409210565326,
+   "stepping": {
+    "switchedAtSeconds": 0.6000000000000004,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4799999999999485,
+    "stanceSeconds": 9.520000000000728,
+    "finalJointErrorRad": 0.0017645824927264003,
+    "driftMetres": 0.018638731714911348
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.460000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.011902184475356544,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.05105595028046161,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000010774808373899246
+   }
+  },
+  {
+   "seed": 1000038,
+   "push": {
+    "speed": 0.15882887734333054,
+    "headingRad": 0.2588524890337492
+   },
+   "steps": 600,
+   "return": -0.2967483632334783,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01426518875451705,
+   "finalTiltDeg": 0.020845389232165765,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0019081527065866188,
+    "driftMetres": 0.0011585104675293524
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008191184441536064,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008191184441536064,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001790666728721643
+   }
+  },
+  {
+   "seed": 1000039,
+   "push": {
+    "speed": 0.22555665371473876,
+    "headingRad": 1.7457388206176812
+   },
+   "steps": 600,
+   "return": -2.955012395606301,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02362804625359929,
+   "finalTiltDeg": 0.02577472185006561,
+   "stepping": {
+    "switchedAtSeconds": 0.9800000000000008,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.6799999999999264,
+    "stanceSeconds": 9.32000000000075,
+    "finalJointErrorRad": 0.0016901747332272142,
+    "driftMetres": 0.009799918254818909
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.7000000000000013,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.0072776457573691805,
+    "arrivedAtSeconds": 2.0999999999999903,
+    "estimatedDisplacementMetres": 0.027494944963670106,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000016529611825065373
+   }
+  },
+  {
+   "seed": 1000040,
+   "push": {
+    "speed": 0.29790699263103304,
+    "headingRad": 5.451457833134674
+   },
+   "steps": 600,
+   "return": -0.39219555785097776,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014828103111283705,
+   "finalTiltDeg": 0.027515169783241034,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0018079594686601919,
+    "driftMetres": 0.0038139563240098574
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009532528554191544,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009532528554191544,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001851120325983211
+   }
+  },
+  {
+   "seed": 1000041,
+   "push": {
+    "speed": 0.18279802760807795,
+    "headingRad": 5.484612375663021
+   },
+   "steps": 600,
+   "return": -0.2833109387802395,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014198883710222298,
+   "finalTiltDeg": 0.020136972168158362,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.00213584517577714,
+    "driftMetres": 0.001541282620153007
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00790949877909513,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00790949877909513,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000017778516470453303
+   }
+  },
+  {
+   "seed": 1000042,
+   "push": {
+    "speed": 0.1511925540631637,
+    "headingRad": 2.437099660446003
+   },
+   "steps": 600,
+   "return": -3.3393265829586265,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02826533562732976,
+   "finalTiltDeg": 0.028992105275394777,
+   "stepping": {
+    "switchedAtSeconds": 0.5600000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.0015838441622903394,
+    "driftMetres": 0.016603046531321868
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.420000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.010070461326771387,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.05103547399299959,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000005883723216521966
+   }
+  },
+  {
+   "seed": 1000043,
+   "push": {
+    "speed": 0.12204064832767472,
+    "headingRad": 2.679870912774552
+   },
+   "steps": 600,
+   "return": -3.3115623830689604,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.027638300536813265,
+   "finalTiltDeg": 0.028072324682493575,
+   "stepping": {
+    "switchedAtSeconds": 0.5600000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4999999999999463,
+    "stanceSeconds": 9.50000000000073,
+    "finalJointErrorRad": 0.001561449239053696,
+    "driftMetres": 0.008364862853499945
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.380000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.007958432957978918,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.04249055652782154,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001838480400841637
+   }
+  },
+  {
+   "seed": 1000044,
+   "push": {
+    "speed": 0.1657952821929939,
+    "headingRad": 1.14767918592477
+   },
+   "steps": 600,
+   "return": -0.1313536235192367,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012614169541806492,
+   "finalTiltDeg": 0.06326888810023873,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0020852140134225428,
+    "driftMetres": 0.0021351661264111194
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000018862706770153843
+   }
+  },
+  {
+   "seed": 1000045,
+   "push": {
+    "speed": 0.19105623199138788,
+    "headingRad": 1.861263876997129
+   },
+   "steps": 600,
+   "return": -2.9110385039535704,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023683691794370066,
+   "finalTiltDeg": 0.023649577897111054,
+   "stepping": {
+    "switchedAtSeconds": 0.7800000000000006,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4799999999999485,
+    "stanceSeconds": 9.520000000000728,
+    "finalJointErrorRad": 0.0015675192733865077,
+    "driftMetres": 0.009937591675854703
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.500000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.008467723707382135,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.026858336358404216,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00003958147787050125
+   }
+  },
+  {
+   "seed": 1000046,
+   "push": {
+    "speed": 0.254920733300969,
+    "headingRad": 2.850944396431819
+   },
+   "steps": 600,
+   "return": -5.504444334370031,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0374203967938135,
+   "finalTiltDeg": 0.03732919379237024,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 11
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.939999999999898,
+    "stanceSeconds": 9.060000000000779,
+    "finalJointErrorRad": 0.0018085408782834275,
+    "driftMetres": 0.013645499653169801
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.460000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.007746827834731126,
+    "arrivedAtSeconds": 2.3999999999999573,
+    "estimatedDisplacementMetres": 0.08452963537479423,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000013542687561403044
+   }
+  },
+  {
+   "seed": 1000047,
+   "push": {
+    "speed": 0.3333696433342993,
+    "headingRad": 0.6517751382621012
+   },
+   "steps": 600,
+   "return": -0.4428788860603393,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014687435652645669,
+   "finalTiltDeg": 0.018898125807132928,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.0400000000000007,
+    "stanceSeconds": 10.960000000000676,
+    "finalJointErrorRad": 0.0021244350645182597,
+    "driftMetres": 0.003378406013358495
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.01006174110407933,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.01006174110407933,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00002081298914212471
+   }
+  },
+  {
+   "seed": 1000048,
+   "push": {
+    "speed": 0.17618707133224232,
+    "headingRad": 2.193477747586886
+   },
+   "steps": 600,
+   "return": -3.393878348420702,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.027451160053530946,
+   "finalTiltDeg": 0.025503758899994778,
+   "stepping": {
+    "switchedAtSeconds": 0.5800000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4799999999999485,
+    "stanceSeconds": 9.520000000000728,
+    "finalJointErrorRad": 0.0016411890548595888,
+    "driftMetres": 0.020049026542142384
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.440000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.013080156226073402,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.046892185224652605,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012971574840048066
+   }
+  },
+  {
+   "seed": 1000049,
+   "push": {
+    "speed": 0.11258221495663748,
+    "headingRad": 2.3559846770184985
+   },
+   "steps": 600,
+   "return": -2.99577945399765,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.025596328985339336,
+   "finalTiltDeg": 0.02952823870563067,
+   "stepping": {
+    "switchedAtSeconds": 0.6600000000000005,
+    "touchdowns": 7
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.0015737787447058613,
+    "driftMetres": 0.006254515837028515
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.420000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012031814620215313,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.031325611681006595,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000014169669939433531
+   }
+  },
+  {
+   "seed": 1000050,
+   "push": {
+    "speed": 0.3198027396807447,
+    "headingRad": 2.948418051663667
+   },
+   "steps": 600,
+   "return": -7.581673846642344,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.050437743392826695,
+   "finalTiltDeg": 0.04445553074939709,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 13
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.3399999999998538,
+    "stanceSeconds": 8.660000000000823,
+    "finalJointErrorRad": 0.001842906574844532,
+    "driftMetres": 0.014722692513145202
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.500000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.008147606288710228,
+    "arrivedAtSeconds": 2.7999999999999132,
+    "estimatedDisplacementMetres": 0.13544584386983233,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000019311956286786684
+   }
+  },
+  {
+   "seed": 1000051,
+   "push": {
+    "speed": 0.13107199544319884,
+    "headingRad": 0.34051399086022466
+   },
+   "steps": 600,
+   "return": -0.2523525500238207,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013276426432534232,
+   "finalTiltDeg": 0.04631792138406073,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.001359403607679055,
+    "driftMetres": 0.0009416529755953527
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000016945675819398404
+   }
+  },
+  {
+   "seed": 1000052,
+   "push": {
+    "speed": 0.1466500577167608,
+    "headingRad": 0.07396702964082408
+   },
+   "steps": 600,
+   "return": -0.2899669268454162,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014251611543454078,
+   "finalTiltDeg": 0.0216330121349476,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0021644326942277248,
+    "driftMetres": 0.0010054298243629652
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008126355185739323,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008126355185739323,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009303521296278099
+   }
+  },
+  {
+   "seed": 1000053,
+   "push": {
+    "speed": 0.3349444966530427,
+    "headingRad": 1.4065840342594942
+   },
+   "steps": 600,
+   "return": -0.34700790847994256,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013881176044522653,
+   "finalTiltDeg": 0.026096559529595453,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8600000000000007,
+    "stanceSeconds": 11.140000000000676,
+    "finalJointErrorRad": 0.0020537680806919645,
+    "driftMetres": 0.0075689064730202725
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009637399988598666,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009637399988598666,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000021629692042096496
+   }
+  },
+  {
+   "seed": 1000054,
+   "push": {
+    "speed": 0.17737482746597377,
+    "headingRad": 0.6925980925534354
+   },
+   "steps": 600,
+   "return": -0.2870326761405862,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014208936690404668,
+   "finalTiltDeg": 0.02338299021661822,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.002107585811714885,
+    "driftMetres": 0.0014852480149878313
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.007976190759203248,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.007976190759203248,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000007445332777197456
+   }
+  },
+  {
+   "seed": 1000055,
+   "push": {
+    "speed": 0.32726360586239023,
+    "headingRad": 1.9892248430164154
+   },
+   "steps": 600,
+   "return": -2.954316906743174,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.023323995080187843,
+   "finalTiltDeg": 0.024024699717341124,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 7
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2599999999999727,
+    "stanceSeconds": 9.740000000000704,
+    "finalJointErrorRad": 0.0015986673474594067,
+    "driftMetres": 0.016692945129863187
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.260000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.00958365756372917,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.032854223493208504,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00005510702786470411
+   }
+  },
+  {
+   "seed": 1000056,
+   "push": {
+    "speed": 0.13917860909132287,
+    "headingRad": 2.101542196959324
+   },
+   "steps": 600,
+   "return": -1.7859235737991175,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.021134313628234272,
+   "finalTiltDeg": 0.03181983174081147,
+   "stepping": {
+    "switchedAtSeconds": 0.6800000000000005,
+    "touchdowns": 5
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.1999999999999793,
+    "stanceSeconds": 9.800000000000697,
+    "finalJointErrorRad": 0.0015561669568806558,
+    "driftMetres": 0.02653235080796856
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.400000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.01942445593850039,
+    "arrivedAtSeconds": 1.6000000000000012,
+    "estimatedDisplacementMetres": 0.02588702301220596,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000014149361311319591
+   }
+  },
+  {
+   "seed": 1000057,
+   "push": {
+    "speed": 0.16920202483888713,
+    "headingRad": 1.8269252939258838
+   },
+   "steps": 600,
+   "return": -0.15522452576081827,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01247816060828303,
+   "finalTiltDeg": 0.04666017249838812,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0015327825770754533,
+    "driftMetres": 0.0029017596245226995
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001877772066596874
+   }
+  },
+  {
+   "seed": 1000058,
+   "push": {
+    "speed": 0.3226687979418784,
+    "headingRad": 1.0660628473052376
+   },
+   "steps": 600,
+   "return": -0.37328024307400814,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014704566724790785,
+   "finalTiltDeg": 0.01880472555039037,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.002212711307807813,
+    "driftMetres": 0.0057178853151867975
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.010217925525323964,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.010217925525323964,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000014511296515276815
+   }
+  },
+  {
+   "seed": 1000059,
+   "push": {
+    "speed": 0.18129315299447624,
+    "headingRad": 0.8391041770170579
+   },
+   "steps": 600,
+   "return": -0.27777963936254213,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014168991126780902,
+   "finalTiltDeg": 0.020936284367820725,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.0021962537010626892,
+    "driftMetres": 0.0016410294454271659
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00804879487797128,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00804879487797128,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000014866110082813275
+   }
+  },
+  {
+   "seed": 1000060,
+   "push": {
+    "speed": 0.3452681951690465,
+    "headingRad": 2.8786692278080452
+   },
+   "steps": 600,
+   "return": -7.494454072350078,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.05099021696042707,
+   "finalTiltDeg": 0.06065888779059419,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 14
+   },
+   "handBack": {
+    "handedBackAtSeconds": 3.499999999999836,
+    "stanceSeconds": 8.50000000000084,
+    "finalJointErrorRad": 0.002962613697252814,
+    "driftMetres": 0.021716597944771394
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.5200000000000011,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.014946294129540632,
+    "arrivedAtSeconds": 2.899999999999902,
+    "estimatedDisplacementMetres": 0.14128094458701532,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000015772940301701334
+   }
+  },
+  {
+   "seed": 1000061,
+   "push": {
+    "speed": 0.16672421045368535,
+    "headingRad": 3.3212605907834045
+   },
+   "steps": 600,
+   "return": -3.0083918354852424,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.026325771909652643,
+   "finalTiltDeg": 0.0244552585277464,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 7
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2999999999999683,
+    "stanceSeconds": 9.700000000000708,
+    "finalJointErrorRad": 0.0016360339419331845,
+    "driftMetres": 0.018157691587427492
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.300000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.011285533231531872,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.04319242361314332,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000022798629484407763
+   }
+  },
+  {
+   "seed": 1000062,
+   "push": {
+    "speed": 0.15391754378797487,
+    "headingRad": 2.660214828008295
+   },
+   "steps": 600,
+   "return": -3.415508048386813,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02538108850888696,
+   "finalTiltDeg": 0.025694877918457388,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 7
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2799999999999705,
+    "stanceSeconds": 9.720000000000706,
+    "finalJointErrorRad": 0.0016146688832694303,
+    "driftMetres": 0.016547987205238087
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.260000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.010010956151987526,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.031705206858200566,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00004827494198832521
+   }
+  },
+  {
+   "seed": 1000063,
+   "push": {
+    "speed": 0.2193341334001161,
+    "headingRad": 0.01691072295948931
+   },
+   "steps": 600,
+   "return": -0.3572760824451065,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014546498546291729,
+   "finalTiltDeg": 0.02490237573897821,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0021173328227653276,
+    "driftMetres": 0.0016731321986674708
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008384478195092951,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008384478195092951,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000036516721599894235
+   }
+  },
+  {
+   "seed": 1000064,
+   "push": {
+    "speed": 0.2719599543139338,
+    "headingRad": 5.8829321202849165
+   },
+   "steps": 600,
+   "return": -0.39534890413102775,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014674651999296394,
+   "finalTiltDeg": 0.024044919201113,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8800000000000007,
+    "stanceSeconds": 11.120000000000676,
+    "finalJointErrorRad": 0.0022807832474620593,
+    "driftMetres": 0.002264112291767608
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008450467308381764,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008450467308381764,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009444558975537623
+   }
+  },
+  {
+   "seed": 1000065,
+   "push": {
+    "speed": 0.3196857657982036,
+    "headingRad": 4.903926012293738
+   },
+   "steps": 600,
+   "return": -0.33108244471005654,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013978363922179628,
+   "finalTiltDeg": 0.027834261874807916,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8400000000000006,
+    "stanceSeconds": 11.160000000000677,
+    "finalJointErrorRad": 0.0020358722765933535,
+    "driftMetres": 0.006920263346251766
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.00975682263169603,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.00975682263169603,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000005537441887109652
+   }
+  },
+  {
+   "seed": 1000066,
+   "push": {
+    "speed": 0.1845026528695598,
+    "headingRad": 2.777711766295968
+   },
+   "steps": 600,
+   "return": -3.3589535242713993,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02740477168602442,
+   "finalTiltDeg": 0.024513351656910605,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.3799999999999595,
+    "stanceSeconds": 9.620000000000717,
+    "finalJointErrorRad": 0.001558348386950515,
+    "driftMetres": 0.010576038362549606
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.300000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.007426789059703933,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.0456924042456938,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000010890023411408065
+   }
+  },
+  {
+   "seed": 1000067,
+   "push": {
+    "speed": 0.23771401986014096,
+    "headingRad": 2.4555876943639676
+   },
+   "steps": 600,
+   "return": -3.153244675733901,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02751703509152227,
+   "finalTiltDeg": 0.02624814977942792,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.419999999999955,
+    "stanceSeconds": 9.580000000000721,
+    "finalJointErrorRad": 0.001515005811814089,
+    "driftMetres": 0.01596716975014115
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.320000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.009794720875850432,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.0503648210479279,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012743375037169971
+   }
+  },
+  {
+   "seed": 1000068,
+   "push": {
+    "speed": 0.22373940047109497,
+    "headingRad": 0.6260666161532494
+   },
+   "steps": 600,
+   "return": -0.32974046276884955,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014384178311531446,
+   "finalTiltDeg": 0.023154916065483658,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.0021469698051124753,
+    "driftMetres": 0.0019091826428161251
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008529154399569349,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008529154399569349,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00000326434374953742
+   }
+  },
+  {
+   "seed": 1000069,
+   "push": {
+    "speed": 0.20639818914933128,
+    "headingRad": 4.397854666425145
+   },
+   "steps": 600,
+   "return": -2.9827104922881302,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02511668323458837,
+   "finalTiltDeg": 0.02766342244267568,
+   "stepping": {
+    "switchedAtSeconds": 0.6800000000000005,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.0015859764758950935,
+    "driftMetres": 0.007557950840494303
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.420000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.014566946365512999,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.02918377814580099,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009562199642944115
+   }
+  },
+  {
+   "seed": 1000070,
+   "push": {
+    "speed": 0.19340732882265,
+    "headingRad": 5.652969137060758
+   },
+   "steps": 600,
+   "return": -0.3036633106580603,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01429166780577849,
+   "finalTiltDeg": 0.024166930492481715,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7800000000000006,
+    "stanceSeconds": 11.220000000000676,
+    "finalJointErrorRad": 0.002000774105085923,
+    "driftMetres": 0.0015526560006113206
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008242162587724767,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008242162587724767,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000008771479771648241
+   }
+  },
+  {
+   "seed": 1000071,
+   "push": {
+    "speed": 0.18297039760509504,
+    "headingRad": 1.7566869484225776
+   },
+   "steps": 600,
+   "return": -0.1176347493884904,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01228291114278334,
+   "finalTiltDeg": 0.07625322090545048,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0027322721941771544,
+    "driftMetres": 0.003436000144267956
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000010935676973311543
+   }
+  },
+  {
+   "seed": 1000072,
+   "push": {
+    "speed": 0.23432354596443472,
+    "headingRad": 4.546575780022193
+   },
+   "steps": 600,
+   "return": -1.5683773500026703,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.020668567197582054,
+   "finalTiltDeg": 0.03723192326555344,
+   "stepping": {
+    "switchedAtSeconds": 0.8800000000000007,
+    "touchdowns": 6
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.3799999999999595,
+    "stanceSeconds": 9.620000000000717,
+    "finalJointErrorRad": 0.0015561700203792887,
+    "driftMetres": 0.027067468781090325
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.6000000000000012,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.01985322827598541,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.026794626756690754,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.0000051104679039780865
+   }
+  },
+  {
+   "seed": 1000073,
+   "push": {
+    "speed": 0.28820471578510476,
+    "headingRad": 1.2947162350423442
+   },
+   "steps": 600,
+   "return": -0.2980633729679878,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014176994323364568,
+   "finalTiltDeg": 0.025681281871231153,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.001991291139797624,
+    "driftMetres": 0.005980567097959531
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009623446232749345,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009623446232749345,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009010281283491633
+   }
+  },
+  {
+   "seed": 1000074,
+   "push": {
+    "speed": 0.2528990585939027,
+    "headingRad": 2.454222929310311
+   },
+   "steps": 600,
+   "return": -2.817506118992979,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02693460442090594,
+   "finalTiltDeg": 0.028250468822924604,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.419999999999955,
+    "stanceSeconds": 9.580000000000721,
+    "finalJointErrorRad": 0.0015161338466869723,
+    "driftMetres": 0.01918567258402843
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.320000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012079209576702964,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.0537961960861971,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000008983082200888515
+   }
+  },
+  {
+   "seed": 1000075,
+   "push": {
+    "speed": 0.24915168337756766,
+    "headingRad": 3.021054067233841
+   },
+   "steps": 600,
+   "return": -6.074882969874514,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.03883863574729782,
+   "finalTiltDeg": 0.03462131527202508,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 11
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.9199999999999,
+    "stanceSeconds": 9.080000000000776,
+    "finalJointErrorRad": 0.001775525323156243,
+    "driftMetres": 0.016494585941119706
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.460000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.010496155873113122,
+    "arrivedAtSeconds": 2.3999999999999573,
+    "estimatedDisplacementMetres": 0.08987265295316563,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00002844062617188037
+   }
+  },
+  {
+   "seed": 1000076,
+   "push": {
+    "speed": 0.2082379901781678,
+    "headingRad": 0.9246961184021174
+   },
+   "steps": 600,
+   "return": -0.2845658413280867,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014245893621763506,
+   "finalTiltDeg": 0.022259129692008946,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.0019896055477904295,
+    "driftMetres": 0.002400074868567218
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008387826487744754,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008387826487744754,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000022031515038157193
+   }
+  },
+  {
+   "seed": 1000077,
+   "push": {
+    "speed": 0.18831874281167982,
+    "headingRad": 2.8520255280024314
+   },
+   "steps": 600,
+   "return": -3.328077100938753,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02772974160749655,
+   "finalTiltDeg": 0.028708306862832232,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.419999999999955,
+    "stanceSeconds": 9.580000000000721,
+    "finalJointErrorRad": 0.0015223200885535043,
+    "driftMetres": 0.015455094813031006
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.320000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.009873657028603822,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.04920934669001478,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012243335516690763
+   }
+  },
+  {
+   "seed": 1000078,
+   "push": {
+    "speed": 0.2884590244735591,
+    "headingRad": 2.1436858488230137
+   },
+   "steps": 600,
+   "return": -2.706787315380787,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02421511422776469,
+   "finalTiltDeg": 0.022178298103599663,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.2999999999999683,
+    "stanceSeconds": 9.700000000000708,
+    "finalJointErrorRad": 0.0016511864656258697,
+    "driftMetres": 0.011369703853779844
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.280000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.004626009987357731,
+    "arrivedAtSeconds": 1.7000000000000013,
+    "estimatedDisplacementMetres": 0.03947666040555806,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009333730434250386
+   }
+  },
+  {
+   "seed": 1000079,
+   "push": {
+    "speed": 0.11994916336843744,
+    "headingRad": 5.886616033277536
+   },
+   "steps": 600,
+   "return": -0.21093184271607168,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013175443257969937,
+   "finalTiltDeg": 0.0691260250337488,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.001947985178397782,
+    "driftMetres": 0.0008074535494701419
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009764899915325159
+   }
+  },
+  {
+   "seed": 1000080,
+   "push": {
+    "speed": 0.27732312338193876,
+    "headingRad": 5.891004127739285
+   },
+   "steps": 600,
+   "return": -0.40005206986627173,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014679060975915563,
+   "finalTiltDeg": 0.01853866632059562,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9000000000000007,
+    "stanceSeconds": 11.100000000000676,
+    "finalJointErrorRad": 0.0021022689989343424,
+    "driftMetres": 0.002325039124608203
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008687340798897072,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008687340798897072,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00002144468419525878
+   }
+  },
+  {
+   "seed": 1000081,
+   "push": {
+    "speed": 0.3328652461292222,
+    "headingRad": 5.515776604978262
+   },
+   "steps": 600,
+   "return": -0.4150169424733923,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014596737772928615,
+   "finalTiltDeg": 0.020040646977788866,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9600000000000007,
+    "stanceSeconds": 11.040000000000676,
+    "finalJointErrorRad": 0.002262774480261631,
+    "driftMetres": 0.004218760965318382
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009309542220166252,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009309542220166252,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000013603803122093353
+   }
+  },
+  {
+   "seed": 1000082,
+   "push": {
+    "speed": 0.31602854138473047,
+    "headingRad": 5.489508107087028
+   },
+   "steps": 600,
+   "return": -0.3919792996189864,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014599104938795475,
+   "finalTiltDeg": 0.01811106656489686,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9200000000000007,
+    "stanceSeconds": 11.080000000000677,
+    "finalJointErrorRad": 0.0023693401343750087,
+    "driftMetres": 0.003947811031904746
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009058514699550855,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009058514699550855,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001976088509320421
+   }
+  },
+  {
+   "seed": 1000083,
+   "push": {
+    "speed": 0.2633633167366497,
+    "headingRad": 1.354231889879687
+   },
+   "steps": 600,
+   "return": -0.28838388176553115,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014299398745487094,
+   "finalTiltDeg": 0.022769609864658723,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8200000000000006,
+    "stanceSeconds": 11.180000000000677,
+    "finalJointErrorRad": 0.00222561016916184,
+    "driftMetres": 0.005477037686951102
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008912685991877639,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008912685991877639,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000015126612074453732
+   }
+  },
+  {
+   "seed": 1000084,
+   "push": {
+    "speed": 0.24298449020134283,
+    "headingRad": 1.7687017088170027
+   },
+   "steps": 600,
+   "return": -3.004283794057159,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02427431686210701,
+   "finalTiltDeg": 0.026420467361136696,
+   "stepping": {
+    "switchedAtSeconds": 0.7600000000000006,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4999999999999463,
+    "stanceSeconds": 9.50000000000073,
+    "finalJointErrorRad": 0.0015797726338709172,
+    "driftMetres": 0.016353411169666
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.5200000000000011,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012460721543439763,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.033524038626982215,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00002027324102602797
+   }
+  },
+  {
+   "seed": 1000085,
+   "push": {
+    "speed": 0.2322261842433363,
+    "headingRad": 1.3144978045326863
+   },
+   "steps": 600,
+   "return": -0.16252720776140514,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01188989778289434,
+   "finalTiltDeg": 0.07743267629513138,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.00237708278887383,
+    "driftMetres": 0.004580455238754084
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001648371919591981
+   }
+  },
+  {
+   "seed": 1000086,
+   "push": {
+    "speed": 0.2149585962994024,
+    "headingRad": 4.76950779901847
+   },
+   "steps": 600,
+   "return": -0.1095480654223959,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.011930032751301393,
+   "finalTiltDeg": 0.058506047481152526,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.001966641268697167,
+    "driftMetres": 0.004026626426302261
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000018430489505908963
+   }
+  },
+  {
+   "seed": 1000087,
+   "push": {
+    "speed": 0.24977940934477372,
+    "headingRad": 1.0340842407536297
+   },
+   "steps": 600,
+   "return": -0.3013407813813215,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014535275263522808,
+   "finalTiltDeg": 0.03105902619538112,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 1
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.8000000000000006,
+    "stanceSeconds": 11.200000000000676,
+    "finalJointErrorRad": 0.0018651717891474129,
+    "driftMetres": 0.0039037192195605862
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009070737553640651,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009070737553640651,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000012460570356771494
+   }
+  },
+  {
+   "seed": 1000088,
+   "push": {
+    "speed": 0.10704277702607215,
+    "headingRad": 5.287878502827546
+   },
+   "steps": 600,
+   "return": -0.11016502210081924,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012853212631048893,
+   "finalTiltDeg": 0.05366724635533909,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.001900151660175986,
+    "driftMetres": 0.0007230143666241309
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000006099849469892161
+   }
+  },
+  {
+   "seed": 1000089,
+   "push": {
+    "speed": 0.32808183287270365,
+    "headingRad": 5.711326495787562
+   },
+   "steps": 600,
+   "return": -0.4532728785620859,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014713593285898868,
+   "finalTiltDeg": 0.021972855090268945,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 1.0000000000000007,
+    "stanceSeconds": 11.000000000000677,
+    "finalJointErrorRad": 0.002216016706535817,
+    "driftMetres": 0.003290906441031887
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009366607133273759,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009366607133273759,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00000735824433946735
+   }
+  },
+  {
+   "seed": 1000090,
+   "push": {
+    "speed": 0.17952160219429059,
+    "headingRad": 4.1262405768366515
+   },
+   "steps": 600,
+   "return": -3.5302563604130306,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02743854715917369,
+   "finalTiltDeg": 0.027087048761232746,
+   "stepping": {
+    "switchedAtSeconds": 0.5800000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.4999999999999463,
+    "stanceSeconds": 9.50000000000073,
+    "finalJointErrorRad": 0.0016358384843410763,
+    "driftMetres": 0.007922330973697657
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.380000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.009477757846367063,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.04060146633588331,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000008696069762033387
+   }
+  },
+  {
+   "seed": 1000091,
+   "push": {
+    "speed": 0.12953753049951047,
+    "headingRad": 2.9616394473707244
+   },
+   "steps": 600,
+   "return": -3.516751661198808,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.02889363543066113,
+   "finalTiltDeg": 0.02882008754721085,
+   "stepping": {
+    "switchedAtSeconds": 0.5400000000000004,
+    "touchdowns": 8
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.519999999999944,
+    "stanceSeconds": 9.480000000000732,
+    "finalJointErrorRad": 0.001580719120100721,
+    "driftMetres": 0.019515261032411788
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.420000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.012889262894548384,
+    "arrivedAtSeconds": 1.9000000000000015,
+    "estimatedDisplacementMetres": 0.054091717124060607,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00000851179036676393
+   }
+  },
+  {
+   "seed": 1000092,
+   "push": {
+    "speed": 0.3011532038450241,
+    "headingRad": 0.6790920861340562
+   },
+   "steps": 600,
+   "return": -0.3853423863372673,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0145325284083349,
+   "finalTiltDeg": 0.022443716811288032,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.9400000000000007,
+    "stanceSeconds": 11.060000000000676,
+    "finalJointErrorRad": 0.001984907573346517,
+    "driftMetres": 0.003071432749902265
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.009277915953099194,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.009277915953099194,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000007282817365214619
+   }
+  },
+  {
+   "seed": 1000093,
+   "push": {
+    "speed": 0.21953322769841177,
+    "headingRad": 5.839529554268114
+   },
+   "steps": 600,
+   "return": -0.3439002909053049,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.014467873538947481,
+   "finalTiltDeg": 0.02470834952774069,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": 0.7600000000000006,
+    "stanceSeconds": 11.240000000000677,
+    "finalJointErrorRad": 0.002112658214647567,
+    "driftMetres": 0.0017548601474213616
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": 0.008324730283747474,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0.008324730283747474,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00000808260609068265
+   }
+  },
+  {
+   "seed": 1000094,
+   "push": {
+    "speed": 0.23602672656998036,
+    "headingRad": 2.150048053217221
+   },
+   "steps": 600,
+   "return": -3.321558548607197,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.026192913484717594,
+   "finalTiltDeg": 0.020651262801431442,
+   "stepping": {
+    "switchedAtSeconds": 0.48000000000000037,
+    "touchdowns": 9
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.3799999999999595,
+    "stanceSeconds": 9.620000000000717,
+    "finalJointErrorRad": 0.0015139557262630055,
+    "driftMetres": 0.02295847109183317
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.340000000000001,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.01594992752087691,
+    "arrivedAtSeconds": 1.8000000000000014,
+    "estimatedDisplacementMetres": 0.04232790863879079,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000025888722752391854
+   }
+  },
+  {
+   "seed": 1000095,
+   "push": {
+    "speed": 0.3176563150133006,
+    "headingRad": 1.9420047791055024
+   },
+   "steps": 600,
+   "return": -1.3199802712245279,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.019295423704906188,
+   "finalTiltDeg": 0.01774122721594596,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 6
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.119999999999988,
+    "stanceSeconds": 9.880000000000688,
+    "finalJointErrorRad": 0.001506339468378859,
+    "driftMetres": 0.012971905710774199
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.2400000000000009,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.009765189355374512,
+    "arrivedAtSeconds": 1.500000000000001,
+    "estimatedDisplacementMetres": 0.025213479034844083,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000027406530881426908
+   }
+  },
+  {
+   "seed": 1000096,
+   "push": {
+    "speed": 0.11934577594511211,
+    "headingRad": 5.9082994211405335
+   },
+   "steps": 600,
+   "return": -0.21217927728921063,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.013191561130435498,
+   "finalTiltDeg": 0.062177285078176665,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0019159492103330011,
+    "driftMetres": 0.0007967866374446064
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000005993525071066146
+   }
+  },
+  {
+   "seed": 1000097,
+   "push": {
+    "speed": 0.3165283288923092,
+    "headingRad": 1.948812556162457
+   },
+   "steps": 600,
+   "return": -1.3991565307291527,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.01948453733773942,
+   "finalTiltDeg": 0.02539474760833619,
+   "stepping": {
+    "switchedAtSeconds": 0.4200000000000003,
+    "touchdowns": 6
+   },
+   "handBack": {
+    "handedBackAtSeconds": 2.119999999999988,
+    "stanceSeconds": 9.880000000000688,
+    "finalJointErrorRad": 0.0015294855785027428,
+    "driftMetres": 0.014128326542275456
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": 1.2400000000000009,
+    "approaches": 1,
+    "handBackDistanceMetres": 0.010477186696425079,
+    "arrivedAtSeconds": 1.500000000000001,
+    "estimatedDisplacementMetres": 0.025867605719476754,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000026093482196884847
+   }
+  },
+  {
+   "seed": 1000098,
+   "push": {
+    "speed": 0.19144990681670604,
+    "headingRad": 1.2293332868486824
+   },
+   "steps": 600,
+   "return": -0.1361226432658322,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.0122851662534237,
+   "finalTiltDeg": 0.06960052341414308,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0020468002850387856,
+    "driftMetres": 0.003049216214118381
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.00001157024843925556
+   }
+  },
+  {
+   "seed": 1000099,
+   "push": {
+    "speed": 0.11785756764002145,
+    "headingRad": 4.84354119393796
+   },
+   "steps": 600,
+   "return": -0.08627973493221665,
+   "fallen": false,
+   "success": true,
+   "limitViolationSteps": 0,
+   "effort": 0.012788967180431456,
+   "finalTiltDeg": 0.058264719983367005,
+   "stepping": {
+    "switchedAtSeconds": null,
+    "touchdowns": 0
+   },
+   "handBack": {
+    "handedBackAtSeconds": null,
+    "stanceSeconds": null,
+    "finalJointErrorRad": 0.0018886231952678356,
+    "driftMetres": 0.00100153091991314
+   },
+   "returnToStart": {
+    "returnStartedAtSeconds": null,
+    "approaches": 0,
+    "handBackDistanceMetres": null,
+    "arrivedAtSeconds": null,
+    "estimatedDisplacementMetres": 0,
+    "trackingLostAtSeconds": null,
+    "timedOut": false,
+    "finalEstimateErrorMetres": 0.000009513638260355962
+   }
+  }
+ ]
+}

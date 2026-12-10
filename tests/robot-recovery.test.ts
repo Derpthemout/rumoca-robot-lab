@@ -6,7 +6,7 @@ import {afterAll,beforeAll,describe,expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {validateProfile} from '../src/robotics/model';
 import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
-import {ACTION_SIZE,HAND_BACK,REPEATED_PUSH,STRONG_PUSH,strongPushForSeed,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {ACTION_SIZE,HAND_BACK,REPEATED_PUSH,RETURN_TO_START,STRONG_PUSH,strongPushForSeed,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
 import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
@@ -151,6 +151,34 @@ it.runIf(FULL)('hands back to the stance controller after stepping and returns t
       if(o.stepping.switchedAtSeconds!==null)expect(o.handBack!.stanceSeconds).toBeGreaterThanOrEqual(HAND_BACK.minStanceSeconds-1e-9);
       expect(o.handBack!.finalJointErrorRad).toBeLessThanOrEqual(.01);
     }
+  }
+},600000);
+
+it('walks back to the pre-push position before handing back to stance (roadmap A3)',async()=>{
+  // Default run: the first three held-out seeds against the record. Full run: all 100 held-out seeds.
+  type Returned=Awaited<ReturnType<RecoveryEnvironment['runReturnToStart']>>;
+  const seeds=FULL?heldOut:heldOut.slice(0,3);
+  const outcomes:Returned[]=[];for(const seed of seeds)outcomes.push(await environment.runReturnToStart(seed,gait));
+  const stepped=outcomes.filter(o=>o.stepping.switchedAtSeconds!==null);
+  const record={format:'push-recovery-return-to-start',version:1,returnToStart:RETURN_TO_START,handBack:HAND_BACK,seeds:[heldOut[0],heldOut.length],
+    summary:summarize(outcomes),stepped:stepped.length,walkedBack:outcomes.filter(o=>o.returnToStart.returnStartedAtSeconds!==null).length,
+    trackingLost:outcomes.filter(o=>o.returnToStart.trackingLostAtSeconds!==null).length,timedOut:outcomes.filter(o=>o.returnToStart.timedOut).length,
+    maxDriftMetres:Math.max(...outcomes.map(o=>o.handBack.driftMetres)),maxEstimatedDisplacementMetres:Math.max(...outcomes.map(o=>o.returnToStart.estimatedDisplacementMetres)),
+    maxFinalJointErrorRad:Math.max(...outcomes.map(o=>o.handBack.finalJointErrorRad)),latestHandBackSeconds:Math.max(...outcomes.map(o=>o.handBack.handedBackAtSeconds??0)),outcomes};
+  const fixture=evidence+'return-to-start-report.json';
+  if(process.env.UPDATE_RECOVERY_FIXTURE)writeFileSync(fixture,JSON.stringify(record,null,1));
+  const stored=JSON.parse(readFileSync(fixture,'utf8'));
+  if(FULL)expect(JSON.parse(JSON.stringify(record))).toEqual(stored);
+  else expect(JSON.parse(JSON.stringify(outcomes))).toEqual(stored.outcomes.slice(0,3));
+  // Acceptance declared before the held-out run (roadmap A3): final drift at most 3 cm, no falls, and every
+  // episode ends under stance control (a stepped episode hands back with at least minStanceSeconds left).
+  for(const o of outcomes){
+    expect(o.fallen).toBe(false);
+    expect(o.success).toBe(true);
+    expect(o.limitViolationSteps).toBe(0);
+    expect(o.handBack.driftMetres).toBeLessThanOrEqual(.03);
+    expect(o.handBack.finalJointErrorRad).toBeLessThanOrEqual(.01);
+    if(o.stepping.switchedAtSeconds!==null)expect(o.handBack.stanceSeconds).toBeGreaterThanOrEqual(HAND_BACK.minStanceSeconds-1e-9);
   }
 },600000);
 

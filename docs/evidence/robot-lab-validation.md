@@ -719,3 +719,46 @@ Acceptance, declared before the frozen run (development used seeds 8,000,000 onw
   - Goals are planned only through observed free space, and later legs rely on the map built while walking earlier ones.
   - All missions run in the small lab room.
   - Legs are planned from the odometry estimate, without loop closure.
+
+## Return to start after stepping recovery (roadmap A3) — 2026-12-10
+
+**Acceptance**, from the roadmap and declared before the held-out run. On the 100 held-out push seeds (1,000,000–1,000,099):
+- Final drift is at most 3 cm.
+- No falls and no joint-limit violations.
+- Every episode ends under stance control: a stepped episode hands back with at least 2 s of stance left.
+- The hand-back joint bound still holds: final joint error ≤ 0.01 rad.
+
+**Method** (`RecoveryEnvironment.runReturnToStart`, `RETURN_TO_START`):
+1. The stance controller, IMU trigger and gait recovery are unchanged.
+2. A level virtual LiDAR in the lab scene runs range-only odometry at 10 Hz. The first scan anchors it, as on replay maps. Its estimate at the first scan is the start position.
+3. Once the gait is calm (the hand-back calm test), the robot walks back with the route follower's control law, `followWaypoint`, which is now shared with `NavigationTrial`.
+   - It stops walking within 1.5 cm of the start.
+   - When calm again, it re-approaches if more than 2 cm away, with at most two walks.
+   - Then it hands back to stance with the A4a balance gains.
+4. If tracking is lost, or a walk exceeds 5 s, the robot hands back where it stands. Neither happened on the held-out seeds.
+5. Episodes last 12 s.
+
+**Development** (seeds 7,000,000–7,000,023, before the held-out run):
+- Stopping at the navigation follower's 2.5 cm final-approach radius left up to 3.65 cm drift. Hand-back itself adds about 0.7 cm.
+- A slowed final approach timed out circling the start.
+- Stopping at 1.5 cm at normal speed gave at most 2.6 cm.
+
+**Results** (`docs/evidence/push-recovery/return-to-start-report.json`):
+
+| | Value |
+| --- | ---: |
+| Success | 100/100, no falls or limit violations |
+| Stepped | 84 |
+| Walked back (displaced 2 cm or more after recovery) | 41 |
+| Final drift | max 2.88 cm, median 0.49 cm, 95th percentile 2.17 cm (plain hand-back: up to 18.4 cm) |
+| Largest estimated displacement walked back | 17.6 cm |
+| Latest hand-back | 3.98 s (at least 8 s of stance left) |
+| Final joint error | max 0.0048 rad |
+| Tracking lost / timed out | 0 / 0 |
+
+- **Checks.** `npm run test:robot` checks the first three held-out seeds against the record. `npm run test:robot:full` runs all 100. tsc, the build and the Edge check passed.
+- **Limits.**
+  - The 2.88 cm worst case leaves only 1.2 mm of margin under the bound.
+  - Position comes from an ideal 128-ray scanner in the lab room. A free standing robot without such a sensor would need another position source.
+  - Heading is not restored.
+  - The model variants (A4) were not rerun with the return walk.

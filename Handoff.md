@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — roadmap objective A3**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective E1**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -25,4 +25,4 @@ The six roadmap objectives are complete.
 
 ## Next concrete action
 
-Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4, A4a and D1 (parallel evaluation: `npm run eval:recovery -- --workers N`) are done. B1 (verified loop closure, `src/robotics/loop-closure.ts`) is done. B2 (relocalization, `src/robotics/relocalization.ts`) is done. F2 is done: `npm run test:robot` (194 s) checks slices, and `npm run test:robot:full` (473 s) runs every frozen sweep; run the full suite before changing frozen results. C2 (push recovery during navigation, with relocalization after tracking loss) is done. C3 (multi-goal missions) is done. Next: A3 (return to start after hand-back), then E1, the second-robot decision record (licence research, no code; the choice needs the user's confirmation before E2). Declare each objective's acceptance in the roadmap before running its frozen seeds; the user has authorized building and pushing roadmap objectives without asking.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4, A4a and D1 (parallel evaluation: `npm run eval:recovery -- --workers N`) are done. B1 (verified loop closure, `src/robotics/loop-closure.ts`) is done. B2 (relocalization, `src/robotics/relocalization.ts`) is done. F2 is done: `npm run test:robot` (194 s) checks slices, and `npm run test:robot:full` (473 s) runs every frozen sweep; run the full suite before changing frozen results. C2 (push recovery during navigation, with relocalization after tracking loss) is done. C3 (multi-goal missions) and A3 (return to start, `runReturnToStart`) are done. Next: E1, the second-robot decision record (licence research, no code; the choice needs the user's confirmation before E2). Declare each objective's acceptance in the roadmap before running its frozen seeds; the user has authorized building and pushing roadmap objectives without asking.

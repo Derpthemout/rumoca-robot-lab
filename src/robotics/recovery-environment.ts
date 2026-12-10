@@ -4,6 +4,12 @@ import {seededRandom} from './seeded-random';
 import {STANCE_RAMP_SECONDS,SupportedStanceController} from './stance-execution';
 import {readOrientation,standingPose} from './standing';
 import {ReferenceGait,type GaitInference} from './walking';
+import {BoxGeometry,Mesh,MeshBasicMaterial} from 'three';
+import {labBoxes} from './lab-scene';
+import {MappingSession} from './localization';
+import {OccupancyMap,type Point2} from './mapping';
+import {followWaypoint} from './navigation';
+import {levelLidarFrame,sampleSensor} from './sensors';
 
 /**
  * Standing push recovery on the coupled Microduck. The baseline is SupportedStanceController holding the
@@ -165,6 +171,74 @@ export class RecoveryEnvironment {
    * delivered, no fall, and, if the robot stepped after the last push, a hand-back with at least
    * HAND_BACK.minStanceSeconds of stance control left before the contract's settle test.
    */
+  /**
+   * Roadmap A3: stepping recovery, then a walk back to the estimated pre-push position with the route follower,
+   * then hand-back to stance. Position comes from range-only LiDAR odometry in the lab scene (10 Hz, anchored
+   * to the first scan's true pose, as replay maps are). If tracking is lost or the return times out, the
+   * robot hands back where it is and the record says why.
+   */
+  async runReturnToStart(seed:number,infer:GaitInference,push?:Push):Promise<RecoveryOutcome&{stepping:SteppingRecord;handBack:HandBackRecord;returnToStart:ReturnRecord}>{
+    const scene=labBoxes.map(box=>{const m=new Mesh(new BoxGeometry(...box.size),new MeshBasicMaterial());m.position.set(...box.center);m.updateMatrixWorld(true);return m;});
+    const mapping=new MappingSession(new OccupancyMap());
+    let mode='stance' as 'stance'|'recover'|'return'|'arrive'|'back',gait:ReferenceGait|undefined,back:SupportedStanceController|undefined;
+    let switchedAtSeconds:number|null=null,handedBackAtSeconds:number|null=null,returnStartedAt:number|null=null,arrivedAt:number|null=null;
+    let calm=0,tick=0,attempts=0,turning=false,target:Point2|undefined,estimate:{x:number;y:number;yaw:number}|undefined,trackingLostAt:number|null=null,timedOut=false,handBackDistance:number|null=null;
+    const airborne=[0,0];let touchdowns=0,last:CoupledSnapshot|undefined,start:number[]=[],maxDistance=0;
+    const calmSteps=Math.round(HAND_BACK.calmSeconds/COUPLED_STEP);
+    const isCalm=(state:CoupledSnapshot)=>state.support.every(Boolean)&&readOrientation(state).tilt<HAND_BACK.tiltRad&&
+      Math.hypot(...state.imu.angularVelocity)<HAND_BACK.gyroRadPerSecond&&Math.hypot(...state.root.linearVelocity)<HAND_BACK.speedMetresPerSecond;
+    const handBack=(state:CoupledSnapshot)=>{
+      mode='back';handedBackAtSeconds=state.time;
+      back=new SupportedStanceController(this.profile,{start:state.q.slice(),startTorques:this.hold,target:this.stand,targetTorques:this.hold,stiffness:this.stiffness,...HAND_BACK_BALANCE});
+      back.reset();return back.act({...state,time:0});
+    };
+    const outcome=await this.episode(seed,async state=>{
+      if(trackingLostAt===null&&tick++%RETURN_TO_START.scanTicks===0){
+        try {
+          const record=mapping.integrate(sampleSensor(levelLidarFrame(state.root.position,state.imu.orientation),'lidar',scene),state.time)!;
+          estimate=record.estimate;target??=[record.estimate.x,record.estimate.y];
+        } catch {trackingLostAt=state.time;}
+      }
+      if(mode==='back')return back!.act({...state,time:state.time-handedBackAtSeconds!});
+      if(mode==='stance'&&state.time>=STEPPING_TRIGGER.armSeconds-1e-9){
+        const {tilt}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
+        if(Math.hypot(wx,wy)>STEPPING_TRIGGER.gyroRadPerSecond||tilt>STEPPING_TRIGGER.tiltRad){
+          mode='recover';gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switchedAtSeconds=state.time;calm=0;
+        }
+      }
+      if(mode==='stance')return this.controller.act(state);
+      if(mode==='recover'||mode==='arrive'){
+        calm=isCalm(state)?calm+1:0;
+        if(calm<calmSteps)return gait!.command(0,0,state);
+        const distance=estimate&&target?Math.hypot(target[0]-estimate.x,target[1]-estimate.y):0;
+        maxDistance=Math.max(maxDistance,distance);
+        if(trackingLostAt!==null||timedOut||distance<RETURN_TO_START.arriveRadiusMetres||attempts>=RETURN_TO_START.maxApproaches){handBackDistance=distance;return handBack(state);}
+        mode='return';attempts++;returnStartedAt??=state.time;turning=false;
+      }
+      // mode === 'return'
+      if(trackingLostAt!==null){mode='arrive';calm=0;return gait!.command(0,0,state);}
+      if(state.time-returnStartedAt!>=RETURN_TO_START.maxReturnSeconds-1e-9){timedOut=true;mode='arrive';calm=0;return gait!.command(0,0,state);}
+      const command=followWaypoint(estimate!,target!,turning);turning=command.turning;
+      if(command.distance<RETURN_TO_START.stopRadiusMetres){mode='arrive';arrivedAt=state.time;calm=0;return gait!.command(0,0,state);}
+      return gait!.command(command.forward,command.yaw,state);
+    },state=>{
+      if(!start.length)start=state.root.position.slice(0,2);
+      last=state;
+      for(const foot of [0,1]){
+        const other=1-foot;
+        if(!state.support[foot]&&state.support[other])airborne[foot]++;
+        else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
+      }
+    },()=>{mapping.reset('estimated');tick=0;},push,Math.round(RETURN_TO_START.episodeSeconds/COUPLED_STEP));
+    const end=last!,stanceSeconds=handedBackAtSeconds===null?null:end.time-handedBackAtSeconds;
+    const handed=switchedAtSeconds===null||(stanceSeconds!==null&&stanceSeconds>=HAND_BACK.minStanceSeconds-1e-9);
+    const driftMetres=Math.hypot(end.root.position[0]-start[0],end.root.position[1]-start[1]);
+    return {...outcome,success:outcome.success&&handed,stepping:{switchedAtSeconds,touchdowns},
+      handBack:{handedBackAtSeconds,stanceSeconds,finalJointErrorRad:Math.max(...end.q.map((q,i)=>Math.abs(q-this.stand[i]))),driftMetres},
+      returnToStart:{returnStartedAtSeconds:returnStartedAt,approaches:attempts,handBackDistanceMetres:handBackDistance,arrivedAtSeconds:arrivedAt,estimatedDisplacementMetres:maxDistance,
+        trackingLostAtSeconds:trackingLostAt,timedOut,finalEstimateErrorMetres:estimate?Math.hypot(estimate.x-end.root.position[0],estimate.y-end.root.position[1]):null}};
+  }
+
   async runRepeatedPushes(seed:number,infer:GaitInference,pushes?:[Push,Push]):Promise<RecoveryOutcome&{repeated:RepeatedPushRecord}>{
     const second=pushes?.[1]??secondPushForSeed(seed);
     if(!(Number.isFinite(second.speed)&&second.speed>=0&&Number.isFinite(second.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
@@ -261,6 +335,11 @@ export const HAND_BACK={calmSeconds:.3,tiltRad:5*Math.PI/180,gyroRadPerSecond:.3
  * that oscillation grows into a backward fall at the end of the ramp. Stiffer, better-damped gains hold it.
  */
 export const HAND_BACK_BALANCE={pitchGain:2.5,pitchRateGain:.2} as const;
+/** Roadmap A3 episode: 12 s, 10 Hz LiDAR odometry, at most 5 s of walking back. */
+/** The robot stops walking within stopRadius of the start; once calm it re-approaches (at most maxApproaches walks) if still beyond arriveRadius. */
+export const RETURN_TO_START={episodeSeconds:12,scanTicks:5,maxReturnSeconds:5,stopRadiusMetres:.015,arriveRadiusMetres:.02,maxApproaches:2} as const;
+export interface ReturnRecord {returnStartedAtSeconds:number|null;approaches:number;handBackDistanceMetres:number|null;arrivedAtSeconds:number|null;estimatedDisplacementMetres:number;
+  trackingLostAtSeconds:number|null;timedOut:boolean;finalEstimateErrorMetres:number|null}
 /** Drift is measured from the root position after the first control step to the final one. */
 /** Repeated-push episode: the second push waits for this much calm, completed stance control. */
 export const REPEATED_PUSH={calmBeforeSecondSeconds:1,episodeSeconds:10} as const;

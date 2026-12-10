@@ -18,7 +18,7 @@ const GOAL: Point2 = [.128, -.126];
 export const WAYPOINT_TOLERANCE = .038;
 const CLEARANCE = .1;
 // Leave room for settling drift inside the unchanged final goal tolerance.
-const FINAL_APPROACH_RADIUS = .025;
+export const FINAL_APPROACH_RADIUS = .025;
 export const HOLD_SECONDS = 2;
 const TRIAL_TIMEOUT = 22;
 const STOP_DWELL = .47;
@@ -96,6 +96,18 @@ export interface NavigationStatus {
 export type NavigationSnapshot = CoupledSnapshot & {navigation: NavigationStatus};
 
 export class NavigationPlanError extends Error {}
+
+/**
+ * The route follower's control law: turn in place toward the waypoint when the bearing error exceeds 0.32 rad
+ * (until it falls below 0.19 rad), otherwise walk forward with proportional yaw. Returns the next turning state.
+ */
+export function followWaypoint(estimate:Pose2,waypoint:Point2,turning:boolean){
+  const dx=waypoint[0]-estimate.x,dy=waypoint[1]-estimate.y;
+  const error=wrap(Math.atan2(dy,dx)-estimate.yaw);
+  if(Math.abs(error)>.32)turning=true;
+  if(Math.abs(error)<.19)turning=false;
+  return {forward:turning?0:.35,yaw:turning?.85*Math.sign(error):.5*error,turning,distance:Math.hypot(dx,dy)};
+}
 interface NavigationOptions {
   initial?: StandingPlacement & {roll: number};
   rangeError?: () => number;
@@ -310,11 +322,10 @@ export class NavigationTrial {
         this.stopUntil = state.time + STOP_DWELL;
         this.turning = false;
       } else {
-        const error = wrap(Math.atan2(dy, dx) - this.estimate.yaw);
-        if (Math.abs(error) > .32) this.turning = true;
-        if (Math.abs(error) < .19) this.turning = false;
-        yaw = this.turning ? .85 * Math.sign(error) : .5 * error;
-        forward = this.turning ? 0 : .35;
+        const command = followWaypoint(this.estimate, waypoint, this.turning);
+        this.turning = command.turning;
+        yaw = command.yaw;
+        forward = command.forward;
         phase = this.turning ? 'turning' : 'walking';
       }
     }
