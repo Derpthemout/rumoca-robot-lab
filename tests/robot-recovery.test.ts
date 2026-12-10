@@ -2,11 +2,11 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import createMuJoCo from '@mujoco/mujoco';
 import {env,InferenceSession,Tensor} from 'onnxruntime-web';
-import {afterAll,beforeAll,expect,it} from 'vitest';
+import {afterAll,beforeAll,describe,expect,it} from 'vitest';
 import {CoupledMicroduck,meshFiles} from '../src/robotics/coupled';
 import {validateProfile} from '../src/robotics/model';
 import {mlpForward,parameterCount,type MlpShape} from '../src/robotics/policy-mlp';
-import {ACTION_SIZE,HAND_BACK,REPEATED_PUSH,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
+import {ACTION_SIZE,HAND_BACK,REPEATED_PUSH,STRONG_PUSH,strongPushForSeed,OBSERVATION_SIZE,STEPPING_TRIGGER,RecoveryEnvironment,summarize,type RecoveryOutcome,type ResidualPolicy} from '../src/robotics/recovery-environment';
 import {seededRandom} from '../src/robotics/seeded-random';
 import {standingPose} from '../src/robotics/standing';
 import {REFERENCE_POLICY_PATH} from '../src/robotics/walking';
@@ -176,3 +176,23 @@ it('recovers from a second push after handing back to stance',async()=>{
     for(const h of o.repeated.handBacksAtSeconds)expect(o.repeated.switchesAtSeconds.some(t=>t>h&&t<h+2-1e-9)).toBe(false);
   }
 },900000);
+
+describe('gait residual hook and strong-push distribution (roadmap D2)',()=>{
+  it('leaves stepping unchanged with a zero gait residual and draws reproducible strong pushes',async()=>{
+    for(const seed of [3_000_000,3_000_001]){
+      const push=strongPushForSeed(seed);
+      expect(strongPushForSeed(seed)).toEqual(push);
+      expect(push.speed).toBeGreaterThanOrEqual(STRONG_PUSH.speedMetresPerSecond[0]);
+      expect(push.speed).toBeLessThanOrEqual(STRONG_PUSH.speedMetresPerSecond[1]);
+      expect(await environment.runStepping(seed,gait,push,()=>[0,0,0])).toEqual(await environment.runStepping(seed,gait,push));
+    }
+    await expect(environment.runStepping(1,gait,{speed:.6,headingRad:Math.PI},()=>[0])).rejects.toThrow(/three finite values/);
+  },120000);
+
+  it('records that the first gait-residual run selected no improvement over plain stepping',()=>{
+    const run=JSON.parse(readFileSync(evidence+'stepping-residual-run1-report.json','utf8'));
+    expect(run.selectedIteration).toBe(0);
+    expect(run.heldOut.strong.withResidual).toEqual(run.heldOut.strong.stepping);
+    expect(run.heldOut.contract.withResidual).toEqual(run.heldOut.contract.stepping);
+  });
+});

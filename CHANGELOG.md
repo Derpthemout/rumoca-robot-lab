@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added a gait-residual hook for stepping recovery, a strong-push distribution (0.40–0.80 m/s, any heading) and a `--trainer stepping` option for the evolution-strategies trainer (roadmap D2). The first training run found no improvement over plain stepping. Roadmap A2 (backward-push recovery) is blocked: VelStand does not step backward, and neither velocity commands nor this residual reduced backward falls.
+
 - Added repeated-push recovery (roadmap A1). A second seeded push arrives once the robot has been calm under completed stance control for 1 s, and the stance controller can step again after a hand-back. The IMU trigger now waits for the hand-back ramp to finish, because the ramp's own motion tripped it and caused chatter. All 100 frozen two-push episodes succeeded, with no falls or limit violations.
 
 - Updated the robot lab's fidelity boundaries to describe the configurable LiDAR noise, latency and dropout, the trained and pinned ONNX policies, and what is still missing (roadmap F1).

@@ -1,0 +1,507 @@
+{
+ "format": "stepping-residual-training-report",
+ "version": 1,
+ "contract": {
+  "format": "microduck-push-recovery",
+  "version": 1,
+  "controlStepSeconds": 0.02,
+  "episodeSeconds": 2.4,
+  "pushAtSeconds": 0.4,
+  "pushSpeedMetresPerSecond": [
+   0.1,
+   0.35
+  ],
+  "observation": [
+   "imu_roll_rad",
+   "imu_pitch_rad",
+   "gyro_x_rad_s",
+   "gyro_y_rad_s",
+   "gyro_z_rad_s"
+  ],
+  "action": [
+   "ankle_pitch_residual",
+   "hip_pitch_residual",
+   "hip_roll_residual"
+  ],
+  "actionScaleRad": 0.25,
+  "actionMapping": "ankle: +left/-right; hip pitch: -left/+right; hip roll: +left/+right (balanceCommand sign conventions)",
+  "success": "not fallen; final 0.5 s: both feet support, tilt below 5 degrees, root speed below 0.04 m/s",
+  "fall": "tilt at least 45 degrees or root height below 0.06 m (terminates)",
+  "limitViolation": "a step where any measured joint exceeds its limit by more than 0.001 rad",
+  "effort": "mean over steps of the sum of squared actuator torques (N^2 m^2)",
+  "reward": "per step: -(roll^2 + pitch^2) - 0.05 |gyro|^2 - 0.01 effort; fall: -20 and terminate"
+ },
+ "strongPush": {
+  "format": "microduck-strong-push",
+  "version": 1,
+  "speedMetresPerSecond": [
+   0.4,
+   0.8
+  ]
+ },
+ "trigger": {
+  "armSeconds": 0.3,
+  "gyroRadPerSecond": 0.6,
+  "tiltRad": 0.07
+ },
+ "training": {
+  "algorithm": "antithetic evolution strategies, centred-rank fitness, Adam",
+  "shape": {
+   "inputs": 5,
+   "hidden": 8,
+   "outputs": 3
+  },
+  "seed": 2,
+  "iterations": 30,
+  "pairs": 8,
+  "episodesPerCandidate": 8,
+  "sigma": 0.1,
+  "learningRate": 0.03,
+  "trainingSeedBase": 20000,
+  "validationSeeds": [
+   600000,
+   32
+  ],
+  "strongHeldOutSeeds": [
+   3000000,
+   100
+  ],
+  "contractHeldOutSeeds": [
+   1000000,
+   100
+  ]
+ },
+ "model": {
+  "profileSha256": "2d45cf05d5fd114eebf0cda358d90430fa0ea4ac53dfab9bb41dfe0a7bf131e9",
+  "mjcfSha256": "07af5e482200dfd2a7bf80ddde371153c88768a3a5aebc2f58ea42136fc7dadb",
+  "gaitPolicySha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492",
+  "engine": "4.0.1"
+ },
+ "selectedIteration": 0,
+ "baselineValidation": {
+  "episodes": 32,
+  "successRate": 0.90625,
+  "falls": 3,
+  "limitViolationEpisodes": 4,
+  "meanEffort": 0.2638925953866764,
+  "meanReturn": -9.20916851835882
+ },
+ "selectedValidation": {
+  "episodes": 32,
+  "successRate": 0.90625,
+  "falls": 3,
+  "limitViolationEpisodes": 4,
+  "meanEffort": 0.2638925953866764,
+  "meanReturn": -9.20916851835882
+ },
+ "log": [
+  {
+   "iteration": 1,
+   "meanCandidateReturn": -10.109373118548366,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.90625,
+    "falls": 3,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.2661885984225061,
+    "meanReturn": -9.53168374281727
+   }
+  },
+  {
+   "iteration": 2,
+   "meanCandidateReturn": -5.639189781339687,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.90625,
+    "falls": 3,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.26511814836060155,
+    "meanReturn": -10.004257865902966
+   }
+  },
+  {
+   "iteration": 3,
+   "meanCandidateReturn": -11.811556922532688,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.29356504070593137,
+    "meanReturn": -11.356750186383653
+   }
+  },
+  {
+   "iteration": 4,
+   "meanCandidateReturn": -5.042929609655299,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.2838447757895282,
+    "meanReturn": -10.934905945372543
+   }
+  },
+  {
+   "iteration": 5,
+   "meanCandidateReturn": -23.95765496399633,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27937435352060486,
+    "meanReturn": -10.27900368684131
+   }
+  },
+  {
+   "iteration": 6,
+   "meanCandidateReturn": -18.928848043091502,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27746101009441626,
+    "meanReturn": -10.3285981855736
+   }
+  },
+  {
+   "iteration": 7,
+   "meanCandidateReturn": -3.8370831149461657,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27573704777512026,
+    "meanReturn": -10.341069147715663
+   }
+  },
+  {
+   "iteration": 8,
+   "meanCandidateReturn": -9.634110528081383,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.275627018627697,
+    "meanReturn": -10.331497747875176
+   }
+  },
+  {
+   "iteration": 9,
+   "meanCandidateReturn": -6.495519378173952,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27874773211155096,
+    "meanReturn": -10.282399838191907
+   }
+  },
+  {
+   "iteration": 10,
+   "meanCandidateReturn": -24.09229303819763,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27846300879893865,
+    "meanReturn": -10.435460712992702
+   }
+  },
+  {
+   "iteration": 11,
+   "meanCandidateReturn": -15.08389491340467,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27728858898591907,
+    "meanReturn": -10.34641177275188
+   }
+  },
+  {
+   "iteration": 12,
+   "meanCandidateReturn": -14.324519895426787,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.27876001798589767,
+    "meanReturn": -10.185160851055494
+   }
+  },
+  {
+   "iteration": 13,
+   "meanCandidateReturn": -13.488273757022736,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.2780488272849454,
+    "meanReturn": -10.258321383477815
+   }
+  },
+  {
+   "iteration": 14,
+   "meanCandidateReturn": -9.104436857897467,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.28069931706841583,
+    "meanReturn": -10.216519937857207
+   }
+  },
+  {
+   "iteration": 15,
+   "meanCandidateReturn": -7.706614689919872,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.2786007642106061,
+    "meanReturn": -10.32244531360747
+   }
+  },
+  {
+   "iteration": 16,
+   "meanCandidateReturn": -8.0008247406706,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.2783359993727971,
+    "meanReturn": -10.187240916201652
+   }
+  },
+  {
+   "iteration": 17,
+   "meanCandidateReturn": -12.200590054762202,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 3,
+    "meanEffort": 0.2779352819816523,
+    "meanReturn": -10.461284077323514
+   }
+  },
+  {
+   "iteration": 18,
+   "meanCandidateReturn": -13.796790851142639,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27873754347769425,
+    "meanReturn": -10.133670608121715
+   }
+  },
+  {
+   "iteration": 19,
+   "meanCandidateReturn": -4.143104177876176,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.2793152678593529,
+    "meanReturn": -10.231224670361717
+   }
+  },
+  {
+   "iteration": 20,
+   "meanCandidateReturn": -13.418749642059373,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.277325622444816,
+    "meanReturn": -10.00954718354526
+   }
+  },
+  {
+   "iteration": 21,
+   "meanCandidateReturn": -10.049136633716115,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27692141909047124,
+    "meanReturn": -9.865580510441129
+   }
+  },
+  {
+   "iteration": 22,
+   "meanCandidateReturn": -25.697785246299667,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.2768019566834205,
+    "meanReturn": -9.90671510997964
+   }
+  },
+  {
+   "iteration": 23,
+   "meanCandidateReturn": -6.465338362987261,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27774818903803045,
+    "meanReturn": -10.120569947033403
+   }
+  },
+  {
+   "iteration": 24,
+   "meanCandidateReturn": -2.823739399925798,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27396406985424276,
+    "meanReturn": -9.756590055122093
+   }
+  },
+  {
+   "iteration": 25,
+   "meanCandidateReturn": -2.570420939714772,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.2753090855114999,
+    "meanReturn": -9.925828872667475
+   }
+  },
+  {
+   "iteration": 26,
+   "meanCandidateReturn": -12.356388990273228,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.2806470001637068,
+    "meanReturn": -9.976093315389825
+   }
+  },
+  {
+   "iteration": 27,
+   "meanCandidateReturn": -15.808213651723634,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 4,
+    "meanEffort": 0.27688589476051345,
+    "meanReturn": -9.906277834626344
+   }
+  },
+  {
+   "iteration": 28,
+   "meanCandidateReturn": -6.647602659472273,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 5,
+    "meanEffort": 0.2808456175990144,
+    "meanReturn": -10.127197178649412
+   }
+  },
+  {
+   "iteration": 29,
+   "meanCandidateReturn": -6.117690788751228,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 5,
+    "meanEffort": 0.27925954933245334,
+    "meanReturn": -10.315208872593717
+   }
+  },
+  {
+   "iteration": 30,
+   "meanCandidateReturn": -3.219986957975049,
+   "validation": {
+    "episodes": 32,
+    "successRate": 0.875,
+    "falls": 4,
+    "limitViolationEpisodes": 5,
+    "meanEffort": 0.28235125007767153,
+    "meanReturn": -10.265657019442848
+   }
+  }
+ ],
+ "heldOut": {
+  "strong": {
+   "seeds": [
+    3000000,
+    100
+   ],
+   "stepping": {
+    "episodes": 100,
+    "successRate": 0.81,
+    "falls": 14,
+    "limitViolationEpisodes": 18,
+    "meanEffort": 0.2662441071749157,
+    "meanReturn": -12.514591786771325
+   },
+   "withResidual": {
+    "episodes": 100,
+    "successRate": 0.81,
+    "falls": 14,
+    "limitViolationEpisodes": 18,
+    "meanEffort": 0.2662441071749157,
+    "meanReturn": -12.514591786771325
+   }
+  },
+  "contract": {
+   "seeds": [
+    1000000,
+    100
+   ],
+   "stepping": {
+    "episodes": 100,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.032100428065704754,
+    "meanReturn": -0.6723060168008067
+   },
+   "withResidual": {
+    "episodes": 100,
+    "successRate": 1,
+    "falls": 0,
+    "limitViolationEpisodes": 0,
+    "meanEffort": 0.032100428065704754,
+    "meanReturn": -0.6723060168008067
+   }
+  }
+ },
+ "onnxSha256": "308e893b96f6792537917e9ad0008071f6cd00da6cb7483e3b1be97bb74db087",
+ "trainingSeconds": 378.455
+}

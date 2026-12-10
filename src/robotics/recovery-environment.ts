@@ -38,6 +38,13 @@ export interface RecoveryOutcome {
 }
 
 export type Push={speed:number;headingRad:number};
+/** Training and validation distribution for the gait residual: pushes beyond the contract range, any heading. */
+export const STRONG_PUSH={format:'microduck-strong-push',version:1,speedMetresPerSecond:[.40,.80] as const};
+export function strongPushForSeed(seed:number):Push{
+  const random=seededRandom(seed^0x2c1b3c6d);
+  const [lo,hi]=STRONG_PUSH.speedMetresPerSecond;
+  return {speed:lo+(hi-lo)*random(),headingRad:2*Math.PI*random()};
+}
 export function pushForSeed(seed:number){
   const random=seededRandom(seed^0x5bd1e995);
   const [lo,hi]=RECOVERY_CONTRACT.pushSpeedMetresPerSecond;
@@ -70,19 +77,22 @@ export class RecoveryEnvironment {
   /** Stance controller, optionally with a residual policy (contract v1). */
   /** `push` replaces the seeded push (for boundary sweeps outside the contract's range). */
   run(seed:number,policy?:ResidualPolicy,push?:Push):Promise<RecoveryOutcome>{
-    const L=(n:string)=>this.joint(n);
     return this.episode(seed,async state=>{
       const command=await this.controller.act(state);
-      if(policy){
-        const a=await policy(RecoveryEnvironment.observe(state));
-        if(a.length!==ACTION_SIZE||!Array.from(a).every(Number.isFinite))throw Error('Policy action must have three finite values');
-        const [ankle,hip,roll]=Array.from(a,v=>RECOVERY_CONTRACT.actionScaleRad*Math.max(-1,Math.min(1,v)));
-        command[L('left_ankle')]+=ankle;command[L('right_ankle')]-=ankle;
-        command[L('left_hip_pitch')]-=hip;command[L('right_hip_pitch')]+=hip;
-        command[L('left_hip_roll')]+=roll;command[L('right_hip_roll')]+=roll;
-      }
-      return command;
+      return policy?this.addResidual(command,state,policy):command;
     },undefined,undefined,push);
+  }
+
+  /** Adds the contract's mirrored ankle-pitch, hip-pitch and hip-roll residual to a joint command. */
+  private async addResidual(command:number[],state:CoupledSnapshot,policy:ResidualPolicy){
+    const L=(n:string)=>this.joint(n);
+    const a=await policy(RecoveryEnvironment.observe(state));
+    if(a.length!==ACTION_SIZE||!Array.from(a).every(Number.isFinite))throw Error('Policy action must have three finite values');
+    const [ankle,hip,roll]=Array.from(a,v=>RECOVERY_CONTRACT.actionScaleRad*Math.max(-1,Math.min(1,v)));
+    command[L('left_ankle')]+=ankle;command[L('right_ankle')]-=ankle;
+    command[L('left_hip_pitch')]-=hip;command[L('right_hip_pitch')]+=hip;
+    command[L('left_hip_roll')]+=roll;command[L('right_hip_roll')]+=roll;
+    return command;
   }
 
   /**
@@ -90,8 +100,9 @@ export class RecoveryEnvironment {
    * STEPPING_TRIGGER.armSeconds), then the pinned VelStand gait policy takes over with a zero velocity
    * command for the rest of the episode. Only IMU readings decide the switch; the push itself is not known.
    */
-  async runStepping(seed:number,infer:GaitInference,push?:Push):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
-    const {handBack:_,...outcome}=await this.stepping(seed,infer,push,false);
+  /** `gaitResidual`, if given, adds a residual (same contract as the stance residual) to the gait's commands while stepping. */
+  async runStepping(seed:number,infer:GaitInference,push?:Push,gaitResidual?:ResidualPolicy):Promise<RecoveryOutcome&{stepping:SteppingRecord}>{
+    const {handBack:_,...outcome}=await this.stepping(seed,infer,push,false,gaitResidual);
     return outcome;
   }
 
@@ -103,7 +114,7 @@ export class RecoveryEnvironment {
    */
   runSteppingHandBack(seed:number,infer:GaitInference,push?:Push){return this.stepping(seed,infer,push,true);}
 
-  private async stepping(seed:number,infer:GaitInference,push:Push|undefined,handBack:boolean):Promise<RecoveryOutcome&{stepping:SteppingRecord;handBack:HandBackRecord|null}>{
+  private async stepping(seed:number,infer:GaitInference,push:Push|undefined,handBack:boolean,gaitResidual?:ResidualPolicy):Promise<RecoveryOutcome&{stepping:SteppingRecord;handBack:HandBackRecord|null}>{
     let gait:ReferenceGait|undefined,back:SupportedStanceController|undefined,switchedAtSeconds:number|null=null,handedBackAtSeconds:number|null=null,calm=0;
     const airborne=[0,0];let touchdowns=0,last:CoupledSnapshot|undefined,start:number[]=[];
     const calmSteps=Math.round(HAND_BACK.calmSeconds/COUPLED_STEP);
@@ -126,7 +137,9 @@ export class RecoveryEnvironment {
           gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switchedAtSeconds=state.time;
         }
       }
-      return gait?gait.command(0,0,state):this.controller.act(state);
+      if(!gait)return this.controller.act(state);
+      const command=await gait.command(0,0,state);
+      return gaitResidual?this.addResidual(command,state,gaitResidual):command;
     },state=>{
       if(!start.length)start=state.root.position.slice(0,2);
       last=state;
