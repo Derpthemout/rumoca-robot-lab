@@ -66,9 +66,12 @@ export class RecoveryEnvironment {
   private readonly hold:number[];
   private readonly stiffness:number[];
 
-  /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance). */
-  constructor(readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[]){
-    this.stand=standingPose(profile);
+  private readonly attitude:'surface'|'level';
+  /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance).
+   * `stance` replaces the standing pose, e.g. a roadmap A5a slope stance placed with a level trunk; the torques must be its own. */
+  constructor(readonly sim:CoupledMicroduck,private readonly profile:RobotProfile,holdTorques:number[],stance?:{pose:number[];attitude:'surface'|'level'}){
+    this.stand=stance?.pose.slice()??standingPose(profile);
+    this.attitude=stance?.attitude??'surface';
     this.hold=holdTorques.slice();this.stiffness=sim.actuatorLimits().map(a=>a.stiffness);
     this.joint=name=>profile.joints.findIndex(j=>j.name===name);
     this.controller=new SupportedStanceController(profile,{start:this.stand,startTorques:holdTorques,target:this.stand,
@@ -296,7 +299,7 @@ export class RecoveryEnvironment {
     if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
     if(override&&!(Number.isFinite(override.speed)&&override.speed>=0&&Number.isFinite(override.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
     const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
-    let state=this.sim.resetStanding(this.stand,0);
+    let state=this.sim.resetStanding(this.stand,0,undefined,this.attitude);
     this.controller.reset();reset?.();
     let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
     for(step=1;step<=episodeSteps;step++){

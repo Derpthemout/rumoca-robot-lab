@@ -838,3 +838,38 @@ The maintainer confirmed Go1 on 2026-12-10. The thresholds below were declared i
 - These runs show only that Playground's policy runs in the lab's MuJoCo build on flat ground. They make no claim about Go1 hardware or about MJX parity.
 - The kinematic profile `public/robots/go1.json` is read from MuJoCo's compiled model (`go1ProfileFromModel`; a test checks it matches). The agreement check therefore confirms that Rumoca evaluates the same tree, not that the tree matches the physical robot.
 - There is no 3D rendering of Go1 in the lab yet, and no robot selector; that is E3.
+
+## Slope-compensated stance (roadmap A5a) — 2026-12-10
+
+The criteria were declared in the roadmap before the first slope-stance run (`tests/robot-slope-stance.test.ts`).
+
+**Method.**
+- `solveSlopeStance` (`src/robotics/slope-stance.ts`) takes the flat standing feet from Rumoca FK. It rotates them rigidly with the slope about their midpoint, keeping the trunk frame level, and solves both legs with the existing Rumoca pose IK.
+- If the zero offset does not converge, it searches trunk offsets: lateral in 5 mm steps over ±2 cm, with crouch of −5, 0 and +5 mm, then lateral in 1 mm steps around the best. It keeps the smallest residual.
+- `CoupledMicroduck.resetStanding(..., 'level')` places such a pose with the trunk level instead of tilted with the surface. `staticHoldTorques` and `RecoveryEnvironment` accept the same attitude and pose.
+- The support margin now measures "within 2.5 mm of the floor" along the terrain normal; points are still projected along gravity. On flat ground the arithmetic is unchanged.
+  - On step terrains this also fixes the margin when the robot starts on the raised slab, where it was previously null. No committed result recorded that margin.
+- Trigger and settle tests are unchanged. With a level planned trunk, tilt from vertical is tilt from the stance's own attitude.
+
+**Results.**
+
+| Terrain | Trunk offset | IK residual | Sole clearance at placement | Static margin (flat 10.73 mm) | No-push episode | Trigger | 10 s hold |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| slope up 5° | none | 0.004 mm, 0.01° | 1.0 / 1.0 mm | 10.58 mm | success, 0.08° | did not fire | no fall; final 0.10°, peak 0.68° |
+| slope down 5° | none | 0.010 mm, 0.02° | 1.0 / 1.0 mm | 10.76 mm | success, 0.08° | did not fire | no fall; final 0.10°, peak 0.17° |
+| slope side 5° | 9 mm toward the downhill side, raised 5 mm | 0.12 mm, 0.29° | 1.02 / 1.0 mm | 11.13 mm | success, 0.16° | did not fire | no fall; final 0.03°, peak 0.38° |
+
+Every declared criterion passed.
+- With the trunk tilted with the slope, facing uphill had a margin of −1.3 mm and fell. Levelling the trunk restores the flat margin to within 0.15 mm.
+- The side-slope offset is geometric: without ankle roll, each foot rolls 5° only through hip roll, which swings it about 1 cm sideways.
+
+**Flat unchanged.**
+- On flat ground `solveSlopeStance` returns the identical standing joint vector, and a level placement equals the default placement.
+- The full-mode terrain baseline (`docs/evidence/terrain/baseline-dev.json`) is reproduced exactly, with every row unchanged.
+- The fast suite and the Edge check pass.
+
+**Observed, not a criterion.** In the 10 s holds the root drifted 1.0–1.1 cm on each slope. Flat-ground drift over the same hold was not measured for comparison.
+
+**Runtime.** `npm run test:robot` now takes 300 s: the Go1 tests raised it to 255 s and this test adds about 45 s. That is over F2's 4-minute budget, so the next housekeeping step is to rebalance the suite under F2.
+
+**Next.** A5 can now declare per-terrain criteria using this stance on slopes. Steps still need nearer edges or edge-directed pushes, declared before the held-out run.

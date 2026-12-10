@@ -47,8 +47,8 @@ validation notes before that run.
 | A3 | **Return to start.** Done 2026-12-10 (held-out max drift 2.88 cm). After hand-back, walk back to the pre-push position with the existing route follower. | Held-out final drift ≤ 3 cm (now up to 18 cm). No falls, and the episode ends under stance control. |
 | A4 | **Model variation.** Done 2026-12-09 with A4a (hand-back 640/640 across the frozen variants). Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |
 | A4a | **Load-robust hand-back stance.** Done 2026-12-09 (stiffer ankle pitch balance after hand-back). Keep the post-stepping stance upright when load or stiffness differs from nominal. | Rerun A4's frozen set unchanged: stepping plus hand-back ≥ 90%, no limit violations, nominal results unchanged. |
-| A5 | **Non-flat ground.** Terrain groundwork and a development baseline landed 2026-12-10; open, waiting on A5a. Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
-| A5a | **Slope-compensated stance.** Solve a standing pose with Rumoca kinematics that keeps both feet flat on a declared slope with the trunk upright. Measure the trigger and settle tests relative to that stance. | On ±5° and 5° side slopes, the robot stands with no push, and the static margin is within 2 mm of flat. Flat results are unchanged. |
+| A5 | **Non-flat ground.** Terrain groundwork and a development baseline landed 2026-12-10; A5a (slope stance) is done, so A5 needs its per-terrain criteria next. Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
+| A5a | **Slope-compensated stance.** Done 2026-12-10 (margins 10.58, 10.76 and 11.13 mm against 10.73 mm flat). Solve a standing pose with Rumoca kinematics that keeps both feet flat on a declared slope with the trunk upright. Measure the trigger and settle tests relative to that stance. | On ±5° and 5° side slopes, the robot stands with no push, and the static margin is within 2 mm of flat. Flat results are unchanged. |
 
 ### B. Perception and mapping
 
@@ -81,6 +81,18 @@ validation notes before that run.
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E3 | **Robot selector in the lab.** | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**A5a thresholds (declared 2026-12-10, before any slope-stance run).** Terrains: `slope-up-5`, `slope-down-5` and `slope-side-5`.
+
+- *Target:* the flat standing feet, rotated rigidly with the slope about their midpoint, with the trunk upright (planned root orientation level). The trunk may shift laterally and crouch to make the legs reach, since Microduck has no ankle roll.
+- *Pose:* Rumoca IK converges for both feet (1 mm, 1°). Placed in MuJoCo with the trunk upright, both soles are within 3 mm of the surface.
+- *Margin:* the static centre-of-mass margin is measured with support vertices within 2.5 mm of the terrain surface, projected along gravity. At placement it is within 2 mm of flat's margin.
+- *Standing:* under the stance controller, with the slope pose as target and its own static hold torques:
+  - the no-push contract episode (2.4 s) succeeds;
+  - the stepping trigger does not fire in the no-push stepping episode;
+  - a 10 s hold ends without a fall and with tilt under 5°.
+- *Reference:* trigger and settle tests are measured against the stance's planned trunk attitude, which is level on every terrain.
+- *Flat:* the flat standing pose is the unchanged joint vector. The fast suite passes, and the flat row of the terrain baseline is identical.
 
 **E2 thresholds (declared 2026-12-10, before any Go1 run).** Go1 runs on Playground's flat feet-only scene. Tilt is the angle between the trunk's up axis and vertical. Height is the root height. All runs start from the `home` keyframe pose placed 1 mm above the floor.
 

@@ -203,18 +203,27 @@ export class CoupledMicroduck {
     return this.snapshot();
   }
 
-  /** Place the lowest sole vertex just above the floor at the start of a standing trial. */
-  resetStanding(q: number[], roll: number, placement?: StandingPlacement) {
+  /**
+   * Place the lowest sole vertex just above the floor at the start of a standing trial. On a slope the default
+   * attitude tilts the whole robot with the surface (feet flat, trunk tilted); `'level'` keeps the trunk level,
+   * for joint poses solved to put the feet flat on the slope (roadmap A5a).
+   */
+  resetStanding(q: number[], roll: number, placement?: StandingPlacement, attitude: 'surface' | 'level' = 'surface') {
     validatePose(this.profile, q);
     if (!Number.isFinite(roll) || Math.abs(roll) > Math.PI / 3) throw Error('Use an initial roll within ±60°.');
     if (placement && ![placement.x, placement.y, placement.yaw].every(Number.isFinite)) throw Error('Invalid standing placement');
-    this.initialize(0, roll, q, placement);
+    this.initialize(0, roll, q, placement, attitude);
     const {model, data, engine} = this;
     const lowest = Math.min(...this.soles.map(sole => this.soleClearance(sole)));
     if (!Number.isFinite(lowest)) throw Error('Sole geometry has no vertices');
     data.qpos[this.rootPosition + 2] += (.001 - lowest) / groundNormal(this.terrain)[2];
     engine.mj_forward(model, data);
     return this.snapshot();
+  }
+
+  /** Each sole's lowest vertex distance above the terrain surface, along its normal (left, right). */
+  soleClearances(): [number, number] {
+    return [this.soleClearance(this.soles[0]), this.soleClearance(this.soles[1])];
   }
 
   /** Smallest distance of a sole vertex above the terrain surface; both soles must start on one level. */
@@ -296,7 +305,7 @@ export class CoupledMicroduck {
    * placement for `seconds`, and read the joint torques. The published gains are always restored.
    * Use on a preview instance only: this resets its state.
    */
-  staticHoldTorques(q: number[], seconds = 1) {
+  staticHoldTorques(q: number[], seconds = 1, attitude: 'surface' | 'level' = 'surface') {
     const {model} = this;
     const saved = {gain: model.actuator_gainprm.slice(), bias: model.actuator_biasprm.slice(), range: model.actuator_forcerange.slice()};
     try {
@@ -308,7 +317,7 @@ export class CoupledMicroduck {
         model.actuator_forcerange[2 * a] = -20;
         model.actuator_forcerange[2 * a + 1] = 20;
       }
-      let state = this.resetStanding(q, 0);
+      let state = this.resetStanding(q, 0, undefined, attitude);
       for (let i = 0; i < Math.round(seconds / COUPLED_STEP); i++) {
         this.setCommand(q);
         state = this.step();
@@ -359,19 +368,23 @@ export class CoupledMicroduck {
   /**
    * Whole-robot centre of mass and its signed distance to the convex hull of sole vertices within
    * 2.5 mm of the floor (positive inside). A static pose is balanced only with a positive margin.
+   * On other terrain, "within 2.5 mm" is measured along the surface normal; points and the centre of mass are
+   * projected along gravity either way.
    */
   private supportMargin() {
     const {model, data} = this;
     const body = model.jnt_bodyid[this.rootJoint];
     const com: [number, number] = [data.subtree_com[3 * body], data.subtree_com[3 * body + 1]];
     const points: [number, number][] = [];
+    const flat = this.terrain.kind === 'flat', n = groundNormal(this.terrain);
     for (const sole of this.soles) {
       const mesh = model.geom_dataid[sole], first = model.mesh_vertadr[mesh], end = first + model.mesh_vertnum[mesh];
       const r = read(data.geom_xmat, sole * 9, 9), p = read(data.geom_xpos, sole * 3, 3);
       for (let i = first; i < end; i++) {
         const v = model.mesh_vert.subarray(3 * i, 3 * i + 3);
         const z = p[2] + r[6] * v[0] + r[7] * v[1] + r[8] * v[2];
-        if (z <= .0025) points.push([p[0] + r[0] * v[0] + r[1] * v[1] + r[2] * v[2], p[1] + r[3] * v[0] + r[4] * v[1] + r[5] * v[2]]);
+        const x = p[0] + r[0] * v[0] + r[1] * v[1] + r[2] * v[2], y = p[1] + r[3] * v[0] + r[4] * v[1] + r[5] * v[2];
+        if ((flat ? z : n[0] * x + n[1] * y + n[2] * (z - (this.terrain.kind === 'slope' ? 0 : groundHeight(this.terrain, x, y)))) <= .0025) points.push([x, y]);
       }
     }
     const hull = convexHull(points);
@@ -384,7 +397,7 @@ export class CoupledMicroduck {
     return {centreOfMass: com, supportMarginMetres: margin};
   }
 
-  private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement) {
+  private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement, attitude: 'surface' | 'level' = 'surface') {
     const {data, model, engine} = this;
     engine.mj_resetData(model, data);
     this.obstacleActive=false;
@@ -399,7 +412,8 @@ export class CoupledMicroduck {
     const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2);
     const cr = Math.cos(roll / 2), sr = Math.sin(roll / 2);
     // On a slope the robot starts with its feet flat on the surface: the floor rotation applied to the yaw-roll start.
-    data.qpos.set(multiplyQuaternion(slopeQuaternion(this.terrain), [cy * cr, cy * sr, sy * sr, sy * cr]), this.rootPosition + 3);
+    const start: [number, number, number, number] = [cy * cr, cy * sr, sy * sr, sy * cr];
+    data.qpos.set(attitude === 'level' ? start : multiplyQuaternion(slopeQuaternion(this.terrain), start), this.rootPosition + 3);
     this.joints.forEach((joint, i) => { data.qpos[joint.position] = q[i]; });
     this.setCommand(q);
     engine.mj_forward(model, data);
