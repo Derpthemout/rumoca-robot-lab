@@ -77,7 +77,7 @@ validation notes before that run.
 
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
-| E1 | **Second-robot decision record.** Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
+| E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md): Unitree Go1 with the Playground ONNX joystick policy is recommended, pending confirmation. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. |
 | E3 | **Robot selector in the lab.** | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
 

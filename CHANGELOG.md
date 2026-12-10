@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Recorded the second-robot decision (roadmap E1) in `docs/plans/second-robot-decision.md`. It compares Spot, Go1, Go2, ANYmal C and Barkour vB on licence, assets and controllers. The record recommends the Unitree Go1, the only candidate with a ready ONNX joystick policy, using the Playground policy (Apache-2.0) with the Menagerie model (BSD-3-Clause). It pins every file by hash. E2 waits for the maintainer to confirm the choice.
+
 - Added return to start after stepping recovery (roadmap A3). After the gait recovers from a push, the robot walks back to its pre-push position, estimated by LiDAR odometry, with the route follower and then hands back to stance. On the 100 held-out push seeds, final drift is at most 2.88 cm (median 0.49 cm), down from up to 18.4 cm with plain hand-back. There were no falls, and every episode ends under stance control.
 
 - Added multi-goal missions (roadmap C3). A replay-route navigation trial can take one or two further goals. Each leg is planned on the live observed map, with the same clearance checks, once the previous leg holds. A leg that cannot be planned ends the mission as `leg-blocked`, naming the leg and the reason. Two declared three-goal missions completed with every leg within 2.7 cm of its goal, and missions with a goal inside a block stopped at the named leg.
