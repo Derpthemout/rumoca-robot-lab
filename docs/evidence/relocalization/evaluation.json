@@ -1,0 +1,1424 @@
+{
+ "format": "microduck-relocalization-evaluation",
+ "version": 1,
+ "settings": {
+  "fieldResolutionMetres": 0.005,
+  "fieldCutoffMetres": 0.1,
+  "searchStepMetres": 0.05,
+  "searchYawSteps": 36,
+  "refineCandidates": 6,
+  "distinctMetres": 0.15,
+  "distinctRadians": 0.2617993877991494,
+  "inlierMetres": 0.03,
+  "minInlierFraction": 0.7,
+  "maxRmseMetres": 0.015,
+  "minSpread": 0.005,
+  "basinOffsetMetres": 0.04,
+  "basinOffsetRadians": 0.06981317007977318,
+  "basinAgreementMetres": 0.015,
+  "basinAgreementRadians": 0.017453292519943295,
+  "basinRatio": 1.5,
+  "minRivalRatio": 3,
+  "attemptScans": 10
+ },
+ "lossPoints": {
+  "seedBase": 3000000,
+  "count": 30,
+  "minMappedScans": 40,
+  "gapScans": [
+   10,
+   30
+  ],
+  "minRemainingScans": 15
+ },
+ "acceptance": {
+  "maxErrorMetres": 0.05,
+  "maxErrorRadians": 0.08726646259971647,
+  "withinSeconds": 1,
+  "minSuccessRate": 0.85,
+  "mirrorTraps": 6
+ },
+ "summary": {
+  "lossPoints": 60,
+  "relocalized": 57,
+  "wrongPoses": 0,
+  "withinDeclared": 57,
+  "successRate": 0.95,
+  "trackingLost": 3,
+  "maxErrorMetres": 0.004158323319257775,
+  "maxErrorRadians": 0.007431476145088656,
+  "latestSecondsAfterReturn": 0.09999999999994458,
+  "resumedToEnd": 57,
+  "mirrorTraps": 12,
+  "mirrorRelocalized": 0,
+  "maxSecondsPerAttempt": 0.14323419999999168,
+  "maxBuildSeconds": 0.19517900000000374
+ },
+ "runs": [
+  {
+   "name": "wide-loop",
+   "cases": [
+    {
+     "seed": 3000000,
+     "lostAt": 125,
+     "gap": 22,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0005884052200450966,
+      "radians": 0.003660758086696525
+     },
+     "resumedFinalError": {
+      "metres": 0.011585492431244055,
+      "radians": 0.01926021762680561
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07078849999999966,
+     "buildSeconds": 0.03936200000000008
+    },
+    {
+     "seed": 3000001,
+     "lostAt": 225,
+     "gap": 14,
+     "keyframes": 24,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0023163900235595113,
+      "radians": 0.004185838341225101
+     },
+     "resumedFinalError": {
+      "metres": 0.0027138517688390035,
+      "radians": 0.010109689309206492
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.08732830000000012,
+     "buildSeconds": 0.09319889999999942
+    },
+    {
+     "seed": 3000002,
+     "lostAt": 92,
+     "gap": 13,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0033097096464094564,
+      "radians": 0.001110480896116428
+     },
+     "resumedFinalError": {
+      "metres": 0.03223445964365928,
+      "radians": 0.047770102752518605
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06125179999999909,
+     "buildSeconds": 0.03110570000000007
+    },
+    {
+     "seed": 3000003,
+     "lostAt": 82,
+     "gap": 24,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0018608088675669736,
+      "radians": 0.0006813798895448642
+     },
+     "resumedFinalError": {
+      "metres": 0.030235027440490985,
+      "radians": 0.04649172662521142
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.0506929999999993,
+     "buildSeconds": 0.02388889999999992
+    },
+    {
+     "seed": 3000004,
+     "lostAt": 197,
+     "gap": 13,
+     "keyframes": 21,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0023830701845944276,
+      "radians": 0.006517238119437607
+     },
+     "resumedFinalError": {
+      "metres": 0.0035403818163313038,
+      "radians": 0.013167752990330288
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.10972229999999945,
+     "buildSeconds": 0.10753470000000016
+    },
+    {
+     "seed": 3000005,
+     "lostAt": 124,
+     "gap": 29,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0017521972572800558,
+      "radians": 0.0011487612321352536
+     },
+     "resumedFinalError": {
+      "metres": 0.005126592340110451,
+      "radians": 0.013197886080564658
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.0646875,
+     "buildSeconds": 0.0399961000000003
+    },
+    {
+     "seed": 3000006,
+     "lostAt": 142,
+     "gap": 14,
+     "keyframes": 16,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002057172262294669,
+      "radians": 0.007053791951944888
+     },
+     "resumedFinalError": {
+      "metres": 0.011194467463425142,
+      "radians": 0.019072372450801747
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.0700760999999984,
+     "buildSeconds": 0.07598500000000058
+    },
+    {
+     "seed": 3000007,
+     "lostAt": 195,
+     "gap": 27,
+     "keyframes": 21,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0018757522402751128,
+      "radians": 0.004489214019452569
+     },
+     "resumedFinalError": {
+      "metres": 0.002051251643622636,
+      "radians": 0.010751345131820023
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.13610250000000088,
+     "buildSeconds": 0.09715970000000015
+    },
+    {
+     "seed": 3000008,
+     "lostAt": 225,
+     "gap": 17,
+     "keyframes": 24,
+     "status": "relocalized",
+     "attempts": 2,
+     "secondsAfterReturn": 0.09999999999994458,
+     "error": {
+      "metres": 0.002181314206127515,
+      "radians": 0.00421791550701911
+     },
+     "resumedFinalError": {
+      "metres": 0.0021920695845740958,
+      "radians": 0.010004699575072077
+     },
+     "resumeLoss": null,
+     "reasons": [
+      "The map match is not stable around the pose"
+     ],
+     "secondsPerAttempt": 0.0799448999999986,
+     "buildSeconds": 0.0645661
+    },
+    {
+     "seed": 3000009,
+     "lostAt": 48,
+     "gap": 19,
+     "keyframes": 5,
+     "status": "tracking-lost",
+     "attempts": 10,
+     "secondsAfterReturn": null,
+     "error": null,
+     "resumedFinalError": null,
+     "resumeLoss": null,
+     "reasons": [
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well"
+     ],
+     "secondsPerAttempt": 0.051895599999999834,
+     "buildSeconds": 0.014859999999996943
+    },
+    {
+     "seed": 3000010,
+     "lostAt": 224,
+     "gap": 11,
+     "keyframes": 24,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001065649849406298,
+      "radians": 0.000671839117110551
+     },
+     "resumedFinalError": {
+      "metres": 0.00022878092770674453,
+      "radians": 0.006692432362069747
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.08465819999999803,
+     "buildSeconds": 0.06768890000000101
+    },
+    {
+     "seed": 3000011,
+     "lostAt": 56,
+     "gap": 16,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0038801468887575226,
+      "radians": 0.006001103205629076
+     },
+     "resumedFinalError": {
+      "metres": 0.04028257870627893,
+      "radians": 0.058001663064606995
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07955000000000291,
+     "buildSeconds": 0.02291990000000078
+    },
+    {
+     "seed": 3000012,
+     "lostAt": 67,
+     "gap": 27,
+     "keyframes": 7,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0028164958463345133,
+      "radians": 0.0043578235788532815
+     },
+     "resumedFinalError": {
+      "metres": 0.03370634700549343,
+      "radians": 0.054757303584331646
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06710349999999744,
+     "buildSeconds": 0.02415289999999368
+    },
+    {
+     "seed": 3000013,
+     "lostAt": 186,
+     "gap": 12,
+     "keyframes": 20,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002810218212525239,
+      "radians": 0.0001109474173939251
+     },
+     "resumedFinalError": {
+      "metres": 0.0027149800919569027,
+      "radians": 0.007248979950541052
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06877610000000277,
+     "buildSeconds": 0.055172300000005635
+    },
+    {
+     "seed": 3000014,
+     "lostAt": 94,
+     "gap": 14,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0024303445821274895,
+      "radians": 0.0003935321743959719
+     },
+     "resumedFinalError": {
+      "metres": 0.03007469514182917,
+      "radians": 0.04500404406839234
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06116979999999603,
+     "buildSeconds": 0.03098960000000079
+    },
+    {
+     "seed": 3000015,
+     "lostAt": 137,
+     "gap": 22,
+     "keyframes": 16,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0033849836231106263,
+      "radians": 0.0038458138051562503
+     },
+     "resumedFinalError": {
+      "metres": 0.00564993728651799,
+      "radians": 0.015834757968773004
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06962900000000082,
+     "buildSeconds": 0.04726510000000417
+    },
+    {
+     "seed": 3000016,
+     "lostAt": 75,
+     "gap": 19,
+     "keyframes": 8,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002638096343104936,
+      "radians": 0.000005499551132936986
+     },
+     "resumedFinalError": {
+      "metres": 0.029723290593179682,
+      "radians": 0.05039398045434609
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04616109999999753,
+     "buildSeconds": 0.026188900000001014
+    },
+    {
+     "seed": 3000017,
+     "lostAt": 51,
+     "gap": 27,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.003564285502752047,
+      "radians": 0.002763239067868462
+     },
+     "resumedFinalError": {
+      "metres": 0.03334231273320681,
+      "radians": 0.04869929695016608
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.0644742999999944,
+     "buildSeconds": 0.03123189999999886
+    },
+    {
+     "seed": 3000018,
+     "lostAt": 146,
+     "gap": 25,
+     "keyframes": 16,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002107747518611095,
+      "radians": 0.004974438480267017
+     },
+     "resumedFinalError": {
+      "metres": 0.006919607682727114,
+      "radians": 0.014512984040814138
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06001529999999911,
+     "buildSeconds": 0.04325620000000344
+    },
+    {
+     "seed": 3000019,
+     "lostAt": 83,
+     "gap": 30,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0009167448759634839,
+      "radians": 0.002076107773474778
+     },
+     "resumedFinalError": {
+      "metres": 0.022426550244501523,
+      "radians": 0.037300599130816424
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.05254660000000149,
+     "buildSeconds": 0.024503199999999198
+    },
+    {
+     "seed": 3000020,
+     "lostAt": 40,
+     "gap": 28,
+     "keyframes": 5,
+     "status": "tracking-lost",
+     "attempts": 10,
+     "secondsAfterReturn": null,
+     "error": null,
+     "resumedFinalError": null,
+     "resumeLoss": null,
+     "reasons": [
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well"
+     ],
+     "secondsPerAttempt": 0.0467448000000004,
+     "buildSeconds": 0.015395999999993365
+    },
+    {
+     "seed": 3000021,
+     "lostAt": 172,
+     "gap": 19,
+     "keyframes": 19,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0007633374740927172,
+      "radians": 0.0009197182871703014
+     },
+     "resumedFinalError": {
+      "metres": 0.0016688731340532338,
+      "radians": 0.008531582597338062
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07755800000000454,
+     "buildSeconds": 0.06337369999999647
+    },
+    {
+     "seed": 3000022,
+     "lostAt": 134,
+     "gap": 14,
+     "keyframes": 15,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0032372457953599716,
+      "radians": 0.0009615931899289442
+     },
+     "resumedFinalError": {
+      "metres": 0.004933762036670812,
+      "radians": 0.015208314135645724
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.09704299999999057,
+     "buildSeconds": 0.061087299999999234
+    },
+    {
+     "seed": 3000023,
+     "lostAt": 212,
+     "gap": 10,
+     "keyframes": 23,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002617476776940144,
+      "radians": 0.006670875584445568
+     },
+     "resumedFinalError": {
+      "metres": 0.0023919827538592692,
+      "radians": 0.012933006696813
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.14323419999999168,
+     "buildSeconds": 0.1028286999999982
+    },
+    {
+     "seed": 3000024,
+     "lostAt": 45,
+     "gap": 29,
+     "keyframes": 5,
+     "status": "tracking-lost",
+     "attempts": 10,
+     "secondsAfterReturn": null,
+     "error": null,
+     "resumedFinalError": null,
+     "resumeLoss": null,
+     "reasons": [
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well",
+      "Ambiguous: a distinct pose explains the scan nearly as well"
+     ],
+     "secondsPerAttempt": 0.054019800000009124,
+     "buildSeconds": 0.022302100000000793
+    },
+    {
+     "seed": 3000025,
+     "lostAt": 158,
+     "gap": 13,
+     "keyframes": 18,
+     "status": "relocalized",
+     "attempts": 2,
+     "secondsAfterReturn": 0.09999999999994458,
+     "error": {
+      "metres": 0.004158323319257775,
+      "radians": 0.0018657670136139613
+     },
+     "resumedFinalError": {
+      "metres": 0.004046418357331349,
+      "radians": 0.01091935059214405
+     },
+     "resumeLoss": null,
+     "reasons": [
+      "The map match is not stable around the pose"
+     ],
+     "secondsPerAttempt": 0.07202379999999539,
+     "buildSeconds": 0.05666079999999783
+    },
+    {
+     "seed": 3000026,
+     "lostAt": 203,
+     "gap": 17,
+     "keyframes": 22,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0018495815771710719,
+      "radians": 0.0016506498463040309
+     },
+     "resumedFinalError": {
+      "metres": 0.0005197102545301724,
+      "radians": 0.008009603435343083
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.1321735000000044,
+     "buildSeconds": 0.19517900000000374
+    },
+    {
+     "seed": 3000027,
+     "lostAt": 117,
+     "gap": 19,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0036617623163086475,
+      "radians": 0.006475646116179235
+     },
+     "resumedFinalError": {
+      "metres": 0.013718611702852086,
+      "radians": 0.02570003414688659
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.09759229999998933,
+     "buildSeconds": 0.11488900000001012
+    },
+    {
+     "seed": 3000028,
+     "lostAt": 127,
+     "gap": 22,
+     "keyframes": 15,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002388740643118004,
+      "radians": 0.0006255758662243593
+     },
+     "resumedFinalError": {
+      "metres": 0.0033453037126575397,
+      "radians": 0.012629203220591495
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06301499999999942,
+     "buildSeconds": 0.05149210000000312
+    },
+    {
+     "seed": 3000029,
+     "lostAt": 172,
+     "gap": 11,
+     "keyframes": 19,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.003368487024143597,
+      "radians": 0.001351510895815533
+     },
+     "resumedFinalError": {
+      "metres": 0.0023660123832529305,
+      "radians": 0.009494499471314885
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.08096989999999642,
+     "buildSeconds": 0.05662159999999858
+    }
+   ],
+   "traps": [
+    {
+     "lostAt": 133,
+     "gap": 19,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 200,
+     "gap": 21,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 76,
+     "gap": 10,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 123,
+     "gap": 25,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 210,
+     "gap": 13,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 230,
+     "gap": 13,
+     "status": "tracking-lost",
+     "error": null
+    }
+   ]
+  },
+  {
+   "name": "tight-loop",
+   "cases": [
+    {
+     "seed": 3000000,
+     "lostAt": 67,
+     "gap": 22,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0025691003753860217,
+      "radians": 0.00024086617978502645
+     },
+     "resumedFinalError": {
+      "metres": 0.003333130822799506,
+      "radians": 0.004243502059090965
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.053308399999994434,
+     "buildSeconds": 0.03923160000001372
+    },
+    {
+     "seed": 3000001,
+     "lostAt": 100,
+     "gap": 14,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0022164267875839044,
+      "radians": 0.0016823128487208903
+     },
+     "resumedFinalError": {
+      "metres": 0.001938118321024637,
+      "radians": 0.00009393542961367435
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07281790000000911,
+     "buildSeconds": 0.06605929999999352
+    },
+    {
+     "seed": 3000002,
+     "lostAt": 57,
+     "gap": 13,
+     "keyframes": 8,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.000910219398849816,
+      "radians": 0.002386000897379947
+     },
+     "resumedFinalError": {
+      "metres": 0.00087468456471058,
+      "radians": 0.004438686803618164
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04622840000000724,
+     "buildSeconds": 0.02353870000000461
+    },
+    {
+     "seed": 3000003,
+     "lostAt": 53,
+     "gap": 24,
+     "keyframes": 7,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0009477903385981142,
+      "radians": 0.0003750383307044025
+     },
+     "resumedFinalError": {
+      "metres": 0.0011391807375520592,
+      "radians": 0.00651318295293743
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.052850699999995414,
+     "buildSeconds": 0.029258199999996577
+    },
+    {
+     "seed": 3000004,
+     "lostAt": 91,
+     "gap": 13,
+     "keyframes": 12,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001540198198405647,
+      "radians": 0.00528221749244695
+     },
+     "resumedFinalError": {
+      "metres": 0.0016752053313886061,
+      "radians": 0.00796773730848159
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07432899999999791,
+     "buildSeconds": 0.04930470000000787
+    },
+    {
+     "seed": 3000005,
+     "lostAt": 67,
+     "gap": 29,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0017084861982563375,
+      "radians": 0.0022972424685669957
+     },
+     "resumedFinalError": {
+      "metres": 0.0008402902410070809,
+      "radians": 0.005797054213815114
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.08964119999999821,
+     "buildSeconds": 0.05156509999999253
+    },
+    {
+     "seed": 3000006,
+     "lostAt": 73,
+     "gap": 14,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0012373479052490775,
+      "radians": 0.0022926133467042753
+     },
+     "resumedFinalError": {
+      "metres": 0.0029614544423525453,
+      "radians": 0.006666814836114393
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.054748900000005964,
+     "buildSeconds": 0.04811479999999574
+    },
+    {
+     "seed": 3000007,
+     "lostAt": 90,
+     "gap": 27,
+     "keyframes": 12,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0014409491686169268,
+      "radians": 0.00290654333436624
+     },
+     "resumedFinalError": {
+      "metres": 0.0007082025906133793,
+      "radians": 0.004570131216008688
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.047744600000005445,
+     "buildSeconds": 0.03441849999999977
+    },
+    {
+     "seed": 3000008,
+     "lostAt": 100,
+     "gap": 17,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0013968441050688566,
+      "radians": 0.0018157125518698523
+     },
+     "resumedFinalError": {
+      "metres": 0.0012079425985545092,
+      "radians": 0.003479300433512155
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.048453700000012756,
+     "buildSeconds": 0.03676319999998668
+    },
+    {
+     "seed": 3000009,
+     "lostAt": 42,
+     "gap": 19,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001943649816484132,
+      "radians": 0.0000608543937388184
+     },
+     "resumedFinalError": {
+      "metres": 0.00374041392328793,
+      "radians": 0.007908108423135185
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.03702640000000247,
+     "buildSeconds": 0.01656549999999697
+    },
+    {
+     "seed": 3000010,
+     "lostAt": 100,
+     "gap": 11,
+     "keyframes": 14,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002081381683680854,
+      "radians": 0.004719319749691309
+     },
+     "resumedFinalError": {
+      "metres": 0.0014285936296966964,
+      "radians": 0.006652211870524366
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.049279600000008944,
+     "buildSeconds": 0.041180000000022116
+    },
+    {
+     "seed": 3000011,
+     "lostAt": 45,
+     "gap": 16,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001943649816484132,
+      "radians": 0.0000608543937388184
+     },
+     "resumedFinalError": {
+      "metres": 0.00374041392328793,
+      "radians": 0.007908108423135185
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.03733030000000144,
+     "buildSeconds": 0.023440000000002327
+    },
+    {
+     "seed": 3000012,
+     "lostAt": 48,
+     "gap": 27,
+     "keyframes": 7,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.000907355723951555,
+      "radians": 0.0015124579245093803
+     },
+     "resumedFinalError": {
+      "metres": 0.001724656017072322,
+      "radians": 0.004558561305595969
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04778159999998752,
+     "buildSeconds": 0.023301299999991896
+    },
+    {
+     "seed": 3000013,
+     "lostAt": 87,
+     "gap": 12,
+     "keyframes": 12,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0020638194442053615,
+      "radians": 0.006794229119963857
+     },
+     "resumedFinalError": {
+      "metres": 0.002101090235426753,
+      "radians": 0.009755076740286571
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.061116299999994225,
+     "buildSeconds": 0.03789319999999134
+    },
+    {
+     "seed": 3000014,
+     "lostAt": 57,
+     "gap": 14,
+     "keyframes": 8,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002622197795146637,
+      "radians": 0.0004664565729632919
+     },
+     "resumedFinalError": {
+      "metres": 0.0033548044523085984,
+      "radians": 0.007107114700369142
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04005810000002384,
+     "buildSeconds": 0.023820799999986774
+    },
+    {
+     "seed": 3000015,
+     "lostAt": 71,
+     "gap": 22,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0012245812308346528,
+      "radians": 0.0007363499250940819
+     },
+     "resumedFinalError": {
+      "metres": 0.0011142786659733047,
+      "radians": 0.004748240199927908
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07736410000000615,
+     "buildSeconds": 0.02964639999999781
+    },
+    {
+     "seed": 3000016,
+     "lostAt": 51,
+     "gap": 19,
+     "keyframes": 7,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0007015847269341017,
+      "radians": 0.0034768316798756693
+     },
+     "resumedFinalError": {
+      "metres": 0.0009337842292302358,
+      "radians": 0.003347856021122443
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04531750000000466,
+     "buildSeconds": 0.02554769999999553
+    },
+    {
+     "seed": 3000017,
+     "lostAt": 43,
+     "gap": 27,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0021218549025458625,
+      "radians": 0.007431476145088656
+     },
+     "resumedFinalError": {
+      "metres": 0.0036215907078928364,
+      "radians": 0.014256163846087654
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.046851699999999254,
+     "buildSeconds": 0.016174699999974108
+    },
+    {
+     "seed": 3000018,
+     "lostAt": 74,
+     "gap": 25,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0026461079867617,
+      "radians": 0.0008415863575110815
+     },
+     "resumedFinalError": {
+      "metres": 0.0026680790861313263,
+      "radians": 0.002119261262811735
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06061740000001737,
+     "buildSeconds": 0.028166900000011083
+    },
+    {
+     "seed": 3000019,
+     "lostAt": 54,
+     "gap": 30,
+     "keyframes": 7,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0009358463213119102,
+      "radians": 0.0003874424514314079
+     },
+     "resumedFinalError": {
+      "metres": 0.0018314819086916207,
+      "radians": 0.004593246548486293
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04682869999998365,
+     "buildSeconds": 0.01982620000001043
+    },
+    {
+     "seed": 3000020,
+     "lostAt": 40,
+     "gap": 28,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0012612451786533437,
+      "radians": 0.006820664704790591
+     },
+     "resumedFinalError": {
+      "metres": 0.002210080237577202,
+      "radians": 0.00046229748382689074
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04000469999999041,
+     "buildSeconds": 0.017023400000005493
+    },
+    {
+     "seed": 3000021,
+     "lostAt": 83,
+     "gap": 19,
+     "keyframes": 11,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0006153841272074909,
+      "radians": 0.0011085893861779716
+     },
+     "resumedFinalError": {
+      "metres": 0.0002510564635943048,
+      "radians": 0.003934495574652044
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.06740390000000479,
+     "buildSeconds": 0.04023410000000149
+    },
+    {
+     "seed": 3000022,
+     "lostAt": 70,
+     "gap": 14,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001049507547393909,
+      "radians": 0.0017942191135613683
+     },
+     "resumedFinalError": {
+      "metres": 0.0008636391485036795,
+      "radians": 0.006774908113479126
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.07206549999999698,
+     "buildSeconds": 0.04156919999999809
+    },
+    {
+     "seed": 3000023,
+     "lostAt": 96,
+     "gap": 10,
+     "keyframes": 13,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0016702427056653018,
+      "radians": 0.0011466092058243227
+     },
+     "resumedFinalError": {
+      "metres": 0.0021789657151369034,
+      "radians": 0.0036433507831343803
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.09548950000002515,
+     "buildSeconds": 0.08067370000001392
+    },
+    {
+     "seed": 3000024,
+     "lostAt": 41,
+     "gap": 29,
+     "keyframes": 6,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0021218549025458625,
+      "radians": 0.007431476145088656
+     },
+     "resumedFinalError": {
+      "metres": 0.0036215907078928364,
+      "radians": 0.014256163846087654
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04820320000001811,
+     "buildSeconds": 0.02649059999999008
+    },
+    {
+     "seed": 3000025,
+     "lostAt": 78,
+     "gap": 13,
+     "keyframes": 10,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.002174951477870393,
+      "radians": 0.006592599551119793
+     },
+     "resumedFinalError": {
+      "metres": 0.0013610575332073333,
+      "radians": 0.010483505227971453
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04786629999999423,
+     "buildSeconds": 0.025823399999993852
+    },
+    {
+     "seed": 3000026,
+     "lostAt": 93,
+     "gap": 17,
+     "keyframes": 13,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0014233683099162042,
+      "radians": 0.0021374764414203717
+     },
+     "resumedFinalError": {
+      "metres": 0.0006321537894916021,
+      "radians": 0.0042467205313805045
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.051884799999999814,
+     "buildSeconds": 0.03600069999997504
+    },
+    {
+     "seed": 3000027,
+     "lostAt": 65,
+     "gap": 19,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001049507547393909,
+      "radians": 0.0017942191135613683
+     },
+     "resumedFinalError": {
+      "metres": 0.0008636391485036795,
+      "radians": 0.006774908113479126
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.04373790000000736,
+     "buildSeconds": 0.032674599999998465
+    },
+    {
+     "seed": 3000028,
+     "lostAt": 68,
+     "gap": 22,
+     "keyframes": 9,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.001356397340191116,
+      "radians": 0.00018053599147371813
+     },
+     "resumedFinalError": {
+      "metres": 0.001563044052040992,
+      "radians": 0.004279783278682954
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.05804370000000927,
+     "buildSeconds": 0.040656099999992874
+    },
+    {
+     "seed": 3000029,
+     "lostAt": 83,
+     "gap": 11,
+     "keyframes": 11,
+     "status": "relocalized",
+     "attempts": 1,
+     "secondsAfterReturn": 0,
+     "error": {
+      "metres": 0.0020927384678426737,
+      "radians": 0.005230641531726477
+     },
+     "resumedFinalError": {
+      "metres": 0.0026615671581531586,
+      "radians": 0.008892765221067786
+     },
+     "resumeLoss": null,
+     "reasons": [],
+     "secondsPerAttempt": 0.049460499999986494,
+     "buildSeconds": 0.036308199999999485
+    }
+   ],
+   "traps": [
+    {
+     "lostAt": 70,
+     "gap": 19,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 92,
+     "gap": 21,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 51,
+     "gap": 10,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 67,
+     "gap": 25,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 95,
+     "gap": 13,
+     "status": "tracking-lost",
+     "error": null
+    },
+    {
+     "lostAt": 102,
+     "gap": 13,
+     "status": "tracking-lost",
+     "error": null
+    }
+   ]
+  }
+ ]
+}

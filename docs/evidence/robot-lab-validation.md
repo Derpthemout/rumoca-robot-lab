@@ -574,3 +574,50 @@ Truth poses are used only to score closures and errors.
   - Each scan of this small room sees most of it, so revisits are easy to recognise. Larger or repetitive spaces are untested. The false-closure checks have not faced deliberate perceptual aliasing.
   - Scans are noise-free unless stressed, and drift on these walks is a few centimetres.
   - Closure runs after the replay, as a batch. The lab's replay panel and navigation still use the odometry-only map.
+
+## Relocalization from the stored map (roadmap B2) — 2026-12-09
+
+Acceptance, declared before the frozen loss points were run (development used seeds 7,000,000 onward):
+- **No silent wrong pose:** every reported relocalization lies within 5 cm and 5° of the truth.
+- **Success rate:** at least 85% of the frozen loss points relocalize within 1 s of the sensor returning.
+- **Mirror traps:** no relocalization on 12 traps that replace the scans after the gap with mirror images, a room that does not exist.
+- **Determinism:** reruns reproduce the same results.
+
+**Loss points** (`LOSS_POINTS`, seeds 3,000,000–3,000,029). Each is applied to the two loop traces recorded for B1. Tracking stops after scan `lostAt`, chosen after at least 40 mapped scans. Then `gap` scans, 10–30 (1–3 s), are dropped. The robot keeps walking, so odometry cannot bridge the gap.
+
+**Stored map.** Keyframes from the odometry estimates before the loss, every 0.1 m or 15°, so the map carries the odometry's drift.
+
+**Method** (`src/robotics/relocalization.ts`):
+1. A 5 mm distance field is built from the stored keyframe points, truncated at 10 cm.
+2. Every hypothesis on a 5 cm grid within 0.6 m of a keyframe, at 36 headings, is scored by mean squared distance.
+3. The six best distinct hypotheses (more than 15 cm or 15° apart) are each refined from their own pose and from four starts offset by ±4 cm and ±4°.
+4. The winner is accepted only if all of these hold:
+   - the best distinct rival scores at least 3× worse;
+   - every nearby refinement that lands more than 1.5 cm or 1° away scores at least 1.5× worse;
+   - at least 70% of scan points lie within 3 cm of the map;
+   - the inlier RMS is at most 1.5 cm;
+   - the matched geometry is not degenerate.
+5. Otherwise the scan is reported as `tracking-lost`, and the next scan is tried, for up to 10 scans (1 s).
+6. After a relocalization, range-only odometry restarts from the recovered pose.
+
+**Results** (`docs/evidence/relocalization/evaluation.json`):
+
+| | Value |
+| --- | ---: |
+| Loss points | 60 |
+| Relocalized within 1 s | 57 (95%), all on the first scan after the sensor returned |
+| Wrong poses (more than 5 cm or 5°) | 0 |
+| Worst error | 0.42 cm, 0.43° |
+| Reported `tracking-lost` | 3 |
+| Tracking resumed to the end of the trace | 57 of 57 |
+| Mirror traps relocalized | 0 of 12 |
+
+- **The 3 losses** are wide-loop cases lost after 40–48 scans, when the stored map has only 5 keyframes. Their best hypothesis was correct in development cases like these, about 1 cm off, but a pose 0.7–0.9 m away scored within 1.3–1.6× of it. So they are refused, as the rule intends. A larger map removes the ambiguity: every later loss point relocalized.
+- **Development changes.** Verifying against only the nearest keyframe rejected many correct poses when the robot came back in an area that keyframe had not seen. Verification now uses the whole stored map. Coordinate-descent refinement from offset starts sometimes stopped in clearly worse local minima, which the first stability check counted as instability. The rule now only refuses an alternative that scores within 1.5× of the winner.
+- **Time.** Each attempt took a median of 61 ms (worst 143 ms) in Node on this machine, and building the stored map took at most 195 ms. Timings are reported, not frozen.
+- **Checks.** All tests in `npm run test:robot`, `npx tsc --noEmit` and `npm run build` passed. No browser path changed, so I did not rerun the Edge check.
+- **Limits.**
+  - The scenes are the small lab room, with noise-free scans.
+  - The stored map is the odometry map, without loop closure.
+  - The mirror traps test only one kind of wrong geometry. A repetitive environment, such as identical rooms, is untested; there the uniqueness check would be expected to refuse rather than to choose.
+  - The lab UI does not offer relocalization yet.

@@ -1,6 +1,6 @@
 # Rumoca Robot Lab roadmap handoff
 
-Resume phrase: **Resume Rumoca Robot Lab — roadmap objective B2**.
+Resume phrase: **Resume Rumoca Robot Lab — roadmap objective F2**.
 
 Use the existing Rumoca Robot Lab checkout. Follow [AGENTS.md](AGENTS.md)
 for verification and publishing. Preserve unrelated edits, including those
@@ -25,4 +25,4 @@ The six roadmap objectives are complete.
 
 ## Next concrete action
 
-Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4, A4a and D1 (parallel evaluation: `npm run eval:recovery -- --workers N`) are done. B1 (verified loop closure, `src/robotics/loop-closure.ts`) is done. The next objective is B2, relocalization; it can reuse `alignScan` and the closure checks. Declare each objective's acceptance in the roadmap before running its frozen seeds; the user has authorized building and pushing roadmap objectives without asking.
+Follow [the robot lab roadmap](docs/plans/robot-lab-roadmap.md). F1 and A1 are done. A2 is blocked (VelStand cannot step backward; see the validation notes), and D2's trainer exists. C1 (swept-body clearance gate) is done. A4, A4a and D1 (parallel evaluation: `npm run eval:recovery -- --workers N`) are done. B1 (verified loop closure, `src/robotics/loop-closure.ts`) is done. B2 (relocalization, `src/robotics/relocalization.ts`) is done. The next objective is F2: `npm run test:robot` now takes about 8.3 minutes, so set a runtime budget and move long sweeps behind separate scripts. Then C2 (recovery during navigation), then E1. Declare each objective's acceptance in the roadmap before running its frozen seeds; the user has authorized building and pushing roadmap objectives without asking.

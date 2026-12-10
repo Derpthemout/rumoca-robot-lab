@@ -54,7 +54,7 @@ validation notes before that run.
 | ID | Objective | Planned acceptance |
 | --- | --- | --- |
 | B1 | **Loop closure on replay maps.** Done 2026-12-09 (batch closure in `closeReplayLoops`; lab UI not wired). Scan-matching revisits of an earlier map region, with verified geometry before acceptance. | On a recorded loop trace: return-to-start pose error lower than odometry alone, no false closures on the stress-test traces, deterministic results across reruns. |
-| B2 | **Relocalization.** Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
+| B2 | **Relocalization.** Done 2026-12-09 (57/60 frozen loss points, 0 wrong poses; lab UI not wired). Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
 
 ### C. Navigation and planning

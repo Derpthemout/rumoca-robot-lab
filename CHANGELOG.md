@@ -2,6 +2,8 @@
 
 ## 2026-12-09
 
+- Added relocalization from the stored replay map (roadmap B2). After a seeded tracking loss, `StoredMapLocalizer` searches the whole stored map for the scan's pose and verifies the winner. It accepts it only if no distinct pose explains the scan nearly as well, refinement is stable around it, and enough points match the map with a small residual; otherwise it reports `tracking-lost`. On 60 frozen loss points it recovered 57 on the first scan after the sensor returned, all within 0.42 cm and 0.43°, and tracking resumed to the end of the trace. The other 3 were reported as `tracking-lost`, with no wrong poses. Mirror-image scans never relocalized.
+
 - Added verified loop closure for LiDAR replay maps (roadmap B1). `closeReplayLoops` picks keyframes from the range-only odometry and matches revisited scans against earlier keyframes. A match becomes a pose-graph constraint only if it passes checks on residual, overlap, geometry, drift and agreement from perturbed starting guesses. It then rebuilds the map from the optimized poses. On a recorded 29 s walking loop, the final position error fell from 3.38 cm to 0.03 cm and the yaw error from 3.18° to 0.20°. The 240 frozen stress runs gave no false closures.
 
 - Added parallel recovery evaluation (roadmap D1). `npm run eval:recovery -- --workers N` runs all 2,420 frozen recovery episodes on Node worker threads and checks the reassembled results against the committed single-threaded evidence. Every run with 1, 4 and 8 workers matched exactly. Four workers ran 3.26× and 4.0× faster than one worker in two paired runs on this 22-thread machine, whose timings varied widely; it was not measured on a 4-core machine.
