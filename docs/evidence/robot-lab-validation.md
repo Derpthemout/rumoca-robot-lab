@@ -1102,3 +1102,73 @@ The criteria were declared in the roadmap before implementation.
 - Self-filtering assumes a perfect body mask. A sensor without one would instead see the body as a nearby obstacle, which this model does not simulate.
 - Only the bundled Microduck has visual meshes. Go1 and custom profiles are not occluded.
 - Push recovery's own LiDAR (relocalization inside `RecoveryEnvironment`) was not rerun with occlusion.
+
+## Experiment manifests (roadmap D3) — 2026-12-11
+
+The criteria were declared in the roadmap before implementation.
+
+**Manifests.** `docs/evidence/manifests/` holds 15 JSON manifests, one per experiment. Each records:
+- the seeds;
+- the push-recovery contract version, where the experiment uses it;
+- SHA-256 hashes of the policies it reads;
+- versions of the packages that produce results (MuJoCo 4.0.1, onnxruntime-web 1.31.1, Rumoca 0.10.3, three 0.180.0, vitest 4.1.11, plus esbuild, vite and Playwright where used);
+- the command that regenerates it;
+- a content hash of each evidence file.
+
+**One command.** `npm run reproduce -- <manifest>` (or `-- --all`):
+- refuses to run if a policy hash or package version differs from this checkout;
+- removes the in-place evidence files first, so a generator that writes nothing cannot pass;
+- runs the command and compares each result with the committed file;
+- restores the committed files, unless `--keep` is given.
+
+JSON is compared as parsed content and binaries byte for byte. Ignored fields are listed per file, and all are wall-clock timing:
+- `trainingSeconds` in both training reports;
+- `seconds` and `perWorker` in the parallel-evaluation record;
+- the four seconds fields the relocalization test already leaves out;
+- `date` in the browser record.
+
+`--update-hashes` refreshes a manifest after a deliberate regeneration.
+
+**New generators.**
+- `tests/robot-nav-benchmark.test.ts` regenerates the 2026-12-03 seed 90210 navigation benchmark. It had no generator before. It reproduced exactly on the first run.
+- `node scripts/check-robot-model-agreement.mjs dist --agreement-out <file>` writes the browser model-agreement record.
+
+**Result: all 15 manifests reproduce.**
+
+| Manifest | Files | Seconds |
+| --- | --- | --- |
+| push-recovery-training (policy.json, policy.onnx byte for byte, training report) | 3 | 236 |
+| push-recovery-held-out | 6 | 403 |
+| model-variants | 1 | 345 |
+| gait-residual-run1 | 1 | 334 |
+| parallel-evaluation | 1 | 67 |
+| imu-realism | 4 | 54 |
+| terrain-baseline | 1 | 95 |
+| terrain-recovery | 5 | 316 |
+| self-occlusion | 5 | 184 |
+| route-push | 1 | 87 |
+| missions | 1 | 31 |
+| loop-closure (3 traces and the evaluation) | 4 | 342 |
+| relocalization | 1 | 275 |
+| navigation-benchmark-90210 | 1 | 42 |
+| browser-model-agreement | 1 | 113 |
+
+Seconds are wall time. Three batches ran in parallel, and the training and browser manifests were rerun separately.
+
+**One record was regenerated.** The 2026-12-03 browser record listed the 6 checks the Edge check ran then; it now runs 19. The model-agreement values, status, runtime, scope and empty error list are identical; only `checks` and `date` changed. As declared, the record was regenerated with `--keep` (the old version is in git history) and then reproduced as stored.
+
+The first full run showed every temporary-folder output as "missing", because the script built absolute Windows paths with `path.join`. That was fixed to `path.resolve` before the results above.
+
+**Checks.**
+- `tests/robot-manifests.test.ts` (fast suite) checks that:
+  - every in-scope evidence file belongs to exactly one manifest;
+  - content hashes, policy hashes, package versions and the push contract match the checkout;
+  - each vitest generator reads the update flags its manifest sets;
+  - the route-push seeds match `ROUTE_PUSH`.
+- `npm run test:robot`: 102 passed, 1 expected failure, 9 deferred, in 217 s, with no game running. That is under the 240 s budget and settles B3b's open timing measurement.
+- TypeScript passed. The production build and Edge check ran inside the browser manifest and passed.
+
+**Scope and limits.**
+- The upstream SLAM Web capture directories (`environment-scale-cpu-r1`, `hallway-baseline-r1`, `laptop-browser-r1`, `office-capture-gpu-preflight-r1`) are out of scope by declaration. They are named in the test.
+- Reproduction was checked on this machine only (Windows, Node 24). Manifests record package versions but not the Node version, CPU or operating system.
+- The browser manifest needs Microsoft Edge.

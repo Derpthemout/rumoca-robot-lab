@@ -1,0 +1,72 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "push-recovery-training",
+  "objective": "A1",
+  "description": "Stance push-recovery residual trained with antithetic evolution strategies; the committed policy and its training report.",
+  "seeds": [
+    {
+      "name": "training",
+      "seed": 1,
+      "seedBase": 10000
+    },
+    {
+      "name": "validation",
+      "first": 500000,
+      "count": 32
+    },
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 100
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11",
+    "esbuild": "0.28.2"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "node",
+          "scripts/train-stance-recovery.mjs",
+          "--out",
+          "{tmp}/checkpoints",
+          "--evidence",
+          "{tmp}/evidence"
+        ]
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/policy.json",
+      "produced": "{tmp}/evidence/policy.json",
+      "contentSha256": "93c3aef9fd2e9341169815b30d305d86aa323b419efdd66cbe964083a167fd6a"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/policy.onnx",
+      "produced": "{tmp}/evidence/policy.onnx",
+      "contentSha256": "2a144890fb6e32941b51517c4b8c894bb10fb4311e3822e1ad08982bb616a328"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/training-report.json",
+      "produced": "{tmp}/evidence/training-report.json",
+      "ignore": [
+        "trainingSeconds"
+      ],
+      "contentSha256": "5292c73d3743f14afca58c7b51b129c30b7136269d3aa330a54ed0ca9b6fe5d1"
+    }
+  ],
+  "notes": "trainingSeconds is wall-clock time and is the only field left out of the comparison."
+}

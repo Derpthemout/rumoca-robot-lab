@@ -1,0 +1,52 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "model-variants",
+  "objective": "A4",
+  "description": "Stepping with hand-back on held-out seeds across declared mass, friction and actuator model variants.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 20
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-variants.slow.test.ts"
+        ],
+        "env": {
+          "UPDATE_VARIANT_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/model-variants-report.json",
+      "contentSha256": "75444800a67a0565814b0d067bec06c4a7abd23825e0da9ec0450df9cad1b5de"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-// Run after building: node scripts/check-robot-model-agreement.mjs <production-output-directory>
+// Run after building: node scripts/check-robot-model-agreement.mjs <production-output-directory> [--agreement-out <file>]
+// --agreement-out writes the browser model-agreement record (docs/evidence/rumoca-model-agreement-browser.json).
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -414,9 +415,14 @@ try {
   await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward};
   assert.deepEqual(errors, []);
+  const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'];
+  const agreementOut = process.argv.indexOf('--agreement-out');
+  if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
+    runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,
+    scope: 'Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence.'}, null, 2) + '\n');
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
-    checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'],
+    checks,
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,

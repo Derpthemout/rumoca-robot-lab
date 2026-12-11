@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Added experiment manifests (roadmap D3). Each of the 15 robot-lab experiments has a manifest in `docs/evidence/manifests/` listing its seeds, contract version, policy hashes, package versions and evidence hashes. `npm run reproduce -- <manifest>` regenerates the evidence and compares it with the committed files. All 15 reproduce, including the trained policies byte for byte. The 2026-12-03 browser model-agreement record was regenerated because the Edge check now runs more checks; its agreement values are unchanged. The navigation benchmark record gained a generator. The fast suite runs in 217 s.
+
 - Added LiDAR and depth self-occlusion (roadmap B3b, completing B3). The robot's own meshes block sensor rays, excluding the link the sensor is mounted on, and blocked rays report no return. During the walk, the neck briefly hides a forward sector of the default LiDAR plane. Rerunning every navigation suite with it on changed no outcome: route push stays at 49/50 and missions at 2 passed and 2 blocked. Only end times and goal errors move a little. The lab's sensor card has a "Robot body blocks rays" option for LiDAR and depth captures. With it off, nothing changes.
 
 ## 2026-12-10

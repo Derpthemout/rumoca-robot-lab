@@ -1,0 +1,63 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "browser-model-agreement",
+  "objective": "F1, E3",
+  "description": "Rumoca/MuJoCo geometry agreement and the full Edge check on the production build.",
+  "seeds": [],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    },
+    {
+      "path": "public/robots/push-recovery-policy.onnx",
+      "sha256": "2a144890fb6e32941b51517c4b8c894bb10fb4311e3822e1ad08982bb616a328"
+    },
+    {
+      "path": "public/robots/go1/go1_policy.onnx",
+      "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11",
+    "vite": "7.3.6",
+    "playwright": "1.60.0"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npm",
+          "run",
+          "build"
+        ]
+      },
+      {
+        "run": [
+          "node",
+          "scripts/check-robot-model-agreement.mjs",
+          "dist",
+          "--agreement-out",
+          "{tmp}/agreement.json"
+        ]
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/rumoca-model-agreement-browser.json",
+      "produced": "{tmp}/agreement.json",
+      "ignore": [
+        "date"
+      ],
+      "contentSha256": "b08b9243a6b816ebe0866c3ebf13fbdf73e11f5d05ac2c0bebd68eaafdf95568"
+    }
+  ],
+  "notes": "Needs Microsoft Edge. date is the day of the run and is left out of the comparison."
+}

@@ -1,0 +1,95 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "push-recovery-held-out",
+  "objective": "A1, A3, A4a, F1",
+  "description": "Held-out push recovery: Node results for the browser comparison, stepping, the push boundary grid, hand-back, return to start and repeated pushes.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 100
+    },
+    {
+      "name": "repeated pushes",
+      "first": 2000000,
+      "count": 100
+    },
+    {
+      "name": "push boundary",
+      "grid": "declared speed and heading grid, no seeds"
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    },
+    {
+      "path": "docs/evidence/push-recovery/policy.json",
+      "sha256": "93c3aef9fd2e9341169815b30d305d86aa323b419efdd66cbe964083a167fd6a"
+    },
+    {
+      "path": "docs/evidence/push-recovery/policy.onnx",
+      "sha256": "2a144890fb6e32941b51517c4b8c894bb10fb4311e3822e1ad08982bb616a328"
+    },
+    {
+      "path": "public/robots/push-recovery-policy.onnx",
+      "sha256": "2a144890fb6e32941b51517c4b8c894bb10fb4311e3822e1ad08982bb616a328"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-recovery.test.ts",
+          "--mode",
+          "full"
+        ],
+        "env": {
+          "UPDATE_RECOVERY_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/browser-comparison-node.json",
+      "contentSha256": "968591bd8a859550aa98c9e25ebbb49db327943513e8df6f0398a5d6e1f0e097"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/stepping-report.json",
+      "contentSha256": "7a5b6c66ebff9ed375cf724842d1c9244fddb13a9e51a95daac0486dbc281974"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/push-boundary.json",
+      "contentSha256": "9f3a2dd692d54fca0f27996af1d326196d651663f21e560cc17434ad07437650"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/hand-back-report.json",
+      "contentSha256": "c0b5e96f242df8fab6d7a31a4d3ffb6116229009fb54de0db9b058dccc6af4cf"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/return-to-start-report.json",
+      "contentSha256": "9026f693b24927cdb9fbbbfe2d817aba65d3392d263f6d603a27209b6f715596"
+    },
+    {
+      "evidence": "docs/evidence/push-recovery/repeated-push-report.json",
+      "contentSha256": "09e5ca201d0cda55d7921097145f37fe85d4452429248ac2637512a1ceaeb3ea"
+    }
+  ]
+}

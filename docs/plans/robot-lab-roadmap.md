@@ -74,7 +74,7 @@ validation notes before that run.
 | --- | --- | --- |
 | D1 | **Parallel evaluation.** Done 2026-12-09 (3.26× and 4.05× with 4 workers on a 22-thread machine; not measured on 4 cores). Run episodes across Node worker threads with deterministic per-seed results. | Identical summaries to the single-threaded run on the held-out sets, at least 3× faster on a 4-core machine. |
 | D2 | **Gait residual training.** Tooling done 2026-12-09; first run found no improvement. Use the ES trainer to train a residual on the VelStand output. This is one route to A2. | The same pre-declared held-out protocol as objective 6, plus ONNX and browser parity. |
-| D3 | **Experiment manifests.** One JSON manifest per experiment listing seeds, contract version, policy hashes and package versions. | Every committed evidence file is reproducible from its manifest with one command. |
+| D3 | **Experiment manifests.** Done 2026-12-11 (15 manifests; all reproduce with `npm run reproduce`; the browser record was regenerated because its checks list had grown). One JSON manifest per experiment listing seeds, contract version, policy hashes and package versions. Criteria declared 2026-12-11 below. | Every committed evidence file is reproducible from its manifest with one command. |
 
 ### E. More robots
 
@@ -83,6 +83,14 @@ validation notes before that run.
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**D3 thresholds (declared 2026-12-11, before implementation).**
+
+- *Scope:* every committed robot-lab evidence file under `docs/evidence/` (push-recovery, terrain, self-occlusion, route-push, missions, relocalization, loop-closure, the navigation benchmark record and the browser model-agreement record). The upstream SLAM Web capture directories (`environment-scale-cpu-r1`, `hallway-baseline-r1`, `laptop-browser-r1`, `office-capture-gpu-preflight-r1`) predate this fork and come from hardware and office captures. They are listed by name as out of scope and are not hidden.
+- *Manifest:* one JSON file per experiment in `docs/evidence/manifests/`. Each lists the seeds, the contract version where one applies, SHA-256 hashes of the policies it uses, the versions of the packages that produce results, the one command that regenerates it, and a content hash of each evidence file.
+- *One command:* `npm run reproduce -- <manifest>` regenerates the evidence, compares it with the committed files and restores the committed files unless `--keep` is given. JSON is compared as parsed content, so line endings don't matter. Binary files are compared byte for byte. Only fields the manifest names as wall-clock timing may be ignored, and each such field is listed in the manifest.
+- *Checked in the fast suite:* every in-scope evidence file belongs to exactly one manifest. Content hashes, policy hashes, package versions and contract versions match the checkout.
+- *Bar:* every manifest reproduces its files. A record that no longer reproduces is reported with what differs. If it is then regenerated, the old version stays in git history and the change is explained. A mismatch is never hidden by widening the ignored fields.
 
 **B3b thresholds (declared 2026-12-11, before implementation).**
 

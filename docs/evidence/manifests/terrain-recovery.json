@@ -1,0 +1,68 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "terrain-recovery",
+  "objective": "A5",
+  "description": "Frozen held-out push recovery on slopes and near-edge steps.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 100
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-terrain-recovery.test.ts"
+        ],
+        "env": {
+          "UPDATE_A5_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/terrain/a5-slope-up-5.json",
+      "contentSha256": "3950639c7ebcc713368c735f816f511d8b5414971073073582ba41746303220d"
+    },
+    {
+      "evidence": "docs/evidence/terrain/a5-slope-down-5.json",
+      "contentSha256": "726af80ae574de5150804acc45c0fe31fd36dc07d8b32d82a778b168eea18f5a"
+    },
+    {
+      "evidence": "docs/evidence/terrain/a5-slope-side-5.json",
+      "contentSha256": "7677bfdf134db7f575992e9464206bc98d5659e012d8e6c3c271591a5284fc34"
+    },
+    {
+      "evidence": "docs/evidence/terrain/a5-step-up-1cm-near.json",
+      "contentSha256": "a363f84d36485931beb3f310e2d1fa4bc2426b05dc91eb93e64255d97b91d788"
+    },
+    {
+      "evidence": "docs/evidence/terrain/a5-step-down-1cm-near.json",
+      "contentSha256": "69f3e8e06d556f239ca2aa2a914eae2702b2bdd819090850c689399ed31c3b73"
+    }
+  ]
+}

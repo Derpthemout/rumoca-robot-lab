@@ -1,0 +1,49 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "route-push",
+  "objective": "C2",
+  "description": "Mid-route pushes with gait recovery, replanning and relocalization.",
+  "seeds": [
+    {
+      "name": "route push",
+      "first": 5000000,
+      "count": 50
+    }
+  ],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-route-push.test.ts"
+        ],
+        "env": {
+          "UPDATE_ROUTE_PUSH_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/route-push/evaluation.json",
+      "contentSha256": "d2e357f2a776e2ed372dcca4d441725c6146ed91d7627d891409c6c4c31eb7ce"
+    }
+  ]
+}

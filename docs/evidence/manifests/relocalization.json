@@ -1,0 +1,50 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "relocalization",
+  "objective": "B2",
+  "description": "Relocalization after tracking loss on the loop-closure traces, with mirror traps.",
+  "seeds": [
+    {
+      "name": "loss points and mirror traps",
+      "seedBase": 3000000
+    }
+  ],
+  "contract": null,
+  "policies": [],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-relocalization.test.ts"
+        ],
+        "env": {
+          "UPDATE_RELOCALIZATION_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/relocalization/evaluation.json",
+      "ignore": [
+        "secondsPerAttempt",
+        "maxSecondsPerAttempt",
+        "buildSeconds",
+        "maxBuildSeconds"
+      ],
+      "contentSha256": "d2248eddea6d3e74a38981515174221f2f80140d1cf8c243adb83ccc8afc1ed7"
+    }
+  ],
+  "notes": "Reads the loop-closure traces. The listed wall-clock fields are left out of the comparison, as the test itself does."
+}

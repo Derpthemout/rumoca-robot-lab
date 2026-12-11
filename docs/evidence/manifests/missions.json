@@ -1,0 +1,44 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "missions",
+  "objective": "C3",
+  "description": "Declared three-goal missions, two passing and two with a blocked leg.",
+  "seeds": [],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-mission.test.ts"
+        ],
+        "env": {
+          "UPDATE_MISSION_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/missions/evaluation.json",
+      "contentSha256": "9752dae236c3ab79dd895cc8d89771170d76d14cbae7cddc4f92b9b4f9126ded"
+    }
+  ],
+  "notes": "The four missions are declared in tests/robot-mission.test.ts; there are no random seeds."
+}

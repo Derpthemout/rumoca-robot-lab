@@ -1,0 +1,67 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "parallel-evaluation",
+  "objective": "D1",
+  "description": "Recovery sets evaluated across 4 worker threads, checked identical to the single-threaded records.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 100
+    },
+    {
+      "name": "repeated pushes",
+      "first": 2000000,
+      "count": 100
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    },
+    {
+      "path": "docs/evidence/push-recovery/policy.json",
+      "sha256": "93c3aef9fd2e9341169815b30d305d86aa323b419efdd66cbe964083a167fd6a"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11",
+    "esbuild": "0.28.2"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "node",
+          "scripts/evaluate-recovery-parallel.mjs",
+          "--workers",
+          "4",
+          "--json",
+          "{tmp}/parallel.json"
+        ]
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/parallel-evaluation-4-workers.json",
+      "produced": "{tmp}/parallel.json",
+      "ignore": [
+        "seconds",
+        "perWorker"
+      ],
+      "contentSha256": "21de6ad0e9694387733e13badd5e88d55ba91fd6fb55239973bd48c740c67355"
+    }
+  ],
+  "notes": "seconds and perWorker (worker start-up and busy time, and the dynamic split of jobs between workers) are timing and scheduling records and are left out of the comparison. The identity checks and job count are compared."
+}

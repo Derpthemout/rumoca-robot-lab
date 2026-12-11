@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-11",
   "status": "passed",
   "runtime": "production Vite build, headless Microsoft Edge",
   "modelAgreement": {
@@ -11,10 +11,23 @@
   "checks": [
     "startup geometry gate",
     "step",
-    "trace metadata export",
+    "automatic depth capture",
+    "trace timestamps",
     "reset",
-    "sensor capture",
-    "return to Rumoca"
+    "manual LiDAR mount transform",
+    "depth self-occlusion option",
+    "deterministic walking trace replay",
+    "replay route preview, coupled execution and unknown goal rejection",
+    "seeded LiDAR stress test",
+    "live obstacle clearance stop",
+    "repeatable isolated obstacle scenarios",
+    "coupled detours and blocked-goal refusal",
+    "configured LiDAR recording, replay and navigation",
+    "push-recovery policy matches Node outcomes",
+    "Push Lab seeded replay and live push",
+    "return to Rumoca",
+    "Go1 hashes, geometry and policy walk",
+    "robot selector: interactive Go1 and unchanged Microduck"
   ],
   "browserErrors": [],
   "scope": "Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence."

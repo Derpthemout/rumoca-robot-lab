@@ -1,0 +1,49 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "navigation-benchmark-90210",
+  "objective": "Navigation baseline",
+  "description": "20-case coupled navigation benchmark at seed 90210 (recorded 2026-12-03).",
+  "seeds": [
+    {
+      "name": "benchmark",
+      "first": 90210,
+      "count": 20
+    }
+  ],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-nav-benchmark.test.ts"
+        ],
+        "env": {
+          "UPDATE_NAV_BENCHMARK_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/nav-approach25-90210.json",
+      "contentSha256": "5d1a661d2be9684738e2eb67afbac9edd576819121654f296c7fb829afdac00b"
+    }
+  ]
+}

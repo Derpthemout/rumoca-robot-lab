@@ -1,0 +1,62 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "loop-closure",
+  "objective": "B1",
+  "description": "Recorded walking LiDAR traces and the verified loop-closure evaluation on them.",
+  "seeds": [
+    {
+      "name": "stress",
+      "first": 100,
+      "count": 20
+    }
+  ],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-loop-closure.test.ts"
+        ],
+        "env": {
+          "UPDATE_LOOP_TRACE": "1",
+          "UPDATE_LOOP_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/loop-closure/straight-walk.json",
+      "contentSha256": "bb90ebcc8bfec3b4fcffa6ccbb932e77fab9a97ec5fd7c72732ed227e1ba7a5a"
+    },
+    {
+      "evidence": "docs/evidence/loop-closure/tight-loop.json",
+      "contentSha256": "dbb4edbef56cf0de8e1dfb0a5a83dfb3fb21512d2ab9b59e15e03b5907076f47"
+    },
+    {
+      "evidence": "docs/evidence/loop-closure/wide-loop.json",
+      "contentSha256": "192a730662d2a9506fb852f1e9a7f17f04baa45022af9d81178cb6715b621534"
+    },
+    {
+      "evidence": "docs/evidence/loop-closure/evaluation.json",
+      "contentSha256": "b5a0b4b660d6a68c166f80b97d7008dd8e5a13f3b370941bfb699ccb975bce7f"
+    }
+  ]
+}

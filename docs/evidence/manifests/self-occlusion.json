@@ -1,0 +1,65 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "self-occlusion",
+  "objective": "B3b",
+  "description": "Navigation suites rerun with LiDAR self-occlusion.",
+  "seeds": [
+    {
+      "name": "route push",
+      "first": 5000000,
+      "count": 50
+    }
+  ],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-self-occlusion.test.ts"
+        ],
+        "env": {
+          "UPDATE_OCCLUSION_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/self-occlusion/trial.json",
+      "contentSha256": "8d5c80794ad12deb6f36b49f40879539ad4ca7505ec233772f51afb00f037019"
+    },
+    {
+      "evidence": "docs/evidence/self-occlusion/scenarios.json",
+      "contentSha256": "4250b6becdc9f4f680c1e0f3b638cae82c50b1c25259fe90632c9a4ba0325d9c"
+    },
+    {
+      "evidence": "docs/evidence/self-occlusion/configured.json",
+      "contentSha256": "b505b2d28367cffec27866e79a04dec20c292c49967cad130b6ce9ccb8acebf3"
+    },
+    {
+      "evidence": "docs/evidence/self-occlusion/routePush.json",
+      "contentSha256": "4ffce999334f6e5789d68213a9dc65ac815823873bf38e5fc0a447ea8bb15c58"
+    },
+    {
+      "evidence": "docs/evidence/self-occlusion/missions.json",
+      "contentSha256": "6305bf732cc116404f802cdf4bbd0077bdff2833a7c55619ab8254c7185f4b98"
+    }
+  ]
+}

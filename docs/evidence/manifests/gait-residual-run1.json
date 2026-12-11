@@ -1,0 +1,72 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "gait-residual-run1",
+  "objective": "D2",
+  "description": "First gait-residual training run; it selected no improvement over plain stepping.",
+  "seeds": [
+    {
+      "name": "training",
+      "seed": 2,
+      "seedBase": 20000
+    },
+    {
+      "name": "validation",
+      "first": 600000,
+      "count": 32
+    },
+    {
+      "name": "strong held-out",
+      "first": 3000000,
+      "count": 100
+    },
+    {
+      "name": "contract held-out",
+      "first": 1000000,
+      "count": 100
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11",
+    "esbuild": "0.28.2"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "node",
+          "scripts/train-stance-recovery.mjs",
+          "--trainer",
+          "stepping",
+          "--out",
+          "{tmp}/checkpoints"
+        ]
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/stepping-residual-run1-report.json",
+      "produced": "{tmp}/checkpoints/report.json",
+      "ignore": [
+        "trainingSeconds"
+      ],
+      "contentSha256": "290976000b00ebd3282a60ee5b894e8afbe614b8e78bb3ace0ab1c69cc93d4f9"
+    }
+  ],
+  "notes": "The trainer's report.json is the committed run-1 report. trainingSeconds is wall-clock time and is left out of the comparison."
+}
