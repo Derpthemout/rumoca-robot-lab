@@ -1224,3 +1224,26 @@ At −0.2, none of the three steps backward. So A2a's literal criterion is not m
 - TypeScript passed.
 - Browser behaviour is unchanged, because the hook is off by default, so the Edge check was not rerun.
 - A bug fix in `scripts/reproduce-experiment.mjs`: without `--report`, it dropped the first manifest argument. Every D3 run had passed `--report`, so the D3 results stand.
+
+## Fast-suite headroom (roadmap F4) — done — 2026-12-11
+
+Criteria were declared in the roadmap before the change.
+
+**Measured before:** `npm run test:robot` took 220–240 s with 2 vitest workers, against the 240 s budget. The tests themselves add up to 470 s. Each Microduck scene already compiles once per file (F2), so cutting tests would mostly have removed coverage.
+
+**Change:** the robot scripts now run vitest with 4 workers (`--maxWorkers=4` on `test:robot` and `test:robot:full`). The repository-wide `maxWorkers:2` in `vitest.config.ts`, which the upstream UAV tests also use, is unchanged. No test was removed, sliced or moved.
+
+**Runtimes on the development machine (22 hardware threads, no game running):**
+
+| Workers | `npm run test:robot` | Summed test time |
+| ---: | ---: | ---: |
+| 2 (before) | 220–240 s | 470 s |
+| 4 (chosen) | 148.0 s, 148.2 s (two consecutive runs) | 575–578 s |
+| 6 (tried) | 110.3 s | 634 s |
+
+- Summed test time grows with more workers because the workers compete for CPU and memory. Four workers was chosen over six because it still fits a 4-core machine.
+- Every run had the same results as before: 103 passed, 1 expected failure, 10 deferred.
+- `npm run test:robot:full` passed with 4 workers in 519 s: 127 passed, 1 expected failure, 1 skipped. Every frozen record still matched, and no evidence file changed.
+- Manifests run `npx vitest run` directly rather than the npm scripts, so `npm run reproduce` is unaffected. The manifest coverage test passed within the fast suite.
+
+**Limit:** the 4-minute budget now assumes a machine with at least 4 free cores. On fewer cores the suite runs slower, and no test changed to compensate. TypeScript, the build and the Edge check were not rerun, because only the npm test scripts changed.

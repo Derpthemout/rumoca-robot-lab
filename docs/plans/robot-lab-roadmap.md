@@ -91,6 +91,13 @@ validation notes before that run.
 | E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
 
+**F4 thresholds (declared 2026-12-11, before implementation).**
+
+- *Measured before this declaration:* `npm run test:robot` took 220–240 s with 2 workers (the repository default, `maxWorkers:2`, inherited from the upstream UAV tests) and 470 s of summed test time. The longest file, `robot-stepping.test.ts`, takes 52 s. Each Microduck scene already compiles once per file (F2), so cutting tests would mainly remove coverage.
+- *Lever:* run the robot suites with more vitest workers, set on the robot scripts only, so the upstream test configuration is unchanged. No test is removed, sliced further or moved to full mode.
+- *Bar:* `npm run test:robot` under 210 s on the development machine with no game running, in two consecutive runs. The same tests pass as before (103 passed, 1 expected failure, 10 deferred). `npm run test:robot:full` still passes, so every frozen record is still checked. Every manifest still reproduces through `npm run reproduce`.
+- *Recorded either way:* the worker count chosen, the runtimes measured at each count tried, and that the budget now assumes a machine with at least that many free cores.
+
 **D3 thresholds (declared 2026-12-11, before implementation).**
 
 - *Scope:* every committed robot-lab evidence file under `docs/evidence/` (push-recovery, terrain, self-occlusion, route-push, missions, relocalization, loop-closure, the navigation benchmark record and the browser model-agreement record). The upstream SLAM Web capture directories (`environment-scale-cpu-r1`, `hallway-baseline-r1`, `laptop-browser-r1`, `office-capture-gpu-preflight-r1`) predate this fork and come from hardware and office captures. They are listed by name as out of scope and are not hidden.
@@ -173,7 +180,7 @@ validation notes before that run.
 | F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". Done 2026-12-09. | The text matches the validation notes; no stale claims. |
 | F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Rebalanced 2026-12-10 after E2 and A5a: 227 s with a compiled-model cache. Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
-| F4 | **Fast-suite headroom.** New 2026-12-11. `npm run test:robot` took 240 s after A2a, at its budget. Slice or move to full mode the slowest fast tests, keeping every evidence file checked by some command. | Under 210 s on the development machine with no game running. Every manifest's evidence is still checked by `test:robot`, `test:robot:full` or `npm run reproduce`. |
+| F4 | **Fast-suite headroom.** Done 2026-12-11 (148 s with 4 workers, no test removed). New 2026-12-11. `npm run test:robot` took 240 s after A2a, at its budget. Slice or move to full mode the slowest fast tests, keeping every evidence file checked by some command. | Under 210 s on the development machine with no game running. Every manifest's evidence is still checked by `test:robot`, `test:robot:full` or `npm run reproduce`. |
 
 ### G. Hardware gate (not scheduled)
 

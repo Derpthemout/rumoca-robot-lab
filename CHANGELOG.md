@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Sped up the robot test suites (roadmap F4) by running them with 4 workers instead of 2. `npm run test:robot` now takes 148 s instead of 220–240 s, with no test removed or moved, and `npm run test:robot:full` takes 519 s.
+
 - Corrected the backward-stepping record (roadmap A2a, still open). VelStand v8 does walk backward, but only for commands of −0.38 or stronger; the earlier probe only tried weaker ones. Commanding backward steps when a push looks backward made recovery worse on the development grid, because the gait walks backward at only 0.1–0.2 m/s. Two other openly licensed Pollen walking policies did no better. A2 and A5 stay blocked on a gait trained to step backward quickly. The stepping recovery now accepts an optional velocity-command hook, which is off by default.
 
 - Added experiment manifests (roadmap D3). Each of the 15 robot-lab experiments has a manifest in `docs/evidence/manifests/` listing its seeds, contract version, policy hashes, package versions and evidence hashes. `npm run reproduce -- <manifest>` regenerates the evidence and compares it with the committed files. All 15 reproduce, including the trained policies byte for byte. The 2026-12-03 browser model-agreement record was regenerated because the Edge check now runs more checks; its agreement values are unchanged. The navigation benchmark record gained a generator. The fast suite runs in 217 s.
