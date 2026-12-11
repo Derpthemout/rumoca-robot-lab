@@ -1,0 +1,115 @@
+{
+ "format": "microduck-self-occlusion-rerun",
+ "version": 1,
+ "set": "missions",
+ "mountLink": "trunk_base",
+ "nominal": {
+  "phases": {
+   "passed": 2,
+   "leg-blocked": 2
+  },
+  "cases": [
+   {
+    "name": "out-and-back",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 21.82,
+    "blockedLeg": null,
+    "selfOcclusion": null
+   },
+   {
+    "name": "across-the-room",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 27.52,
+    "blockedLeg": null,
+    "selfOcclusion": null
+   },
+   {
+    "name": "goal-inside-block-a",
+    "phase": "leg-blocked",
+    "detail": "Leg 2 to (0.400, 0.000) is blocked: Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 7.36,
+    "blockedLeg": 2,
+    "selfOcclusion": null
+   },
+   {
+    "name": "goal-inside-block-b",
+    "phase": "leg-blocked",
+    "detail": "Leg 3 to (0.250, 0.350) is blocked: Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 13.64,
+    "blockedLeg": 3,
+    "selfOcclusion": null
+   }
+  ]
+ },
+ "withSelfOcclusion": {
+  "phases": {
+   "passed": 2,
+   "leg-blocked": 2
+  },
+  "cases": [
+   {
+    "name": "trace",
+    "phase": "recorded",
+    "traceOcclusion": {
+     "scans": 33,
+     "occludedRays": 22
+    }
+   },
+   {
+    "name": "out-and-back",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 21.22,
+    "trueGoalErrorMetres": 0.0183,
+    "selfOcclusion": {
+     "scans": 214,
+     "occludedRays": 80,
+     "maxOccludedRays": 22
+    },
+    "blockedLeg": null
+   },
+   {
+    "name": "across-the-room",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 26.12,
+    "trueGoalErrorMetres": 0.02,
+    "selfOcclusion": {
+     "scans": 263,
+     "occludedRays": 90,
+     "maxOccludedRays": 23
+    },
+    "blockedLeg": null
+   },
+   {
+    "name": "goal-inside-block-a",
+    "phase": "leg-blocked",
+    "detail": "Leg 2 to (0.400, 0.000) is blocked: Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 7.36,
+    "trueGoalErrorMetres": 0.0215,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    },
+    "blockedLeg": 2
+   },
+   {
+    "name": "goal-inside-block-b",
+    "phase": "leg-blocked",
+    "detail": "Leg 3 to (0.250, 0.350) is blocked: Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 13.34,
+    "trueGoalErrorMetres": 0.0158,
+    "selfOcclusion": {
+     "scans": 135,
+     "occludedRays": 47,
+     "maxOccludedRays": 22
+    },
+    "blockedLeg": 3
+   }
+  ]
+ },
+ "changed": []
+}

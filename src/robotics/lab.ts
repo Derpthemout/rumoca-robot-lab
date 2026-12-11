@@ -23,6 +23,7 @@ import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {validateProfile,type RobotProfile,type Frame,type Vec3} from './model';
 import {levelLidarFrame,mountFrame,sampleSensor} from './sensors';
+import {SelfOcclusion} from './self-occlusion';
 import {DEFAULT_SERVO,homePose,validatePose,validateServo,type RobotSnapshot,type ServoParameters} from './motion';
 import type {runReachBaseline} from './reach-environment';
 import './lab.css';
@@ -125,7 +126,7 @@ function controls(){
   for(const id of ['coupledHeight','coupledRoll']) $<HTMLInputElement>(id).disabled=busy||running||steppingPreview;
   if(coupledIdle){
     document.querySelectorAll<HTMLInputElement>('#joints input').forEach(input=>{input.disabled=coupledStanding!==undefined||coupledWalking!==undefined||coupledNavigation!==undefined;});
-    for(const id of ['capture','mount','sensor','sx','sy','sz','sr','sp','sw','liveSensor']) $<HTMLInputElement>(id).disabled=false;
+    for(const id of ['capture','mount','sensor','sx','sy','sz','sr','sp','sw','liveSensor','selfOcclusion']) $<HTMLInputElement>(id).disabled=false;
   }
   $<HTMLInputElement>('levelLidar').disabled=!coupledIdle||$<HTMLSelectElement>('sensor').value!=='lidar';
   const configureLidar=coupledIdle&&$<HTMLInputElement>('levelLidar').checked&&$<HTMLSelectElement>('sensor').value==='lidar';
@@ -245,7 +246,7 @@ function updateMount(){
 }
 async function load(value:unknown,bundled=false){
   const next=validateProfile(value),result=await call('init',{profile:next,base:new URL(import.meta.env.BASE_URL,location.href).href});
-  mapping.reset();sweepSource='';plannedRoute=[];drawMap();profile=next;bundledProfile=bundled;source=result.source;motionSource='';compilerVersion=result.compiler;servoParameters={...DEFAULT_SERVO};
+  mapping.reset();sweepSource='';plannedRoute=[];drawMap();profile=next;resetOcclusion();if($<HTMLInputElement>('selfOcclusion').checked)void enableOcclusion();bundledProfile=bundled;source=result.source;motionSource='';compilerVersion=result.compiler;servoParameters={...DEFAULT_SERVO};
   parameterFields.forEach(id=>{$<HTMLInputElement>(id).value=String(servoParameters[id]);});
   ['sx','sy','sz','sr','sp','sw'].forEach(id=>{$<HTMLInputElement>(id).value='0';});
   let visualWarning='';
@@ -278,6 +279,30 @@ function sensorScene(){
   scene.updateMatrixWorld(true);
   return testBlock.visible?[...obstacles,testBlock]:obstacles;
 }
+// Roadmap B3b: the robot's own body blocks lab sensor rays when the option is on.
+let occlusionMeshes:Map<string,Uint8Array>|undefined,occlusionLoading:Promise<void>|undefined;
+const occlusionModels=new Map<string,SelfOcclusion>();
+let lastOccludedRays:number|null=null;
+async function loadOcclusionMeshes(){
+  const base=new URL(import.meta.env.BASE_URL,location.href),names=[...new Set((profile.visuals??[]).map(v=>v.mesh))];
+  const bytes=await Promise.all(names.map(async name=>{const response=await fetch(new URL('robots/microduck-meshes/'+name,base));
+    if(!response.ok)throw Error(`Could not load ${name}`);return [name,new Uint8Array(await response.arrayBuffer())] as const;}));
+  occlusionMeshes=new Map(bytes);occlusionModels.clear();
+}
+function resetOcclusion(){occlusionMeshes=undefined;occlusionLoading=undefined;occlusionModels.clear();}
+/** Applies self-occlusion for a sensor carried by `mountLink`; returns the scan unchanged when the option is off. */
+function occludeCapture<T extends ReturnType<typeof sampleSensor>>(scan:T,mountLink:string,linkFrames:Frame[]):T{
+  lastOccludedRays=null;
+  if(!$<HTMLInputElement>('selfOcclusion').checked||!occlusionMeshes)return scan;
+  let model=occlusionModels.get(mountLink);
+  if(!model){model=new SelfOcclusion(profile,occlusionMeshes,mountLink);occlusionModels.set(mountLink,model);}
+  const result=model.apply(scan,linkFrames);lastOccludedRays=result.occludedRays;
+  return result.scan;
+}
+function mountLinkName(index:number,level:boolean){
+  if(level)return profile.links[0].name;
+  return index<profile.links.length?profile.links[index].name:profile.sites[index-profile.links.length].link;
+}
 function captureSensor(){
   if(configuredLevelLidar()){
     $('sensor-status').textContent='Use automatic recording for configured LiDAR delivery.';
@@ -290,7 +315,8 @@ function captureSensor(){
     return;
   }
   const {frame,mount,placement:placementMode}=placement;
-  const capture:Capture={...sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',sensorScene()),simulationTime,mount,placement:placementMode};
+  const scan=sampleSensor(frame,$<HTMLSelectElement>('sensor').value as 'depth'|'lidar',sensorScene());
+  const capture:Capture={...occludeCapture(scan,mountLinkName(Number($<HTMLSelectElement>('mount').value),placementMode==='level-root'),frames),simulationTime,mount,placement:placementMode};
   displaySensorCapture(capture);
 }
 function displaySensorCapture(capture:Capture){
@@ -315,13 +341,16 @@ function displaySensorCapture(capture:Capture){
   if(lastCapture.kind==='depth')lastCapture.ranges.forEach((distance,i)=>{const value=distance===null?0:Math.round(255*(1-distance/lastCapture!.maxRange));ctx.fillStyle=`rgb(${value},${value},${value})`;ctx.fillRect((i%48)*6,Math.floor(i/48)*6,6,6);});
   else{ctx.fillStyle='#4de1cf';lastCapture.ranges.forEach((distance,i)=>{if(distance===null)return;const a=2*Math.PI*i/lastCapture!.width,scale=85/lastCapture!.maxRange;ctx.fillRect(144+Math.cos(a)*distance*scale,96-Math.sin(a)*distance*scale,3,3);});}
   const timing=capture.deliveryTimeSeconds===undefined?'':` · delivered at ${capture.deliveryTimeSeconds.toFixed(2)} s`;
-  $('sensor-status').textContent=`t=${capture.simulationTime.toFixed(2)} s${timing} · ${capture.points.length} returns · max ${capture.maxRange} m`;
+  const blocked=lastOccludedRays===null?'':` · ${lastOccludedRays} rays blocked by the robot body`;
+  $('sensor-status').textContent=`t=${capture.simulationTime.toFixed(2)} s${timing} · ${capture.points.length} returns · max ${capture.maxRange} m${blocked}`;
+  $('sensor-status').dataset.blocked=lastOccludedRays===null?'':String(lastOccludedRays);
+  $('sensor-status').dataset.returns=String(capture.points.length);
 }
 function advanceConfiguredLidar(state:CoupledSnapshot){
   try {
     const stream=configuredStream??=configuredLidarStream();
     const config=stream.config,frame=levelLidarFrame(state.root.position,state.imu.orientation,config.heightMetres);
-    for(const shot of stream.advance(state.time,()=>sampleSensor(frame,'lidar',sensorScene(),config.rangeMetres,config.rays))){
+    for(const shot of stream.advance(state.time,()=>occludeCapture(sampleSensor(frame,'lidar',sensorScene(),config.rangeMetres,config.rays),profile.links[0].name,state.frames))){
       const yaw=Math.atan2(shot.frame.rotation[3],shot.frame.rotation[0]),[x,y,z]=shot.frame.position;
       const points=shot.ranges.flatMap((range,i):Vec3[]=>{
         const angle=yaw+2*Math.PI*i/shot.width;
@@ -518,6 +547,15 @@ $('solve').onclick=()=>action(async()=>{
 });
 $('reset').onclick=()=>action(async()=>{const result=await call('pose',{q:homePose(profile)});clearRecords();motionSource='';update(result);setTarget();$('status').textContent='Neutral pose restored; simulation clock reset.';});
 $('capture').onclick=()=>action(async()=>captureSensor());
+async function enableOcclusion(){
+  const box=$<HTMLInputElement>('selfOcclusion');
+  if(!box.checked||occlusionMeshes)return;
+  $('sensor-status').textContent='Loading body meshes for self-occlusion…';
+  try{await (occlusionLoading??=loadOcclusionMeshes());$('sensor-status').textContent='Self-occlusion on: rays that hit the robot body report no return.';}
+  catch(error){occlusionLoading=undefined;box.checked=false;$('sensor-status').textContent=String(error);}
+  box.dataset.ready=occlusionMeshes?'true':'false';
+}
+$('selfOcclusion').onchange=()=>void enableOcclusion();
 $('benchmark').onclick=()=>action(async()=>{
   const seed=Number($<HTMLInputElement>('seed').value);if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seed must be a uint32');
   $('status').textContent='Running a seeded reaching episode in Rumoca…';

@@ -208,6 +208,7 @@
 <div class="triple"><label>Roll °<input id="sr" type="number" value="0"></label><label>Pitch °<input id="sp" type="number" value="0"></label><label>Yaw °<input id="sw" type="number" value="0"></label></div>
 <label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures automatically</label>
 <label class="toggle"><input id="levelLidar" type="checkbox" disabled>Use a level virtual mount for coupled LiDAR</label>
+<label class="toggle" title="Rays that hit the robot's own body report no return. The link carrying the sensor is excluded."><input id="selfOcclusion" type="checkbox">Robot body blocks rays (self-occlusion)</label>
 <details id="virtualLidarSettings"><summary>Level LiDAR settings</summary>
 <label class="toggle"><input id="configuredLidar" type="checkbox" disabled>Apply settings to automatic recording</label>
 <div class="row"><label>Height (m)<input id="lidarHeight" type="number" step=".005" value=".135"></label><label>Range (m)<input id="lidarRange" type="number" step=".25" value="3"></label></div>

@@ -1,0 +1,43 @@
+{
+ "format": "microduck-self-occlusion-rerun",
+ "version": 1,
+ "set": "trial",
+ "mountLink": "trunk_base",
+ "nominal": {
+  "phases": {
+   "passed": 1
+  },
+  "cases": [
+   {
+    "name": "default-route",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 7.36,
+    "trueGoalErrorMetres": null,
+    "selfOcclusion": null,
+    "localizationErrorMetres": 0.0002
+   }
+  ]
+ },
+ "withSelfOcclusion": {
+  "phases": {
+   "passed": 1
+  },
+  "cases": [
+   {
+    "name": "default-route",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 7.36,
+    "trueGoalErrorMetres": null,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    },
+    "localizationErrorMetres": 0.0002
+   }
+  ]
+ },
+ "changed": []
+}

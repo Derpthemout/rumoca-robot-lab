@@ -1,0 +1,440 @@
+{
+ "format": "microduck-self-occlusion-rerun",
+ "version": 1,
+ "set": "scenarios",
+ "mountLink": "trunk_base",
+ "nominal": {
+  "phases": {
+   "passed": 10,
+   "replan-refused": 2,
+   "blocked": 6,
+   "insertion-rejected": 2
+  },
+  "cases": [
+   {
+    "name": "trace",
+    "phase": "recorded",
+    "traceOcclusion": null
+   },
+   {
+    "name": "detour/center-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 19.74,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour/west-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 12.34,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour/east-early-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 16.54,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour/blocked-goal",
+    "phase": "replan-refused",
+    "matches": true,
+    "detail": "Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 1.5,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour-gated/center-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 19.74,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour-gated/west-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 12.34,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour-gated/east-early-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 16.54,
+    "selfOcclusion": null
+   },
+   {
+    "name": "detour-gated/blocked-goal",
+    "phase": "replan-refused",
+    "matches": true,
+    "detail": "Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 1.5,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/unobstructed",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/outside-corridor",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.26,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/goal-at-0.8",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.58,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/south-goal-at-0.7",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.44,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/east-goal-at-0.9",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.66,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle/unsafe-insertion",
+    "phase": "insertion-rejected",
+    "matches": true,
+    "detail": "The test block would appear too close to Microduck.",
+    "endSeconds": 0.6,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/unobstructed",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/outside-corridor",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.26,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/goal-at-0.8",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.58,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/south-goal-at-0.7",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.44,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/east-goal-at-0.9",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.66,
+    "selfOcclusion": null
+   },
+   {
+    "name": "obstacle-gated/unsafe-insertion",
+    "phase": "insertion-rejected",
+    "matches": true,
+    "detail": "The test block would appear too close to Microduck.",
+    "endSeconds": 0.6,
+    "selfOcclusion": null
+   }
+  ]
+ },
+ "withSelfOcclusion": {
+  "phases": {
+   "passed": 10,
+   "replan-refused": 2,
+   "blocked": 6,
+   "insertion-rejected": 2
+  },
+  "cases": [
+   {
+    "name": "trace",
+    "phase": "recorded",
+    "traceOcclusion": {
+     "scans": 33,
+     "occludedRays": 22
+    }
+   },
+   {
+    "name": "detour/center-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 19.54,
+    "selfOcclusion": {
+     "scans": 197,
+     "occludedRays": 229,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour/west-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 12.24,
+    "selfOcclusion": {
+     "scans": 124,
+     "occludedRays": 48,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour/east-early-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 17.24,
+    "selfOcclusion": {
+     "scans": 174,
+     "occludedRays": 174,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour/blocked-goal",
+    "phase": "replan-refused",
+    "matches": true,
+    "detail": "Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 1.5,
+    "selfOcclusion": {
+     "scans": 17,
+     "occludedRays": 0,
+     "maxOccludedRays": 0
+    }
+   },
+   {
+    "name": "detour-gated/center-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 19.54,
+    "selfOcclusion": {
+     "scans": 197,
+     "occludedRays": 229,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour-gated/west-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 12.24,
+    "selfOcclusion": {
+     "scans": 124,
+     "occludedRays": 48,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour-gated/east-early-segment",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 17.24,
+    "selfOcclusion": {
+     "scans": 174,
+     "occludedRays": 174,
+     "maxOccludedRays": 23
+    }
+   },
+   {
+    "name": "detour-gated/blocked-goal",
+    "phase": "replan-refused",
+    "matches": true,
+    "detail": "Original goal is blocked or lacks observed clearance.",
+    "endSeconds": 1.5,
+    "selfOcclusion": {
+     "scans": 17,
+     "occludedRays": 0,
+     "maxOccludedRays": 0
+    }
+   },
+   {
+    "name": "obstacle/unobstructed",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle/outside-corridor",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle/goal-at-0.8",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.58,
+    "selfOcclusion": {
+     "scans": 10,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle/south-goal-at-0.7",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.44,
+    "selfOcclusion": {
+     "scans": 9,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle/east-goal-at-0.9",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.66,
+    "selfOcclusion": {
+     "scans": 11,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle/unsafe-insertion",
+    "phase": "insertion-rejected",
+    "matches": true,
+    "detail": "The test block would appear too close to Microduck.",
+    "endSeconds": 0.6,
+    "selfOcclusion": {
+     "scans": 7,
+     "occludedRays": 0,
+     "maxOccludedRays": 0
+    }
+   },
+   {
+    "name": "obstacle-gated/unobstructed",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle-gated/outside-corridor",
+    "phase": "passed",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 7.36,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle-gated/goal-at-0.8",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.58,
+    "selfOcclusion": {
+     "scans": 10,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle-gated/south-goal-at-0.7",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.44,
+    "selfOcclusion": {
+     "scans": 9,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle-gated/east-goal-at-0.9",
+    "phase": "blocked",
+    "matches": true,
+    "detail": null,
+    "endSeconds": 1.66,
+    "selfOcclusion": {
+     "scans": 11,
+     "occludedRays": 44,
+     "maxOccludedRays": 22
+    }
+   },
+   {
+    "name": "obstacle-gated/unsafe-insertion",
+    "phase": "insertion-rejected",
+    "matches": true,
+    "detail": "The test block would appear too close to Microduck.",
+    "endSeconds": 0.6,
+    "selfOcclusion": {
+     "scans": 7,
+     "occludedRays": 0,
+     "maxOccludedRays": 0
+    }
+   }
+  ]
+ },
+ "changed": []
+}

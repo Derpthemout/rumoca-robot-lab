@@ -81,6 +81,28 @@ try {
     lidar.frame.position[2] - z - .03 * Math.sin(roll)) < 1e-9);
   assert.ok(Math.abs(lidar.frame.rotation[0] - Math.cos(yaw)) < 1e-9);
   assert.ok(lidar.ranges.some(range => range !== null));
+  // Roadmap B3b: with self-occlusion on, a trunk depth sensor looking down at the legs loses the returns the legs block.
+  const captureStatus = async () => {
+    await page.evaluate(() => { document.querySelector('#sensor-status').dataset.returns = ''; });
+    await ui('#capture').click();
+    await page.waitForFunction(() => document.querySelector('#sensor-status').dataset.returns !== '');
+    return page.evaluate(() => ({...document.querySelector('#sensor-status').dataset}));
+  };
+  await ui('#sensor').selectOption('depth');
+  await ui('#sy').fill('0');await ui('#sw').fill('0');await ui('#sp').fill('60');
+  const openView = await captureStatus();
+  await ui('#selfOcclusion').check();
+  await page.waitForFunction(() => document.querySelector('#selfOcclusion').dataset.ready === 'true', {}, {timeout: 30000});
+  const occludedView = await captureStatus();
+  await ui('#selfOcclusion').uncheck();
+  const restoredView = await captureStatus();
+  assert.equal(openView.blocked, '');
+  assert.ok(Number(occludedView.blocked) > 0);
+  assert.ok(Number(occludedView.returns) < Number(openView.returns));
+  assert.deepEqual(restoredView, openView);
+  const selfOcclusion = {returnsOff: Number(openView.returns), returnsOn: Number(occludedView.returns), blockedRays: Number(occludedView.blocked)};
+  await ui('#sp').fill('0');await ui('#sy').fill('0.03');await ui('#sw').fill('20');
+  await ui('#sensor').selectOption('lidar');
   await ui('#levelLidar').check();
   await ui('#liveSensor').check();
   await ui('#coupledWalk').click();
@@ -394,7 +416,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'],
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -410,7 +432,7 @@ try {
       goalHoldSeconds:configuredExecution.holdTime},
     pushRecovery:{...recovery.summary,maxRelativeDifferenceFromNode:recoveryMaxRelative,repeatedMaxRelativeDifferenceFromNode:repeatedMaxRelative},
     pushLab:{outcome:pushEpisode.outcome,summary:pushEpisode.summary},livePush,
-    go1: go1, robotSelector,
+    go1: go1, robotSelector, selfOcclusion,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

@@ -13,6 +13,7 @@ import {bodyRouteClearance,type BodyOutline} from './body-outline';
 import {readOrientation} from './standing';
 import {RELOCALIZATION,StoredMapLocalizer,type StoredKeyframe} from './relocalization';
 import {ReferenceGait, type GaitInference} from './walking';
+import type {SelfOcclusion} from './self-occlusion';
 
 const GOAL: Point2 = [.128, -.126];
 export const WAYPOINT_TOLERANCE = .038;
@@ -38,13 +39,20 @@ const scanScene = labBoxes.map(box => {
 
 const replayObstacleMesh=new Mesh(new BoxGeometry(...replayObstacleSize),new MeshBasicMaterial());
 
-function scanAt(state: CoupledSnapshot, rangeError?: () => number,config?:VirtualLidarConfig) {
+/** Self-occlusion tally for one trial (roadmap B3b). */
+export interface SelfOcclusionStats {scans:number;occludedRays:number;maxOccludedRays:number}
+function scanAt(state: CoupledSnapshot, rangeError?: () => number,config?:VirtualLidarConfig,occlusion?:{model:SelfOcclusion;stats:SelfOcclusionStats}) {
   if(state.testObstacle){
     replayObstacleMesh.position.set(...state.testObstacle.position);
     replayObstacleMesh.updateMatrixWorld(true);
   }
   const scene=state.testObstacle?[...scanScene,replayObstacleMesh]:scanScene;
-  const scan = sampleSensor(levelLidarFrame(state.root.position,state.imu.orientation,config?.heightMetres), 'lidar', scene,config?.rangeMetres,config?.rays);
+  let scan = sampleSensor(levelLidarFrame(state.root.position,state.imu.orientation,config?.heightMetres), 'lidar', scene,config?.rangeMetres,config?.rays);
+  if(occlusion){
+    const result=occlusion.model.apply(scan,state.frames);scan=result.scan;
+    occlusion.stats.scans++;occlusion.stats.occludedRays+=result.occludedRays;
+    occlusion.stats.maxOccludedRays=Math.max(occlusion.stats.maxOccludedRays,result.occludedRays);
+  }
   if (rangeError) scan.ranges = scan.ranges.map(range => range === null ? null : Math.max(.005, Math.min(scan.maxRange, range + rangeError())));
   return scan;
 }
@@ -121,6 +129,8 @@ interface NavigationOptions {
   push?:ScheduledPush;
   /** Further goals after the replay route's goal, each planned on the observed map when the previous leg holds (roadmap C3). */
   missionGoals?:Point2[];
+  /** The robot's own body blocks LiDAR rays; blocked rays report no return (roadmap B3b). */
+  selfOcclusion?:SelfOcclusion;
 }
 
 export class NavigationTrial {
@@ -136,6 +146,9 @@ export class NavigationTrial {
   private current: NavigationSnapshot;
   private scanTick = 0;
   private readonly lidar?:VirtualLidar<ReturnType<typeof scanAt>>;
+  private readonly occlusion?:{model:SelfOcclusion;stats:SelfOcclusionStats};
+  /** Rays the robot's own body blocked, when self-occlusion is on. */
+  get selfOcclusionStats():SelfOcclusionStats|undefined {return this.occlusion&&{...this.occlusion.stats};}
   private lidarReady=true;
   private lidarScansUsed=0;
   private lidarTiming:{lastCaptureSeconds:number;lastDeliverySeconds:number}|undefined;
@@ -156,6 +169,7 @@ export class NavigationTrial {
   private calmTicks=0;
 
   constructor(private readonly sim: CoupledMicroduck, profile: RobotProfile, infer: GaitInference, private readonly options: NavigationOptions = {}) {
+    if(options.selfOcclusion)this.occlusion={model:options.selfOcclusion,stats:{scans:0,occludedRays:0,maxOccludedRays:0}};
     const obstacle=options.obstacle;
     if(obstacle&&(!options.replayRoute||!Number.isFinite(obstacle.appearAtSeconds)||obstacle.appearAtSeconds<0||
       obstacle.appearAtSeconds>=TRIAL_TIMEOUT||!obstacle.position.every(Number.isFinite))){
@@ -181,7 +195,7 @@ export class NavigationTrial {
         this.lidarReady=false;
         this.estimate={x:options.initial.x,y:options.initial.y,yaw:options.initial.yaw};
       }else{
-        this.estimate=this.mapping.integrate(scanAt(initial,options.rangeError),initial.time)!.estimate;
+        this.estimate=this.mapping.integrate(scanAt(initial,options.rangeError,undefined,this.occlusion),initial.time)!.estimate;
       }
       if (replay) {
         this.waypoints = corners(replay.points);
@@ -232,9 +246,9 @@ export class NavigationTrial {
     if(!this.obstruction||this.options.resumeAfterObstacle){
       try {
         const observations=this.lidar
-          ? this.lidar.advance(state.time,()=>scanAt(state,undefined,this.lidar!.config))
+          ? this.lidar.advance(state.time,()=>scanAt(state,undefined,this.lidar!.config,this.occlusion))
           : this.scanTick++%SCAN_TICKS===0
-            ? [{...scanAt(state,this.options.rangeError),captureTimeSeconds:state.time,deliveryTimeSeconds:state.time}]
+            ? [{...scanAt(state,this.options.rangeError,undefined,this.occlusion),captureTimeSeconds:state.time,deliveryTimeSeconds:state.time}]
             : [];
         for(const observation of observations){
           if(this.recovery?.trackingLostAtSeconds!=null&&this.recovery.resumedAtSeconds===null){this.lostScan=observation;continue;}

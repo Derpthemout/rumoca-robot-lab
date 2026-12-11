@@ -58,7 +58,7 @@ validation notes before that run.
 | B2 | **Relocalization.** Done 2026-12-09 (57/60 frozen loss points, 0 wrong poses; lab UI not wired). Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
-| B3b | **LiDAR and depth self-occlusion.** Split from B3 2026-12-10. Rays that hit the robot's own body. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
+| B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
 ### C. Navigation and planning
 
@@ -83,6 +83,16 @@ validation notes before that run.
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**B3b thresholds (declared 2026-12-11, before implementation).**
+
+- *Model:* the robot's visual meshes, placed by the simulated link frames, block sensor rays. The link that carries the sensor is excluded (the trunk for the level LiDAR, the mount link for lab captures), since the sensor looks out of it. A ray is self-occluded when it crosses another link's geometry before its scene hit, or before maximum range when it has none. An occluded ray is self-filtered: it reports no return, as a body-mask filter would. No minimum range, housing radius or angular mask is tuned.
+- *Geometry:* exact triangle slices at the level LiDAR plane; 3D ray–triangle tests for depth.
+- *Measured before this declaration (exploration, reference walk, 128 rays):* at the default 0.135 m plane, the neck blocks 0–22 rays per scan (mean 1.0). At 0.14 m, it blocks a mean of 21 (max 25). Below 0.10 m, the hips and upper legs block over 80.
+- *Off by default:* with it off, every committed fixture and the fast suite reproduce exactly.
+- *Rerun with it on* (the replay trace is recorded with occlusion too): the default navigation trial, the detour scenarios and the obstacle scenarios (with and without the swept-body gate), the configured 0.14 m LiDAR route at 10 Hz and 5 Hz, all 50 route-push seeds, and the four missions. Compare against the same runs with it off, and list every case whose outcome changed, with its mechanism.
+- *Lab:* a self-occlusion option applies the same model to lab LiDAR and depth captures. It is checked in Edge.
+- *Bar:* this objective records and explains; it sets no pass threshold. Reruns are identical.
 
 **B3a thresholds (declared 2026-12-10, before implementation).**
 

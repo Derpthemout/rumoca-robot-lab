@@ -1,3 +1,4 @@
+import type {SelfOcclusion} from './self-occlusion';
 import type {BodyOutline} from './body-outline';
 import type {CoupledMicroduck} from './coupled';
 import {prepareReplayNavigation,type LidarReplayReport} from './lidar-replay';
@@ -24,11 +25,11 @@ export function prepareDetourScenarios(replay:LidarReplayReport){
 }
 
 export async function runDetourScenarios(sim:CoupledMicroduck,profile:RobotProfile,infer:GaitInference,
-    setup:ReturnType<typeof prepareDetourScenarios>,bodyOutline?:BodyOutline){
+    setup:ReturnType<typeof prepareDetourScenarios>,bodyOutline?:BodyOutline,selfOcclusion?:SelfOcclusion){
   const results=[];
   for(const scenario of cases){
     const trial=new NavigationTrial(sim,profile,infer,{initial:setup.initial,replayRoute:setup.route,
-      obstacle:scenario.obstacle,resumeAfterObstacle:true,bodyOutline});
+      obstacle:scenario.obstacle,resumeAfterObstacle:true,bodyOutline,selfOcclusion});
     let state=trial.snapshot(),stepCount=0;
     while(!state.navigation.done){
       const next=await trial.step();
@@ -49,7 +50,7 @@ export async function runDetourScenarios(sim:CoupledMicroduck,profile:RobotProfi
         detour===null&&(replay.liveScansDuringBrake??0)>0&&nav.detail==='Original goal is blocked or lacks observed clearance.');
     results.push({scenario,actual:nav.phase,matches,detail:nav.detail??null,elapsedSeconds:state.time,stepCount,detour,
       trueGoalErrorMetres:replay.trueGoalErrorMetres,goalHoldSeconds:nav.holdTime,brakingHoldSeconds:replay.brakingHoldSeconds,
-      contactEvidence:{...contactEvidence,expectedSubsteps}});
+      contactEvidence:{...contactEvidence,expectedSubsteps},...(selfOcclusion?{selfOcclusion:trial.selfOcclusionStats}:{})});
   }
   return {format:'microduck-detour-scenarios',version:1,route:setup.route,model:sim.info,results,passed:results.every(r=>r.matches)};
 }

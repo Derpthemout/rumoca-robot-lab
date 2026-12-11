@@ -1,0 +1,73 @@
+{
+ "format": "microduck-self-occlusion-rerun",
+ "version": 1,
+ "set": "configured",
+ "mountLink": "trunk_base",
+ "nominal": {
+  "phases": {
+   "passed": 1,
+   "tracking-lost": 1
+  },
+  "cases": [
+   {
+    "name": "configured-10hz",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 7.4,
+    "trueGoalErrorMetres": 0.0127,
+    "selfOcclusion": null,
+    "traceOcclusion": null
+   },
+   {
+    "name": "configured-5hz",
+    "phase": "tracking-lost",
+    "detail": "Error: Tracking lost: residual or motion exceeds local tracking bounds",
+    "endSeconds": 2.64,
+    "trueGoalErrorMetres": 0.1241,
+    "selfOcclusion": null,
+    "traceOcclusion": null
+   }
+  ]
+ },
+ "withSelfOcclusion": {
+  "phases": {
+   "passed": 1,
+   "tracking-lost": 1
+  },
+  "cases": [
+   {
+    "name": "configured-10hz",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 7.4,
+    "trueGoalErrorMetres": 0.0136,
+    "selfOcclusion": {
+     "scans": 75,
+     "occludedRays": 618,
+     "maxOccludedRays": 13
+    },
+    "traceOcclusion": {
+     "scans": 65,
+     "occludedRays": 675
+    }
+   },
+   {
+    "name": "configured-5hz",
+    "phase": "tracking-lost",
+    "detail": "Error: Tracking lost: residual or motion exceeds local tracking bounds",
+    "endSeconds": 2.44,
+    "trueGoalErrorMetres": 0.1088,
+    "selfOcclusion": {
+     "scans": 13,
+     "occludedRays": 101,
+     "maxOccludedRays": 12
+    },
+    "traceOcclusion": {
+     "scans": 33,
+     "occludedRays": 320
+    }
+   }
+  ]
+ },
+ "changed": []
+}

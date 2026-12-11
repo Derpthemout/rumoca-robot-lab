@@ -1047,3 +1047,58 @@ No suite had a limit-violation episode. Two runs of the first three seeds gave i
 - The IMU values are assumed, not measured on the Microduck's hardware.
 - The model covers attitude and gyro only. The gait policy's other inputs (joint states) are still exact.
 - Navigation suites were not rerun with the IMU model.
+
+## LiDAR and depth self-occlusion (roadmap B3b) — 2026-12-11
+
+The criteria were declared in the roadmap before implementation.
+
+**Model** (`src/robotics/self-occlusion.ts`, `SelfOcclusion`).
+- The robot's visual meshes (797k triangles), placed by the simulated link frames, block sensor rays.
+- The link that carries the sensor is excluded. That is the trunk for the level LiDAR, and the mount link for lab captures.
+- A blocked ray is self-filtered, so it reports no return.
+- Level LiDAR uses exact triangle slices at the scan plane. Depth uses 3D ray–triangle tests, with each part culled by its bounding sphere.
+- Nothing is tuned: there is no minimum range, housing radius or angular mask.
+
+**Where it applies.**
+- `NavigationTrial` takes a `selfOcclusion` option. The obstacle and detour scenario runners take it as a parameter, and their results then report how many rays were blocked.
+- In the lab, the "Robot body blocks rays" option applies it to manual captures, automatic captures and configured LiDAR recording.
+- With it off, outputs are unchanged. `sampleSensor` now shares its ray directions with the model, with identical arithmetic. The fast suite and the Edge check passed against the committed fixtures.
+
+**What it blocks** (reference walk, measured before the declaration):
+- At the default 0.135 m plane, the neck crosses the plane only briefly. In the recorded trace, one scan at 0.6 s, as the gait starts, lost 22 of 128 rays. They form a forward sector about 60° wide, centred on straight ahead.
+- In navigation runs, that is typically 44 blocked rays over the whole run (at most 23 in one scan).
+- At the configured 0.14 m plane, the neck blocks rays in most scans: 618 rays over 75 scans in the 10 Hz run, up to 13 of 64 in a scan.
+- Below 0.10 m, the hips and upper legs block more than 80 of 128 rays.
+
+**Results** (`tests/robot-self-occlusion.test.ts`, full mode; records in `docs/evidence/self-occlusion/<set>.json`). The replay trace was recorded with occlusion on as well.
+
+| Suite | Off | On | Outcome changes |
+| --- | --- | --- | --- |
+| Default navigation route | passed | passed | none (identical end time and localization error) |
+| Detours, ungated and gated (4 each) | 3 passed, 1 refused, each | same | none; end times moved by −0.2 to +0.7 s |
+| Obstacle scenarios, ungated and gated (6 each) | 2 passed, 3 blocked, 1 insertion rejected, each | same | none |
+| Configured 0.14 m LiDAR | 10 Hz passed, 5 Hz tracking lost | same | none; 10 Hz goal error 12.7 → 13.6 mm |
+| Route push (50 seeds) | 49 passed, 1 refused | 49 passed, 1 refused (same seed and reason) | none; max passed goal error 28.7 → 33.7 mm (tolerance 38 mm), mean 20.5 → 20.5 mm |
+| Missions (4) | 2 passed, 2 blocked at the declared leg | same | none |
+
+**Why times and errors moved.**
+- The occluded replay trace gives the same planned route and initial pose.
+- The live navigation scans lose the forward sector for one or two scans early in the walk. That changes the scan-matching estimate slightly, which changes the gait commands, so end times and goal errors shift.
+- Every changed scan still matched well enough. With the configured 0.14 m LiDAR, the persistent neck shadow did not stop the 10 Hz run. The 5 Hz run still loses tracking at the corner, as it does without occlusion.
+
+**Repeatability.** The default-route and configured sets ran twice in one test with identical results. A second run of the scenario, route-push and mission sets matched their saved records exactly.
+
+**Checks.**
+- `tests/robot-self-occlusion-model.test.ts` (fast suite) runs on the standing robot.
+  - A plane above the robot leaves the scan unchanged.
+  - At 0.08 m, more than 60 rays are blocked. Every ray blocked before its scene hit is nulled and the others are untouched.
+  - Planar slicing and 3D depth rays agree within 1 cm on the body seen from 0.3 m behind the robot.
+- Edge check: a trunk depth sensor pitched 60° down gave 1,536 returns with the option off and 506 with it on (1,030 rays blocked by the legs). Turning it off restored all 1,536.
+- TypeScript and the build passed.
+- `npm run test:robot` passed (101 tests, 1 expected failure, 9 deferred), but took 375 s while League of Legends was running. That is not a valid budget measurement. The previous measurement under normal load was 237 s, and this objective adds one roughly 16 s test file.
+
+**Limits.**
+- Visual meshes are the body model: the STL shells, not measured hardware.
+- Self-filtering assumes a perfect body mask. A sensor without one would instead see the body as a nearby obstacle, which this model does not simulate.
+- Only the bundled Microduck has visual meshes. Go1 and custom profiles are not occluded.
+- Push recovery's own LiDAR (relocalization inside `RecoveryEnvironment`) was not rerun with occlusion.

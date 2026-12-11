@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Added LiDAR and depth self-occlusion (roadmap B3b, completing B3). The robot's own meshes block sensor rays, excluding the link the sensor is mounted on, and blocked rays report no return. During the walk, the neck briefly hides a forward sector of the default LiDAR plane. Rerunning every navigation suite with it on changed no outcome: route push stays at 49/50 and missions at 2 passed and 2 blocked. Only end times and goal errors move a little. The lab's sensor card has a "Robot body blocks rays" option for LiDAR and depth captures. With it off, nothing changes.
+
 ## 2026-12-10
 
 - Added IMU noise and latency to the coupled Microduck (roadmap B3a, the first half of B3). The assumed model has a 20 ms delay, gyro noise and bias, and roll and pitch offset and noise, seeded per episode. Controllers read the modelled IMU, while scoring uses the true values. With it on, held-out push recovery drops from 27% to 21% for the stance controller and from 50% to 46% for the residual policy. Stepping goes from 100 to 98, because two triggers fired late. Stepping with hand-back stays at 100/100. Every changed episode is listed with its cause. With the model off, nothing changes.
