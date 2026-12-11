@@ -1000,3 +1000,50 @@ The criteria were declared in the roadmap before implementation.
 **Limits.**
 - Go1 mode is a viewer and controller for the simulated Go1 on Playground's flat floor. It has no push, terrain, sensor or navigation features, and no hardware claim.
 - Opening Go1 in the browser takes about 10–20 s: the files are hash-checked, and MuJoCo and Rumoca each compile the model.
+
+## IMU noise and latency (roadmap B3a) — 2026-12-10
+
+B3 was split into B3a (IMU) and B3b (LiDAR and depth self-occlusion). The B3a model and criteria were declared in the roadmap before implementation.
+
+**Model** (`src/robotics/imu-model.ts`, `ASSUMED_IMU`). This is an assumed model, not identified from hardware.
+- 20 ms latency (one control step).
+- Gyro: white noise σ = 0.02 rad/s per axis, plus a constant bias per episode within ±0.01 rad/s per axis.
+- Roll and pitch: a constant offset per episode within ±0.5°, plus white noise σ = 0.3°.
+- Seeded from the episode seed.
+
+**How it is applied.**
+- `CoupledMicroduck.configureImu` samples the model once per control step until the next reset, and `snapshot().imu` returns that reading. `trueImu()` keeps the true sensor values.
+- `RecoveryEnvironment.imuModel` turns it on for each episode. Controllers read the modelled IMU: stance balance, the stepping trigger, the hand-back calm test, the gait and residual policy observations, and LiDAR levelling. Success, falls, the settle test, reward and recorded tilt use `trueImu()`.
+- With the model off, the code paths are unchanged. The fast suite passes, and the in-run nominal stance baseline reproduces the committed held-out result exactly (27%, 73 falls).
+
+**Results** (held-out seeds 1,000,000–1,000,099, flat ground; `tests/robot-imu-realism.test.ts`, records in `docs/evidence/push-recovery/imu-realism-<set>.json`):
+
+| Suite | Nominal | With IMU error | Falls | Changed outcomes |
+| --- | --- | --- | --- | --- |
+| Stance baseline | 27/100 | 21/100 | 73 → 79 | 8 (7 worse, 1 better) |
+| Residual policy | 50/100 | 46/100 | 50 → 54 | 6 (5 worse, 1 better) |
+| Stepping (2.4 s) | 100/100 | 98/100 | 0 → 0 | 2 (both not settled) |
+| Stepping + hand-back (6 s) | 100/100 | 100/100 | 0 → 0 | none |
+
+No suite had a limit-violation episode. Two runs of the first three seeds gave identical episodes.
+
+**Explanations.**
+- **Stance and residual.** Every changed episode is a stance-only episode near the recovery boundary (0.11–0.34 m/s). The modelled IMU changes the ankle-strategy feedback enough to tip a marginal case either way.
+  - A single-component ablation on the 14 changed episodes was explored and is not a criterion. It re-drew the noise for each component.
+  - With the 20 ms latency alone, 6 of the 14 flipped the same way. Bias and offset alone flipped 3, and noise alone 3; some episodes flip with more than one component. 6 flipped only with all components together.
+  - The one improved baseline episode (seed 1,000,004) recovered with bias and offset alone. The improved residual episode (seed 1,000,040) recovered with noise alone.
+- **Stepping.**
+  - Seed 1,000,039's trigger moved from 0.98 s to 1.48 s. Seed 1,000,051 triggered only with IMU error, at 1.52 s.
+  - In both, the gait then had too little of the 2.4 s episode left to pass the settle test. Neither fell.
+  - In the ablation, no single component delayed the trigger that much: latency alone triggered seed 1,000,039 at 0.92 s and seed 1,000,051 at 0.46 s.
+- **Trigger timing.** It changed in 80 of the 84 stepped episodes, mostly by one control step because of the latency, but the count that stepped stayed 84 in both stepping suites. Hand-back's 6 s episodes leave time to settle, so all 84 stepped episodes still handed back and all 100 succeeded.
+
+**Checks.**
+- `tests/robot-imu-model.test.ts` (fast suite) checks the error process. Same seed, same samples. One step of latency. Gyro bias and noise within the declared values. Attitude error under 2.5°. A zero model is the identity.
+- `npm run test:robot`: 100 passed, 1 expected failure, 9 deferred, in 237 s, under the 240 s budget. This run was not under the earlier CPU load, so it also settles E3's budget question.
+- TypeScript and the build passed. The browser is unaffected because the model is off unless set, so the Edge check was not rerun.
+
+**Limits.**
+- The IMU values are assumed, not measured on the Microduck's hardware.
+- The model covers attitude and gyro only. The gait policy's other inputs (joint states) are still exact.
+- Navigation suites were not rerun with the IMU model.

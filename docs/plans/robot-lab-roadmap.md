@@ -57,6 +57,8 @@ validation notes before that run.
 | B1 | **Loop closure on replay maps.** Done 2026-12-09 (batch closure in `closeReplayLoops`; lab UI not wired). Scan-matching revisits of an earlier map region, with verified geometry before acceptance. | On a recorded loop trace: return-to-start pose error lower than odometry alone, no false closures on the stress-test traces, deterministic results across reruns. |
 | B2 | **Relocalization.** Done 2026-12-09 (57/60 frozen loss points, 0 wrong poses; lab UI not wired). Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
+| B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
+| B3b | **LiDAR and depth self-occlusion.** Split from B3 2026-12-10. Rays that hit the robot's own body. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
 ### C. Navigation and planning
 
@@ -81,6 +83,18 @@ validation notes before that run.
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**B3a thresholds (declared 2026-12-10, before implementation).**
+
+- *IMU model (assumed, not identified from hardware):*
+  - 20 ms latency (one control step).
+  - Gyro: white noise σ = 0.02 rad/s per axis per sample, plus a constant bias per episode, uniform in ±0.01 rad/s per axis.
+  - Orientation: roll and pitch each get a constant offset per episode, uniform in ±0.5°, plus white noise σ = 0.3° per sample.
+  - The noise is seeded from the episode seed, so reruns are identical.
+- *Where it applies:* only to what controllers read: stance balance, the stepping trigger, the hand-back calm test, the gait policy's observation, the residual policy's observation and LiDAR levelling. Success, falls, the settle test, reward and recorded tilt use the true sensor values.
+- *Off by default:* with the model off, every committed fixture and the fast suite reproduce exactly.
+- *Rerun:* frozen held-out seeds 1,000,000–1,000,099 on flat ground: stance baseline, residual policy, stepping and hand-back. Report the summary changes against the committed results, and list every episode whose success or fall outcome changed, with its mechanism (trigger timing, hand-back timing or settle).
+- *Bar:* this objective records and explains; it sets no success threshold. Two runs give identical results.
 
 **E3 thresholds (declared 2026-12-10, before implementation).**
 

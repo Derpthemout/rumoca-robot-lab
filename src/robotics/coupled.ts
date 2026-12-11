@@ -3,6 +3,7 @@ import type {MainModule, MjData, MjModel} from '@mujoco/mujoco';
 import type {Frame, RobotProfile, Vec3} from './model';
 import {homePose, validatePose} from './motion';
 import {labBoxes,replayObstacleSize} from './lab-scene';
+import {ImuErrorProcess,type ImuErrorModel,type ImuReading} from './imu-model';
 import {FLAT,groundHeight,groundNormal,multiplyQuaternion,slopeQuaternion,terrainGeoms,validateTerrain,type Terrain} from './terrain';
 
 export const COUPLED_STEP = .02;
@@ -138,6 +139,8 @@ export class CoupledMicroduck {
   private checkedObstacleSubsteps=0;
   private obstacleContactSubsteps=0;
   private contactAudit=false;
+  /** Roadmap B3a: optional IMU error process; snapshot().imu then reports what a controller reads. Reset clears it. */
+  private imuError:{process:ImuErrorProcess;current:ImuReading}|undefined;
   private auditedSubsteps=0;
   private prohibitedSubsteps=0;
   private sceneContactSubsteps=0;
@@ -450,6 +453,7 @@ export class CoupledMicroduck {
   private initialize(height: number, roll: number, q: number[], placement?: StandingPlacement, attitude: 'surface' | 'level' = 'surface') {
     const {data, model, engine} = this;
     engine.mj_resetData(model, data);
+    this.imuError=undefined;
     this.obstacleActive=false;
     this.checkedObstacleSubsteps=0;
     this.auditedSubsteps=0;
@@ -553,6 +557,23 @@ export class CoupledMicroduck {
     if (Math.abs(data.time - expected) > 1e-8) throw Error('MuJoCo simulation time reset unexpectedly');
     // mj_step integrates qpos after computing transforms. Refresh derived state at the new time.
     engine.mj_forward(model, data);
+    if (this.imuError) this.imuError.current = this.imuError.process.sample(this.trueImu());
+    return this.snapshot();
+  }
+
+  /** The IMU sensor's true reading now, whatever error model is configured. */
+  trueImu(): ImuReading {
+    return {orientation: read(this.data.sensordata, this.orientationAddress, 4) as Quaternion,
+      angularVelocity: read(this.data.sensordata, this.gyroAddress, 3) as Vec3};
+  }
+
+  /**
+   * Roadmap B3a: apply a seeded IMU error model from the current state until the next reset (null removes it).
+   * Each control step samples it once, so snapshots between steps (such as after a push) repeat that step's reading.
+   */
+  configureImu(model: ImuErrorModel | null, seed = 0) {
+    this.imuError = model ? {process: new ImuErrorProcess(model, seed), current: this.trueImu()} : undefined;
+    if (this.imuError) this.imuError.current = this.imuError.process.sample(this.trueImu());
     return this.snapshot();
   }
 
@@ -598,10 +619,12 @@ export class CoupledMicroduck {
         contacts.delete();
       }
     }
-    const imu = {
-      orientation: read(data.sensordata, this.orientationAddress, 4) as Quaternion,
-      angularVelocity: read(data.sensordata, this.gyroAddress, 3) as Vec3,
-    };
+    const imu = this.imuError
+      ? {orientation: [...this.imuError.current.orientation] as Quaternion, angularVelocity: [...this.imuError.current.angularVelocity] as Vec3}
+      : {
+        orientation: read(data.sensordata, this.orientationAddress, 4) as Quaternion,
+        angularVelocity: read(data.sensordata, this.gyroAddress, 3) as Vec3,
+      };
     const obstaclePosition=this.obstacleMocap<0?undefined:read(data.mocap_pos,this.obstacleMocap*3,3) as Vec3;
     const testObstacle=obstaclePosition&&obstaclePosition[2]>0
       ? {position:obstaclePosition,robotContacts:robotObstacleContacts}:undefined;

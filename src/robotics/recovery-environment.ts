@@ -2,6 +2,7 @@ import {COUPLED_STEP,type CoupledMicroduck,type CoupledSnapshot} from './coupled
 import type {RobotProfile} from './model';
 import {seededRandom} from './seeded-random';
 import {groundNormal} from './terrain';
+import type {ImuErrorModel} from './imu-model';
 import {STANCE_RAMP_SECONDS,SupportedStanceController} from './stance-execution';
 import {readOrientation,standingPose} from './standing';
 import {ReferenceGait,type GaitInference} from './walking';
@@ -77,6 +78,8 @@ export class RecoveryEnvironment {
   private readonly stiffness:number[];
 
   private readonly attitude:'surface'|'level';
+  /** Roadmap B3a: an IMU error model applied to what the controllers read, seeded per episode. Off when undefined. */
+  imuModel?:ImuErrorModel;
   /** Optional observer for playback: called with the reset state, then after every control step with any push applied in it. */
   recorder?:(state:CoupledSnapshot,pushes:Push[])=>void;
   /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance).
@@ -323,6 +326,9 @@ export class RecoveryEnvironment {
     if(override&&!(Number.isFinite(override.speed)&&override.speed>=0&&Number.isFinite(override.headingRad)))throw Error('Push must have a finite non-negative speed and finite heading');
     const push=override?{speed:override.speed,headingRad:override.headingRad}:pushForSeed(seed);
     let state=this.sim.resetStanding(this.stand,0,undefined,this.attitude);
+    if(this.imuModel)state=this.sim.configureImu(this.imuModel,seed);
+    // Roadmap B3a: controllers read state.imu (with any error model); scoring reads the true sensor.
+    const truth=(s:CoupledSnapshot)=>this.imuModel?{...s,imu:this.sim.trueImu()}:s;
     this.controller.reset();reset?.();
     this.recorder?.(state,[]);
     let total=0,effort=0,limitViolationSteps=0,fallen=false,settled=0,step=0;
@@ -336,18 +342,18 @@ export class RecoveryEnvironment {
       if(extra)state=this.sim.pushRoot(extra.speed*Math.cos(extra.headingRad),extra.speed*Math.sin(extra.headingRad));
       this.recorder?.(state,[...(step===PUSH_STEP?[push]:[]),...(extra?[extra]:[])]);
       observe?.(state);
-      const {roll,pitch,tilt}=readOrientation(state);
+      const scored=truth(state),{roll,pitch,tilt}=readOrientation(scored);
       const torque=state.torque.reduce((s,t)=>s+t*t,0);
       effort+=torque;
       if(state.q.some((q,i)=>q<this.profile.joints[i].limits[0]-1e-3||q>this.profile.joints[i].limits[1]+1e-3))limitViolationSteps++;
-      total+=-(roll*roll+pitch*pitch)-.05*state.imu.angularVelocity.reduce((s,w)=>s+w*w,0)-.01*torque;
+      total+=-(roll*roll+pitch*pitch)-.05*scored.imu.angularVelocity.reduce((s,w)=>s+w*w,0)-.01*torque;
       if(tilt>=Math.PI/4||state.root.position[2]<.06){fallen=true;total-=20;break;}
       const calm=state.support.every(Boolean)&&tilt<5*Math.PI/180&&Math.hypot(...state.root.linearVelocity)<.04;
       settled=calm?settled+1:0;
     }
     const steps=Math.min(step,episodeSteps);
     return {seed,push,steps,return:total,fallen,success:!fallen&&settled>=SETTLE_STEPS,limitViolationSteps,
-      effort:effort/steps,finalTiltDeg:readOrientation(state).tilt*180/Math.PI};
+      effort:effort/steps,finalTiltDeg:readOrientation(truth(state)).tilt*180/Math.PI};
   }
 }
 
