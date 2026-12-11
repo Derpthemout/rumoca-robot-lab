@@ -1247,3 +1247,54 @@ Criteria were declared in the roadmap before the change.
 - Manifests run `npx vitest run` directly rather than the npm scripts, so `npm run reproduce` is unaffected. The manifest coverage test passed within the fast suite.
 
 **Limit:** the 4-minute budget now assumes a machine with at least 4 free cores. On fewer cores the suite runs slower, and no test changed to compensate. TypeScript, the build and the Edge check were not rerun, because only the npm test scripts changed.
+
+## External gait-policy evaluation (roadmap A2b) — done — 2026-12-11
+
+Criteria were declared in the roadmap before implementation.
+
+**What exists now.**
+- **Training brief:** [`docs/plans/gait-policy-brief.md`](../plans/gait-policy-brief.md). It gives:
+  - the policy interface: joint order, reference pose, the 61-value observation, the action scale and the 50 Hz control rate;
+  - the pinned MJCF, profile and VelStand v8 hashes;
+  - the push contract, the stepping trigger, the hand-back rules and the A2 and A5 targets;
+  - the 2026-12-11 deadband finding.
+- **Command:** `npm run eval:gait -- <policy.onnx> [--workers N] [--json file]`
+  (`scripts/evaluate-gait.ts`, with the shared logic in `src/robotics/gait-evaluation.ts`).
+  - It checks the policy's interface before any episode.
+  - It then runs, on worker threads: a travel probe at commands 0, +0.5 and −0.5 m/s; held-out stepping; held-out stepping plus hand-back; A2a's development push grid; and a side-slope development set (5° roll slope, A5a stance, hand-back, seeds 7,000,000–7,000,099).
+- **Fast test:** `tests/robot-gait-eval.test.ts` checks that:
+  - v8 passes the interface check;
+  - policies with two inputs, 13 actions, non-finite actions or the wrong input size are refused;
+  - the development grid's headings are at least 11° from every `PUSH_SWEEP` heading;
+  - the side-slope development seeds don't overlap any frozen seed set;
+  - the grid matches the one A2a explored;
+  - neither the script nor the module imports the frozen sweep.
+
+**v8 as the candidate (the bar).**
+- Every held-out stepping and hand-back episode reproduced `stepping-report.json` and `hand-back-report.json` exactly, per episode as well as in the summaries.
+- The development grid reproduced the zero-command row of `a2a-backward-command-dev.json`: 81 of 112 clean, 191.25° boundary 0.475 m/s.
+- The side-slope development set is new: 98 of 100 succeed, 1 fall, 1 limit-violation episode, 83 stepped, 82 handed back.
+  - Its reference, `docs/evidence/gait-eval/velstand-v8.json`, was written by the second run.
+  - A third run reproduced it, and so did `npm run reproduce` (manifest `gait-eval-velstand-v8`).
+  - A first run before the reference existed gave identical results.
+- One run takes 47–50 s with 4 workers.
+
+**Other policies, recorded only (scratch copies, not vendored, no pass or fail):**
+
+| Policy | Probe travel at 0 / +0.5 / −0.5 (m) | Held-out stepping / hand-back | Dev grid clean | 191.25° boundary | Side slope (dev) |
+| --- | --- | --- | ---: | ---: | --- |
+| VelStand v8 | −0.000 / 0.263 / −0.515 | 100 / 100 | 81 | 0.475 | 98/100, 1 limit-violation episode |
+| `alpha_walking` (`e36332d3…`) | 0.001 / 0.249 / −0.626 | 100 / 100 | 81 | 0.475 | 98/100, 2 falls, no limit violations |
+| current `velstand` (`ce894d30…`) | 0.001 / 0.256 / −0.490 | 100 / 100 | 82 | 0.475 | 79/100, 21 falls |
+
+The dev-grid counts for the two Pollen policies match the A2a exploration exactly (81 and 82). None of the three is a candidate for A2's frozen run.
+
+**Checks.**
+- `npm run test:robot`: 105 passed, 1 expected failure, 10 deferred, in 147 s.
+- TypeScript and the production build passed.
+- The browser is unchanged, so the Edge check was not rerun.
+- The script sits outside `tsconfig`'s include list, like the other evaluation scripts. A temporary config that included it reported only the expected missing Node type declarations.
+
+**Limits.**
+- The command evaluates in this lab's simulation only.
+- A candidate that passes it still needs its A2 acceptance declared before the frozen grid is run.

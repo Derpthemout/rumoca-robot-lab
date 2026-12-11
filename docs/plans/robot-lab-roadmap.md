@@ -51,7 +51,7 @@ validation notes before that run.
 | A4 | **Model variation.** Done 2026-12-09 with A4a (hand-back 640/640 across the frozen variants). Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |
 | A4a | **Load-robust hand-back stance.** Done 2026-12-09 (stiffer ankle pitch balance after hand-back). Keep the post-stepping stance upright when load or stiffness differs from nominal. | Rerun A4's frozen set unchanged: stepping plus hand-back ≥ 90%, no limit violations, nominal results unchanged. |
 | A5 | **Non-flat ground.** Terrain groundwork and a development baseline landed 2026-12-10; A5a (slope stance) is done. Per-terrain criteria declared 2026-12-10 below. Frozen run 2026-12-10: slopes up and down and both near-edge steps pass (100/100 each); the side slope fails the 0-limit-violation bar with one backward-push fall (99/100), so A5 stays open until A2a. Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
-| A2b | **External gait-policy evaluation.** New 2026-12-11. A2a needs a gait trained outside this lab (GPU RL, for example Pollen's mjlab). Give that work a target and a one-command check: a written training brief (observation and action layout, command slots, the pinned Microduck MJCF and its hash, the push contract and what A2 and A5 measure) and `npm run eval:gait -- <policy.onnx>`, which validates the interface and reports held-out stepping and hand-back, the development push grid and A5's side-slope development set against plain VelStand. | The brief is committed. With VelStand v8 as the candidate, the command reproduces the committed plain-stepping results exactly. It never touches the frozen A2 grid unless a candidate's acceptance has been declared first. |
+| A2b | **External gait-policy evaluation.** Done 2026-12-11 ([brief](gait-policy-brief.md); `npm run eval:gait` reproduces v8's records exactly in about 50 s). New 2026-12-11. A2a needs a gait trained outside this lab (GPU RL, for example Pollen's mjlab). Give that work a target and a one-command check: a written training brief (observation and action layout, command slots, the pinned Microduck MJCF and its hash, the push contract and what A2 and A5 measure) and `npm run eval:gait -- <policy.onnx>`, which validates the interface and reports held-out stepping and hand-back, the development push grid and A5's side-slope development set against plain VelStand. | The brief is committed. With VelStand v8 as the candidate, the command reproduces the committed plain-stepping results exactly. It never touches the frozen A2 grid unless a candidate's acceptance has been declared first. |
 | A5a | **Slope-compensated stance.** Done 2026-12-10 (margins 10.58, 10.76 and 11.13 mm against 10.73 mm flat). Solve a standing pose with Rumoca kinematics that keeps both feet flat on a declared slope with the trunk upright. Measure the trigger and settle tests relative to that stance. | On ±5° and 5° side slopes, the robot stands with no push, and the static margin is within 2 mm of flat. Flat results are unchanged. |
 
 ### B. Perception and mapping
@@ -90,6 +90,26 @@ validation notes before that run.
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**A2b thresholds (declared 2026-12-11, before implementation).**
+
+- *Brief:* `docs/plans/gait-policy-brief.md`. It states the policy interface as the lab uses it: observation layout, action layout and scale, joint order, reference pose, control period, the pinned MJCF and profile with their SHA-256 hashes, the recovery contract, the stepping trigger and hand-back rules, and what A2 and A5 measure. It also gives the 2026-12-11 deadband finding, so a trainer knows what VelStand v8 does today.
+- *Command:* `npm run eval:gait -- <policy.onnx> [--workers N] [--json file]`.
+  - *Interface check:* exactly one input and one output; a 61-value observation gives 14 finite actions. Anything else is refused before any episode runs.
+  - *Probe:* forward travel over 3 s at commands of 0, +0.5 and −0.5 after 0.5 s standing.
+  - *Four sets, each compared with plain VelStand v8:*
+    - held-out stepping: seeds 1,000,000–1,000,099;
+    - held-out stepping plus hand-back: the same seeds;
+    - A2a's development push grid: 16 headings offset 11.25° from A2's grid, 0.475–0.775 m/s, plain stepping;
+    - a side-slope development set: the 5° side slope with A5a's stance, stepping plus hand-back, development seeds 7,000,000–7,000,099.
+- *Bar for v8 as the candidate:* the outcomes reproduce exactly:
+  - the committed held-out stepping record (`stepping-report.json`);
+  - the committed held-out hand-back record (`hand-back-report.json`);
+  - the zero-command row of `a2a-backward-command-dev.json`.
+  
+  The side-slope development set is new. Its v8 reference is committed by this objective and must reproduce on a second run. Any mismatch exits with status 1.
+- *Frozen sets:* the command never runs A2's `PUSH_SWEEP` grid or A5's frozen side-slope seeds. A fast test checks that the development grid shares no heading with `PUSH_SWEEP` and that the side-slope seeds don't overlap the frozen seeds. Running either frozen set for a candidate stays a separate step, after that candidate's acceptance has been declared.
+- *Other policies:* reported against v8, with no pass or fail. For example, Pollen's `alpha_walking`, if run from the scratch copy, is only recorded in the validation notes.
 
 **F4 thresholds (declared 2026-12-11, before implementation).**
 

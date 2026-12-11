@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Added a way to test walking policies trained outside the lab (roadmap A2b). `docs/plans/gait-policy-brief.md` describes the interface, the pinned robot model and what the push-recovery objectives measure. `npm run eval:gait -- <policy.onnx>` checks a policy's interface, then compares it with VelStand v8 on the held-out pushes, a development push grid and a side-slope development set, in about 50 s. It never runs the frozen push grid. Run on v8 itself, it reproduces the committed results exactly.
+
 - Sped up the robot test suites (roadmap F4) by running them with 4 workers instead of 2. `npm run test:robot` now takes 148 s instead of 220–240 s, with no test removed or moved, and `npm run test:robot:full` takes 519 s.
 
 - Corrected the backward-stepping record (roadmap A2a, still open). VelStand v8 does walk backward, but only for commands of −0.38 or stronger; the earlier probe only tried weaker ones. Commanding backward steps when a push looks backward made recovery worse on the development grid, because the gait walks backward at only 0.1–0.2 m/s. Two other openly licensed Pollen walking policies did no better. A2 and A5 stay blocked on a gait trained to step backward quickly. The stepping recovery now accepts an optional velocity-command hook, which is off by default.

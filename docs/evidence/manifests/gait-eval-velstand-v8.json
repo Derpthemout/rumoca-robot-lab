@@ -1,0 +1,67 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "gait-eval-velstand-v8",
+  "objective": "A2b",
+  "description": "External gait-policy evaluation run on VelStand v8 itself: held-out stepping and hand-back, A2a's development push grid and the side-slope development set, checked against the committed records.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 1000000,
+      "count": 100
+    },
+    {
+      "name": "side-slope development",
+      "first": 7000000,
+      "count": 100
+    },
+    {
+      "name": "development push grid",
+      "grid": "16 headings offset 11.25 degrees, speeds 0.475-0.775 m/s, episode seed 0"
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11",
+    "esbuild": "0.28.2"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "node",
+          "scripts/evaluate-gait.mjs",
+          "public/robots/velstand-v8.onnx",
+          "--workers",
+          "4",
+          "--json",
+          "{tmp}/gait.json"
+        ]
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/gait-eval/velstand-v8.json",
+      "produced": "{tmp}/gait.json",
+      "ignore": [
+        "seconds"
+      ],
+      "contentSha256": "6331e23787ba427c9bd5180ea91b6b7284e9c474475436b4a973595dc3ab4da2"
+    }
+  ],
+  "notes": "seconds is wall-clock time and is left out of the comparison. The run also exits with status 1 if v8 does not reproduce the committed stepping, hand-back and development-grid records."
+}
