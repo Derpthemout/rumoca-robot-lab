@@ -342,10 +342,59 @@ try {
   assert.match(go1, /^Passed: 11 files match their hashes; Rumoca geometry checked \(4 poses, max /);
   const go1Walk = Number(go1.match(/walked (-?[\d.]+) m/)[1]);
   assert.ok(go1Walk > .3, go1);
+
+  // Roadmap E3: the robot selector switches to an interactive Go1 and back to an unchanged Microduck.
+  const exportExperiment = async () => {
+    const download = page.waitForEvent('download');
+    await ui('#export').click();
+    return JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  };
+  const microduckBefore = await exportExperiment();
+  const openGo1 = async () => {
+    await ui('input[name=robot][value=go1] + span').click();
+    await page.waitForFunction(() => document.querySelector('#go1LabModel').dataset.initial || /Error/.test(document.querySelector('#go1LabState').textContent), {}, {timeout: 120000});
+    return page.evaluate(() => document.querySelector('#go1LabModel').dataset.initial);
+  };
+  const go1Initial = await openGo1();
+  const go1Model = await ui('#go1LabModel').innerText();
+  assert.match(go1Model, /^11 files match their hashes · Rumoca and MuJoCo agree on 4 poses \(max /);
+  assert.ok(Number(go1Model.match(/max ([\d.e+-]+) m/)[1]) <= 1e-6, go1Model);
+  for (const hidden of ['#tab-push', '#tab-navigate', '#tab-sensors', '#tab-joints', '#coupledOpen', '#livePush'])
+    assert.ok(await page.locator(hidden).isHidden(), hidden);
+  const go1Time = () => page.evaluate(() => JSON.parse(document.querySelector('#go1LabState').dataset.state).time);
+  const segment = () => page.evaluate(() => Object.fromEntries(Object.entries(document.querySelector('#go1LabSegment').dataset).map(([k, v]) => [k, Number(v)])));
+  const runSegment = async seconds => {
+    await ui('#go1Run').click();
+    await page.waitForFunction(s => Number(document.querySelector('#go1LabSegment').dataset.duration) >= s, seconds, {timeout: 60000});
+    await ui('#go1Pause').click();
+    await page.waitForFunction(() => !document.querySelector('#go1Run').disabled);
+    return segment();
+  };
+  const go1Stand = await runSegment(2);
+  assert.ok(go1Stand.maxTilt <= 5 && go1Stand.drift <= .05, JSON.stringify(go1Stand));
+  await page.evaluate(() => {const r = document.querySelector('#go1Forward'); r.value = '0.5'; r.dispatchEvent(new Event('input'));});
+  const go1Forward = await runSegment(2);
+  assert.ok(go1Forward.forward >= .5 && go1Forward.forward <= 1.5 && go1Forward.maxTilt <= 15 && go1Forward.minHeight >= .18, JSON.stringify(go1Forward));
+  assert.ok(await go1Time() >= 4);
+  await ui('#go1Reset').click();
+  await page.waitForFunction(() => JSON.parse(document.querySelector('#go1LabState').dataset.state).time === 0);
+  assert.equal(await page.evaluate(() => document.querySelector('#go1LabState').dataset.state), go1Initial);
+  await ui('input[name=robot][value=microduck] + span').click();
+  await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
+  assert.equal(await ui('#coupledState').innerText(), 'Microduck restored exactly as it was before switching robots.');
+  assert.deepEqual(await exportExperiment(), microduckBefore);
+  await ui('#coupledOpen').click();
+  await page.waitForFunction(() => document.querySelector('#coupledModel').textContent.includes('Rumoca geometry checked'), {}, {timeout: 60000});
+  await ui('#coupledExit').click();
+  await page.waitForFunction(() => document.querySelector('#coupledState').textContent === 'Simulation closed.');
+  assert.equal(await openGo1(), go1Initial);
+  await ui('input[name=robot][value=microduck] + span').click();
+  await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
+  const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward};
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({status: 'passed', modelAgreement: trace.model.modelAgreement,
     checks: ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk'],
+      'manual LiDAR mount transform', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'],
     depthTimes: trace.sensors.map(capture => capture.simulationTime),
     replay: {scans:report.map.scans, skipped:report.skipped.length, finalErrorMetres:lastPose.positionError},
     replayRoute: route,
@@ -361,7 +410,7 @@ try {
       goalHoldSeconds:configuredExecution.holdTime},
     pushRecovery:{...recovery.summary,maxRelativeDifferenceFromNode:recoveryMaxRelative,repeatedMaxRelativeDifferenceFromNode:repeatedMaxRelative},
     pushLab:{outcome:pushEpisode.outcome,summary:pushEpisode.summary},livePush,
-    go1: go1,
+    go1: go1, robotSelector,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

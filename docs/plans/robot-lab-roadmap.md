@@ -80,7 +80,16 @@ validation notes before that run.
 | --- | --- | --- |
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
-| E3 | **Robot selector in the lab.** | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+| E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**E3 thresholds (declared 2026-12-10, before implementation).**
+
+- *Selector:* the lab offers Microduck (the default) and Unitree Go1. Every existing Microduck assertion in the Edge check passes unchanged before any switch.
+- *Go1 in the lab:* selecting Go1 loads the vendored files with their SHA-256 hashes checked, passes E2's Rumoca/MuJoCo geometry gate (1e-6), and shows Go1's meshes in the 3D view, posed from Rumoca frames. Microduck-only sections are hidden, and any open Microduck simulation is closed first.
+- *Go1 controls:* play, pause, reset and a velocity command within the policy's range. In Edge, 2 s at zero command keeps tilt ≤ 5° and drift ≤ 5 cm. Then 2 s at 0.5 m/s forward travels 0.5–1.5 m with tilt ≤ 15° and height ≥ 0.18 m.
+- *Clean reset:* reset returns Go1 to its exact initial state. Switching back to Microduck frees Go1 in the worker and restores the Microduck joint pose and frames exactly as they were before the switch, and a Microduck simulation then opens normally. Switching Go1 → Microduck → Go1 gives an identical initial Go1 state.
+- *Node:* the lab's Go1 session, run with E2's walking schedule, reproduces `runGo1Episode`'s states exactly, and its reset is exact.
+- *Limits on claims:* this is a viewer and controller for the simulated Go1, with no Go1 push, terrain or navigation features.
 
 **A5 thresholds (declared 2026-12-10, before any frozen terrain run).** Explored only on development seeds 7,000,000–7,000,019.
 

@@ -7,6 +7,11 @@ import {REFERENCE_POLICY_PATH,ReferenceGait,type GaitInference} from './walking'
 
 type Quaternion=[number,number,number,number];
 const read=(values:Float64Array,start:number,count:number)=>Array.from(values.subarray(start,start+count));
+const readAny=(values:ArrayLike<number>,start:number,count:number)=>Array.from({length:count},(_,i)=>Number(values[start+i]));
+
+/** One display shape of a MuJoCo robot, posed relative to its body (see MujocoArticulatedRobot.visualGeometry). */
+export type VisualGeometry={body:string;position:Vec3;quaternion:Quaternion;rgba:number[]}&
+  ({kind:'mesh';vertices:Float32Array;faces:Uint32Array}|{kind:'sphere';radius:number});
 
 /** Adapts the verified Microduck simulator without changing its dynamics or contact handling. */
 export class MicroduckEpisodeRobot implements ArticulatedRobot<CoupledSnapshot> {
@@ -191,6 +196,28 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
     return {time:data.time,q,velocity,root,contacts:data.ncon,sceneContacts,sensors,
       command:this.joints.map(j=>Number(data.ctrl[j.actuator])),
       imu:{orientation:read(data.sensordata,this.orientation,4) as Quaternion,angularVelocity:read(data.sensordata,this.gyro,3) as Vec3}};
+  }
+
+  /**
+   * Display geometry for a viewer (roadmap E3): every mesh geom that never collides, with the compiled mesh's own
+   * vertices (MuJoCo recentres meshes, so the source files would need its offsets), plus sphere geoms that touch
+   * the world, such as feet. Poses are relative to the geom's body.
+   */
+  visualGeometry():VisualGeometry[]{
+    const {engine,model}=this,{mjOBJ_BODY}=engine.mjtObj,{mjGEOM_MESH,mjGEOM_SPHERE}=engine.mjtGeom;
+    const out:VisualGeometry[]=[];
+    for(let g=0;g<model.ngeom;g++){
+      const body=model.geom_bodyid[g];if(body===0)continue;
+      const type=model.geom_type[g],visualOnly=model.geom_contype[g]===0&&model.geom_conaffinity[g]===0;
+      const base:{body:string;position:Vec3;quaternion:Quaternion;rgba:number[]}={body:engine.mj_id2name(model,mjOBJ_BODY.value,body),position:readAny(model.geom_pos,3*g,3) as Vec3,
+        quaternion:readAny(model.geom_quat,4*g,4) as Quaternion,rgba:readAny(model.geom_rgba,4*g,4)};
+      const material=model.geom_matid[g];if(material>=0)base.rgba=readAny(model.mat_rgba,4*material,4);
+      if(type===mjGEOM_MESH.value&&visualOnly){
+        const mesh=model.geom_dataid[g],v0=model.mesh_vertadr[mesh],nv=model.mesh_vertnum[mesh],f0=model.mesh_faceadr[mesh],nf=model.mesh_facenum[mesh];
+        out.push({...base,kind:'mesh',vertices:Float32Array.from(model.mesh_vert.subarray(3*v0,3*(v0+nv))),faces:Uint32Array.from(model.mesh_face.subarray(3*f0,3*(f0+nf)))});
+      } else if(type===mjGEOM_SPHERE.value&&model.geom_conaffinity[g]!==0)out.push({...base,kind:'sphere',radius:Number(model.geom_size[3*g])});
+    }
+    return out;
   }
 
   free(){this.data.delete();this.model.delete();}

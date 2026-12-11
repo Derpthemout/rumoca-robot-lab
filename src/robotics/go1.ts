@@ -194,3 +194,61 @@ export async function runGo1Episode(robot:MujocoArticulatedRobot,controller:Cont
     minHeightMetres:Math.min(...states.map(s=>s.root.position[2])),finalHeightMetres:end[2]};
   return {states,record:episode.export(),summary};
 }
+
+export interface Go1LabView {
+  time:number;command:[number,number,number];
+  root:{position:[number,number,number];quaternion:[number,number,number,number]};q:number[];
+  /** World frames of the profile's links, from Rumoca's root-relative frames placed at MuJoCo's root pose. */
+  frames:Frame[];
+  tiltDegrees:number;heightMetres:number;sceneContacts:number;
+}
+
+/**
+ * Roadmap E3: the lab's interactive Go1. It steps exactly as RobotEpisode does (controller, command, one control step),
+ * with a velocity command the viewer may change between steps, and poses the display from Rumoca kinematics.
+ */
+export class Go1LabSession {
+  private command:[number,number,number]=[0,0,0];
+  private readonly controller:Go1JoystickController;
+  private state:MujocoRobotState|undefined;
+  constructor(readonly robot:MujocoArticulatedRobot,readonly profile:RobotProfile,home:readonly number[],infer:Go1Inference,
+    private readonly framesFor:(q:number[])=>Frame[]){
+    this.controller=new Go1JoystickController(home,infer,()=>this.command);
+  }
+  setCommand(command:readonly number[]){
+    if(command.length!==3||command.some((v,i)=>!Number.isFinite(v)||Math.abs(v)>GO1_POLICY.commandLimits[i]))throw Error('Go1 command outside the policy range');
+    this.command=[command[0],command[1],command[2]];
+  }
+  reset(){
+    this.command=[0,0,0];
+    this.state=this.robot.resetSupported(this.controller.initialPose(this.robot.description));
+    this.controller.reset();
+    return this.view();
+  }
+  async advance(steps:number){
+    if(!this.state)throw Error('Reset the Go1 session first');
+    if(!Number.isInteger(steps)||steps<1||steps>500)throw Error('Advance 1 to 500 steps at a time');
+    for(let i=0;i<steps;i++){
+      this.robot.setCommand(await this.controller.act(this.state));
+      this.state=this.robot.step();
+    }
+    return this.view();
+  }
+  /** The current state, as MujocoArticulatedRobot.snapshot gives it. */
+  snapshot(){if(!this.state)throw Error('Reset the Go1 session first');return this.state;}
+  view():Go1LabView{
+    const s=this.snapshot(),[w,x,y,z]=s.root.quaternion,p=s.root.position;
+    const R=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
+    // Rumoca places the trunk at its body offset in the model frame; express every frame relative to the trunk first.
+    const all=this.framesFor(s.q),t=all[0].position,T=all[0].rotation;
+    const frames=all.map(f=>{
+      const d=[0,1,2].map(i=>f.position[i]-t[i]);
+      const q=[0,1,2].map(i=>T[i]*d[0]+T[3+i]*d[1]+T[6+i]*d[2]);
+      const r=[0,1,2].flatMap(i=>[0,1,2].map(j=>T[i]*f.rotation[j]+T[3+i]*f.rotation[3+j]+T[6+i]*f.rotation[6+j]));
+      return {position:[0,1,2].map(i=>p[i]+R[3*i]*q[0]+R[3*i+1]*q[1]+R[3*i+2]*q[2]) as [number,number,number],
+        rotation:[0,1,2].flatMap(i=>[0,1,2].map(j=>R[3*i]*r[j]+R[3*i+1]*r[3+j]+R[3*i+2]*r[6+j]))};
+    });
+    return {time:s.time,command:[...this.command],root:{position:[...p],quaternion:[w,x,y,z]},q:s.q.slice(),frames:frames.slice(0,this.profile.links.length),
+      tiltDegrees:Math.acos(Math.min(1,1-2*(x*x+y*y)))*180/Math.PI,heightMetres:p[2],sceneContacts:s.sceneContacts};
+  }
+}

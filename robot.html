@@ -9,23 +9,42 @@
 </header>
 <aside>
 <div class="robot-card">
+<div class="segmented robot-switch free" role="radiogroup" aria-label="Robot">
+<label><input type="radio" name="robot" value="microduck" checked><span>Microduck</span></label>
+<label><input type="radio" name="robot" value="go1"><span>Unitree Go1</span></label>
+</div>
 <p class="eyebrow">Articulated robots · motion lab</p>
 <h2 id="name">Microduck</h2><p id="description"></p>
-<div class="row"><button id="reset">Neutral pose</button><button id="import">Import experiment</button><input id="file" type="file" accept=".json" hidden></div>
+<div class="row microduck-only"><button id="reset">Neutral pose</button><button id="import">Import experiment</button><input id="file" type="file" accept=".json" hidden></div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Lab sections">
 <button class="tab active" role="tab" id="tab-simulate" data-tab="simulate" aria-selected="true" aria-controls="panel-simulate">Simulate</button>
-<button class="tab" role="tab" id="tab-push" data-tab="push" aria-selected="false" aria-controls="panel-push">Push tests</button>
-<button class="tab" role="tab" id="tab-navigate" data-tab="navigate" aria-selected="false" aria-controls="panel-navigate">Navigate</button>
-<button class="tab" role="tab" id="tab-sensors" data-tab="sensors" aria-selected="false" aria-controls="panel-sensors">Sensors</button>
-<button class="tab" role="tab" id="tab-joints" data-tab="joints" aria-selected="false" aria-controls="panel-joints">Joint lab</button>
+<button class="tab microduck-only" role="tab" id="tab-push" data-tab="push" aria-selected="false" aria-controls="panel-push">Push tests</button>
+<button class="tab microduck-only" role="tab" id="tab-navigate" data-tab="navigate" aria-selected="false" aria-controls="panel-navigate">Navigate</button>
+<button class="tab microduck-only" role="tab" id="tab-sensors" data-tab="sensors" aria-selected="false" aria-controls="panel-sensors">Sensors</button>
+<button class="tab microduck-only" role="tab" id="tab-joints" data-tab="joints" aria-selected="false" aria-controls="panel-joints">Joint lab</button>
 <button class="tab" role="tab" id="tab-more" data-tab="more" aria-selected="false" aria-controls="panel-more">More</button>
 </nav>
 
 <!-- Simulate: the coupled MuJoCo session -->
 <div class="tab-panel active" id="panel-simulate" data-panel="simulate" role="tabpanel" aria-labelledby="tab-simulate">
-<section class="card" aria-label="Coupled Microduck simulation">
+<section class="card go1-only free" id="go1Lab" aria-label="Unitree Go1 simulation">
+<div class="card-head"><h3>Unitree Go1</h3><span class="tag">MuJoCo · ONNX</span></div>
+<p class="note">The Go1 quadruped (MuJoCo Menagerie model) walking under MuJoCo Playground's joystick policy. Files are checked against their pinned hashes, and the 3D view is posed from Rumoca kinematics. Simulation only; no hardware claim.</p>
+<div class="row transport"><button id="go1Run" class="primary" disabled>▶ Play</button><button id="go1Pause" disabled>❚❚ Pause</button><button id="go1Step" disabled>Step 20 ms</button><button id="go1Reset" disabled title="Return Go1 to its starting pose">↺ Reset</button></div>
+<div class="go1-command">
+<label>Forward <output id="go1ForwardLabel">0.00 m/s</output><input id="go1Forward" type="range" min="-1" max="1.5" step=".05" value="0" disabled></label>
+<label>Sideways (left +) <output id="go1LateralLabel">0.00 m/s</output><input id="go1Lateral" type="range" min="-.8" max=".8" step=".05" value="0" disabled></label>
+<label>Turn (left +) <output id="go1YawLabel">0.00 rad/s</output><input id="go1Yaw" type="range" min="-2" max="2" step=".05" value="0" disabled></label>
+</div>
+<button id="go1Stop" class="wide" disabled>Stop (zero command)</button>
+<p id="go1LabModel" class="meta"></p>
+<p id="go1LabState" class="status" role="status">Loading Go1…</p>
+<p id="go1LabSegment" class="meta"></p>
+</section>
+
+<section class="card microduck-only" aria-label="Coupled Microduck simulation">
 <div class="card-head"><h3>Full-body physics</h3><span class="tag">MuJoCo</span></div>
 <p class="note">The Microduck model in MuJoCo, with articulated inertia and contacts. Open the simulation, then drop, stand, walk or push the robot. Hardware calibration is pending.</p>
 <div class="row"><label>Release height (m)<input id="coupledHeight" type="number" min=".12" max=".5" step=".01" value=".22"></label><label>Initial roll (°)<input id="coupledRoll" type="number" min="-60" max="60" step="1" value="15"></label></div>
@@ -34,7 +53,7 @@
 <p id="coupledModel" class="meta"></p><p id="coupledState" class="status" role="status">Bundled Microduck model</p><p id="coupledTorque" class="meta"></p>
 </section>
 
-<section class="card" aria-label="Trials">
+<section class="card microduck-only" aria-label="Trials">
 <div class="card-head"><h3>Trials</h3></div>
 <div class="row"><label>Standing roll (°)<input id="standRoll" type="number" min="-60" max="60" step="1" value="5" disabled></label><button id="coupledStand" disabled>Standing trial</button></div>
 <p id="standStatus" class="status" role="status"></p>
@@ -45,7 +64,7 @@
 <button id="coupledExport" class="wide" disabled>Export simulation trace</button>
 </section>
 
-<section class="card push-card" aria-label="Live push">
+<section class="card push-card microduck-only" aria-label="Live push">
 <div class="card-head"><h3>Live push</h3><span class="tag warm">interactive</span></div>
 <p class="note">Shove the robot while the simulation runs: during a standing trial, a walk or a route. The push adds a sudden horizontal velocity to the body.</p>
 <div class="push-controls">
@@ -245,7 +264,7 @@
 <button id="go1Check" class="primary wide" disabled>Load and check Go1</button>
 <p id="go1Status" class="status" role="status"></p>
 </details>
-<details id="traceCompare" class="card">
+<details id="traceCompare" class="card microduck-only">
 <summary>Compare Microduck traces</summary>
 <p class="note">Run the same commands twice and export both traces. Compare two simulation runs now, or use a hardware recording as the reference later.</p>
 <label>Reference trace JSON<input id="traceRef" type="file" accept=".json,application/json"></label>
@@ -264,7 +283,7 @@
 <tbody id="traceRows"></tbody></table>
 </div>
 </details>
-<section class="card" aria-label="Export">
+<section class="card microduck-only" aria-label="Export">
 <div class="card-head"><h3>Export</h3></div>
 <div class="row"><button id="export">Export experiment</button><button id="model">Download Modelica</button></div>
 <p class="note">The joint lab has a fixed base. Stepping adds free body rotation and simplified contact. The full-body mode uses published articulated inertia and collision geometry.</p>
@@ -277,7 +296,7 @@
 <span class="hud-row"><span>Time</span><b id="hudTime">0.00 s</b></span>
 <span class="hud-row"><span>Tilt</span><b id="hudTilt">—</b></span>
 <span class="tilt-bar" aria-hidden="true"><i id="hudTiltBar"></i></span>
-<span class="hud-row"><span>Feet</span><span class="feet"><i id="hudLeft" title="Left sole">L</i><i id="hudRight" title="Right sole">R</i></span></span>
+<span class="hud-row microduck-only"><span>Feet</span><span class="feet"><i id="hudLeft" title="Left sole">L</i><i id="hudRight" title="Right sole">R</i></span></span>
 <span class="hud-push" id="hudPush" hidden></span>
 </div>
 <div id="playback" class="playback" hidden>

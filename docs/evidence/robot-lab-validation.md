@@ -965,3 +965,38 @@ The criteria were declared in the roadmap before the first frozen run, after exp
 - Return to start and repeated pushes were not rerun on terrain.
 
 **Next.** A5's side-slope miss needs a prerequisite before a rerun: better recovery from strong backward pushes. A2a (a backward-capable stepping policy) is that prerequisite. Its acceptance would then include the A5 side-slope set unchanged.
+
+## Robot selector in the lab (roadmap E3) — 2026-12-10
+
+The criteria were declared in the roadmap before implementation.
+
+**Change.**
+- A selector at the top of the lab switches between Microduck (the default) and Unitree Go1.
+- **Go1 mode.**
+  - The worker (`go1Open`) loads the vendored files with their SHA-256 hashes checked, passes E2's Rumoca/MuJoCo geometry gate, and opens a `Go1LabSession` (`src/robotics/go1.ts`). The session uses its own `RobotRuntime`, separate from the Microduck runtime.
+  - The 3D view shows Go1's compiled MuJoCo meshes and foot spheres (`MujocoArticulatedRobot.visualGeometry`), posed from Rumoca frames placed at MuJoCo's root pose. The model's dark material is lightened for contrast.
+  - The card has play, pause, a single step, reset, and forward, sideways and turn sliders within the policy's command range. A readout reports travel, peak tilt and lowest trunk height since the last command change.
+  - Microduck-only tabs and cards are hidden, along with the Microduck room's boxes, which are not in Go1's physics scene. The floor grid is enlarged.
+- **Switching.** Selecting Go1 first closes any open Microduck simulation or Push Lab replay. Switching back frees Go1 in the worker and compares the Microduck's joint pose and Rumoca frames with those saved before the switch. It reports "restored exactly" only if they are identical.
+
+**Measured.**
+- **Node** (`tests/robot-go1.test.ts`).
+  - Run with a command schedule (zero, then 0.5 m/s forward from 0.2 s), the lab session's states equal a `RobotEpisode` run on the same compiled robot exactly, over 0.4 s.
+  - Its display frames agree with MuJoCo's body frames within 1e-6, and its reset is exact.
+  - It rejects a command outside the policy range. Go1 has 13 display meshes and 4 foot spheres.
+- **Edge** (`scripts/check-robot-model-agreement.mjs`, after every existing Microduck assertion, which all pass unchanged).
+  - Go1 opened: 11 files matched their hashes, and Rumoca and MuJoCo agreed on 4 poses (max 4.7e-16 m). The four Microduck-only tabs, the Microduck simulation controls and live push were hidden.
+  - 2.02 s at zero command: drift 0.09 cm, peak tilt 0.52°.
+  - Then 2.04 s at 0.5 m/s forward: 93.0 cm forward and 5.3 cm sideways, peak tilt 2.14°, lowest trunk 0.288 m. All within the declared bars.
+  - Reset returned the exact initial state.
+  - Switching back reported "Microduck restored exactly", and the exported Microduck experiment was identical to the one before the switch. A Microduck simulation then opened and closed normally.
+  - Opening Go1 again gave an identical initial state.
+- **Manual check** in the app's browser at desktop size and 375 × 812: no horizontal overflow. In one run, a 1 rad/s turn moved the trunk 10.8 cm back over 2 s, with a 1.4° peak tilt.
+- **Suites.**
+  - TypeScript and the production build passed.
+  - `npm run test:robot` passed: 99 passed, 1 expected failure, 9 deferred. Its 364 s wall time is not a budget measurement: a game was using the CPU heavily during the run, and the new test was shortened afterwards.
+  - Under the same load, the shortened Go1 file takes 77 s, and the new test 9.3 s of it. The suite's budget was not remeasured under normal load.
+
+**Limits.**
+- Go1 mode is a viewer and controller for the simulated Go1 on Playground's flat floor. It has no push, terrain, sensor or navigation features, and no hardware claim.
+- Opening Go1 in the browser takes about 10–20 s: the files are hash-checked, and MuJoCo and Rumoca each compile the model.

@@ -69,6 +69,29 @@ async function go1Check(){
     return {engine:engine.mj_versionString(),hashesChecked:assets.hashesChecked,modelAgreement,summary,passed};
   } finally {robot.free();kinematics.free();}
 }
+/** Roadmap E3: the lab's interactive Go1, separate from the Microduck runtime so switching back leaves the Microduck untouched. */
+let go1Lab:{session:import('./go1').Go1LabSession;kinematics:RobotRuntime}|undefined;
+let go1Policy:{bytes:Uint8Array;infer:import('./go1').Go1Inference}|undefined;
+function closeGo1Lab(){if(go1Lab){go1Lab.session.robot.free();go1Lab.kinematics.free();go1Lab=undefined;}}
+async function go1Open(){
+  if(!compiler)throw Error('Load the Rumoca compiler first');
+  closeGo1Lab();
+  const [{loadMuJoCo},go1,{loadGo1Assets,loadGo1Policy}]=await Promise.all([import('./coupled-browser'),import('./go1'),import('./go1-browser')]);
+  const [engine,assets]=await Promise.all([coupledEngine ?? loadMuJoCo(),loadGo1Assets(assetBase)]);
+  coupledEngine=engine;
+  if(go1Policy?.bytes.length!==assets.policy.length||!go1Policy.bytes.every((b,i)=>b===assets.policy[i]))go1Policy={bytes:assets.policy,infer:await loadGo1Policy(assets.policy)};
+  const home=go1.go1HomePose(assets.files);
+  const kinematics=new RobotRuntime(compiler,assets.profile);
+  const robot=go1.createGo1(engine,assets.files,assets.meshes);
+  try {
+    const modelAgreement=go1.verifyGo1Kinematics(q=>kinematics.framesFor(q),robot,assets.profile,home);
+    const session=new go1.Go1LabSession(robot,assets.profile,home,go1Policy.infer,q=>kinematics.framesFor(q));
+    const view=session.reset();
+    go1Lab={session,kinematics};
+    return {engine:engine.mj_versionString(),hashesChecked:assets.hashesChecked,modelAgreement,links:assets.profile.links.map(l=>l.name),
+      shapes:robot.visualGeometry(),commandLimits:go1.GO1_POLICY.commandLimits,view};
+  } catch(error) {robot.free();kinematics.free();throw error;}
+}
 async function execute(data:any){
   if(data.type==='init'){
     compiler??=await import(/* @vite-ignore */ compilerAsset(data.base,'js'));
@@ -84,6 +107,14 @@ async function execute(data:any){
   }
   if(data.type==='stressLidarReplay')return stressLidarReplay(data.trace,data.seed);
   if(data.type==='go1Check')return go1Check();
+  if(data.type==='go1Open')return go1Open();
+  if(data.type==='go1Close'){closeGo1Lab();return {closed:true};}
+  if(data.type==='go1Reset'){if(!go1Lab)throw Error('Open Go1 first');return go1Lab.session.reset();}
+  if(data.type==='go1Advance'){
+    if(!go1Lab)throw Error('Open Go1 first');
+    go1Lab.session.setCommand(data.command);
+    return go1Lab.session.advance(data.steps);
+  }
   if(!runtime)throw Error('Load a robot first');
   if(data.type==='beginNavigationBenchmark'){
     if(navBenchmark)throw Error('A benchmark is already open');

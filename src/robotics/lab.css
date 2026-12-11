@@ -175,3 +175,11 @@ table.data :is(td,th):first-child{text-align:left;overflow-wrap:anywhere}
   .playback{bottom:8px}
 }
 @media(max-width:420px){header .back{display:none}.push-controls{grid-template-columns:1fr;justify-items:center}.push-settings{width:100%}}
+/* Roadmap E3: robot selector */
+.robot-switch{margin:0 0 12px}
+.go1-only{display:none!important}
+[data-robot="go1"] .go1-only{display:block!important}
+[data-robot="go1"] .microduck-only{display:none!important}
+.go1-command{display:grid;gap:6px;margin:10px 0}
+.go1-command label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
+.go1-command input[type=range]{grid-column:1/-1;width:100%}

@@ -84,6 +84,7 @@ let steppingRunning=false,steppingPreview=false;
 let steppingRecords:Omit<SteppingState,'robot'>[]=[];let steppingJoints:{q:number[];velocity:number[];torque:number[]}[]=[];let contactModel='',steppingServo='';let executedRoute:StraightRoute|undefined;let steppingSetup={initialRoll:0,balanceEnabled:true,standing:false};
 const footprints=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.06,.036,.001),new THREE.MeshBasicMaterial({color:0x4ee0c5,transparent:true,opacity:.55}));m.visible=false;scene.add(m);return m;});
 let busy=false,running=false,ready=false,simulationTime=0,lastSensorTime=-Infinity;
+let activeRobot:'microduck'|'go1'='microduck',go1Open=false,go1Running=false,go1View:import('./go1').Go1LabView|undefined;
 let servoParameters:ServoParameters={...DEFAULT_SERVO};
 type MountSettings={name:string;offset:Vec3;rpyDegrees:Vec3};
 type Capture=RawSensorSample&{simulationTime:number;mount:MountSettings;placement?:'level-root'}&
@@ -168,6 +169,12 @@ function controls(){
   document.querySelectorAll<HTMLButtonElement>('.compass button').forEach(b=>{b.disabled=b.closest('#panel-push')?!pushIdle:!canPush;});
   $('livePushStatus').textContent=canPush?($('livePushStatus').textContent==='Open the simulation to push the robot.'?'Ready. Press Push now, even while the simulation plays.':$('livePushStatus').textContent):'Open the simulation to push the robot.';
   if(!ready&&!busy)$<HTMLButtonElement>('import').disabled=false;
+  // Roadmap E3: robot selector and the Go1 card.
+  document.querySelectorAll<HTMLInputElement>('input[name=robot]').forEach(radio=>{radio.disabled=busy||running||steppingPreview||!ready;});
+  const go1Idle=activeRobot==='go1'&&go1Open&&!busy;
+  for(const id of ['go1Run','go1Step','go1Reset'])$<HTMLButtonElement>(id).disabled=!go1Idle;
+  $<HTMLButtonElement>('go1Pause').disabled=!go1Running;
+  for(const id of ['go1Forward','go1Lateral','go1Yaw','go1Stop'])$<HTMLInputElement>(id).disabled=!(go1Open&&(go1Idle||go1Running));
 }
 async function action(fn:()=>Promise<void>){
   if(busy||running)return;busy=true;controls();
@@ -453,7 +460,8 @@ $('coupledExport').onclick=()=>{
   },null,coupledSensors.length?undefined:2));
 };
 $('coupledPause').onclick=()=>{coupledRunning=false;controls();};
-$('coupledExit').onclick=()=>action(async()=>{
+$('coupledExit').onclick=()=>action(exitCoupled);
+async function exitCoupled(){
   const result=await call('exitCoupled');
   coupledActive=false;
   coupledInfo=undefined;
@@ -474,7 +482,7 @@ $('coupledExit').onclick=()=>action(async()=>{
   $('coupledTorque').textContent='';
   update(result);
   setTarget();
-});
+}
 
 async function stepOnce(){
   if(recording.length>=MAX_RECORDING)throw Error('Recording limit reached (3,000 steps). Export it, then reset the episode.');
@@ -1136,6 +1144,136 @@ $('playbackToggle').onclick=()=>setPlaying(!playback?.playing);
 $<HTMLInputElement>('playbackScrub').oninput=()=>{if(!playback)return;setPlaying(false);showSample(Number($<HTMLInputElement>('playbackScrub').value));};
 $('playbackClose').onclick=()=>closePlayback();
 $<HTMLInputElement>('replayPush').onchange=()=>{$('replayPushSettings').hidden=!$<HTMLInputElement>('replayPush').checked;};
+// ---- Robot selector and interactive Go1 (roadmap E3) ----
+type Go1Shape=import('./episode-robots').VisualGeometry;
+type Go1View=import('./go1').Go1LabView;
+let go1Segment:{start:[number,number];yaw:number;startTime:number;maxTilt:number;minHeight:number;command:[number,number,number]}|undefined;
+let microduckSaved:{frames:string;q:string;target:THREE.Vector3;camera:THREE.Vector3;skeleton:boolean}|undefined;
+const go1Group=new THREE.Group();go1Group.visible=false;scene.add(go1Group);
+const yawOf=([w,x,y,z]:readonly number[])=>Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));
+function clearGo1Group(){
+  go1Group.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose();}});go1Group.clear();
+}
+function buildGo1(shapes:Go1Shape[],links:string[]){
+  clearGo1Group();
+  for(const shape of shapes){
+    const body=new THREE.Group();body.matrixAutoUpdate=false;body.userData.link=links.indexOf(shape.body);
+    let geometry:THREE.BufferGeometry,color:THREE.Color;
+    if(shape.kind==='mesh'){
+      geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(shape.vertices,3));
+      geometry.setIndex(new THREE.BufferAttribute(shape.faces,1));geometry.computeVertexNormals();
+      // The model's dark material is lifted so the robot reads against the dark scene.
+      const [r,g,b]=shape.rgba;color=new THREE.Color(Math.max(r,.52),Math.max(g,.58),Math.max(b,.64));
+    } else {geometry=new THREE.SphereGeometry(shape.radius,16,12);color=new THREE.Color(0xf4c87b);}
+    const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.6,metalness:.1}));
+    mesh.position.set(...shape.position);const [w,x,y,z]=shape.quaternion;mesh.quaternion.set(x,y,z,w).normalize();
+    body.add(mesh);go1Group.add(body);
+  }
+}
+function poseGo1(view:Go1View){
+  go1Group.children.forEach(body=>{const f=view.frames[body.userData.link],r=f.rotation;body.matrix.set(r[0],r[1],r[2],f.position[0],r[3],r[4],r[5],f.position[1],r[6],r[7],r[8],f.position[2],0,0,0,1);body.matrixWorldNeedsUpdate=true;});
+}
+function go1Command():[number,number,number]{return [$<HTMLInputElement>('go1Forward').valueAsNumber,$<HTMLInputElement>('go1Lateral').valueAsNumber,$<HTMLInputElement>('go1Yaw').valueAsNumber];}
+function syncGo1Labels(){
+  const [f,l,y]=go1Command();
+  $('go1ForwardLabel').textContent=f.toFixed(2)+' m/s';$('go1LateralLabel').textContent=l.toFixed(2)+' m/s';$('go1YawLabel').textContent=y.toFixed(2)+' rad/s';
+}
+/** Measures motion since the last command change or reset: travel along and across the starting heading, peak tilt, lowest height. */
+function startGo1Segment(){
+  if(!go1View)return;
+  go1Segment={start:[go1View.root.position[0],go1View.root.position[1]],yaw:yawOf(go1View.root.quaternion),startTime:go1View.time,
+    maxTilt:go1View.tiltDegrees,minHeight:go1View.heightMetres,command:go1Command()};
+}
+function showGo1(view:Go1View){
+  go1View=view;poseGo1(view);
+  const seg=go1Segment;
+  if(seg){
+    seg.maxTilt=Math.max(seg.maxTilt,view.tiltDegrees);seg.minHeight=Math.min(seg.minHeight,view.heightMetres);
+    const dx=view.root.position[0]-seg.start[0],dy=view.root.position[1]-seg.start[1];
+    const forward=dx*Math.cos(seg.yaw)+dy*Math.sin(seg.yaw),lateral=-dx*Math.sin(seg.yaw)+dy*Math.cos(seg.yaw),duration=view.time-seg.startTime;
+    const el=$('go1LabSegment');
+    Object.assign(el.dataset,{duration:String(duration),forward:String(forward),lateral:String(lateral),drift:String(Math.hypot(dx,dy)),maxTilt:String(seg.maxTilt),minHeight:String(seg.minHeight)});
+    el.textContent=`Last ${duration.toFixed(2)} s at ${seg.command[0].toFixed(2)} m/s forward, ${seg.command[1].toFixed(2)} m/s sideways, ${seg.command[2].toFixed(2)} rad/s: moved ${(forward*100).toFixed(1)} cm ahead and ${(lateral*100).toFixed(1)} cm left; peak tilt ${seg.maxTilt.toFixed(1)}°, lowest trunk ${seg.minHeight.toFixed(3)} m.`;
+  }
+  $('go1LabState').dataset.state=JSON.stringify({time:view.time,root:view.root,q:view.q});
+  $('go1LabState').textContent=`${view.time.toFixed(2)} s · trunk ${view.heightMetres.toFixed(3)} m high · tilt ${view.tiltDegrees.toFixed(1)}° · ${view.sceneContacts} ground contacts`;
+  hud({mode:go1Running?'Unitree Go1 · walking policy':'Unitree Go1 · paused',time:view.time,tiltDeg:view.tiltDegrees});
+  // Follow the trunk: move the camera with the orbit target so the view keeps its angle.
+  const goal=new THREE.Vector3(view.root.position[0],view.root.position[1],.25),shift=goal.sub(orbit.target).multiplyScalar(go1Running?.08:1);
+  orbit.target.add(shift);camera.position.add(shift);
+}
+async function playGo1(){
+  go1Running=true;controls();
+  try{
+    while(go1Running&&go1Open){
+      const start=performance.now();
+      showGo1(await call('go1Advance',{steps:1,command:go1Command()}));
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,20-(performance.now()-start))));
+    }
+  }finally{go1Running=false;if(go1View)showGo1(go1View);}
+}
+function showMicroduckScene(on:boolean){
+  visuals.visible=on;robot.visible=on&&(microduckSaved?.skeleton??robot.visible);
+  target.visible=on&&!coupledActive;sensorAxes.visible=on;cloud.visible=on;go1Group.visible=!on;
+  // Go1's physics scene is Playground's flat floor alone, so the Microduck room's boxes are hidden with it.
+  obstacles.forEach((o,i)=>{if(i>0)o.visible=on;});
+  grid.scale.setScalar(on?1:5);
+  if(!on)footprints.forEach(m=>m.visible=false);else footprints.forEach(m=>m.visible=steppingPreview);
+}
+async function selectRobot(name:'microduck'|'go1'){
+  if(name===activeRobot)return;
+  if(name==='go1'){
+    closePlayback();
+    if(coupledActive)await exitCoupled();
+    microduckSaved={frames:JSON.stringify(frames),q:JSON.stringify(q),target:orbit.target.clone(),camera:camera.position.clone(),skeleton:robot.visible};
+    activeRobot='go1';document.body.dataset.robot='go1';showMicroduckScene(false);
+    if(document.querySelector('.tabs .tab.active')?.classList.contains('microduck-only'))showTab('simulate');
+    $('name').textContent='Unitree Go1';
+    $('description').textContent='Quadruped from MuJoCo Menagerie (BSD-3-Clause), driven by MuJoCo Playground’s ONNX joystick policy (Apache-2.0).';
+    $('legend-name').textContent='Unitree Go1 · walking policy';
+    $('go1LabState').textContent='Loading Go1 files and checking hashes…';$('go1LabModel').textContent='';$('go1LabSegment').textContent='';
+    try{
+      const result=await call('go1Open');
+      buildGo1(result.shapes,result.links);go1Open=true;
+      for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).value='0';syncGo1Labels();
+      const a=result.modelAgreement;
+      $('go1LabModel').textContent=`${result.hashesChecked} files match their hashes · Rumoca and MuJoCo agree on ${a.poses} poses (max ${a.maxPositionErrorMetres.toExponential(1)} m) · MuJoCo ${result.engine}`;
+      go1View=result.view;startGo1Segment();showGo1(result.view);
+      $('go1LabModel').dataset.initial=JSON.stringify({time:result.view.time,root:result.view.root,q:result.view.q});
+      const root=result.view.root.position;orbit.target.set(root[0],root[1],.25);camera.position.set(root[0]+.75,root[1]-.95,.6);
+    }catch(error){
+      $('go1LabState').textContent=String(error);
+      await leaveGo1();
+      document.querySelector<HTMLInputElement>('input[name=robot][value=microduck]')!.checked=true;
+      throw error;
+    }
+  } else await leaveGo1();
+}
+async function leaveGo1(){
+  go1Running=false;
+  if(go1Open){await call('go1Close');go1Open=false;}
+  clearGo1Group();go1View=undefined;go1Segment=undefined;
+  activeRobot='microduck';delete document.body.dataset.robot;showMicroduckScene(true);
+  $('name').textContent=profile.name;$('description').textContent=profile.description;$('legend-name').textContent=`${profile.name} · motion prototype`;
+  if(microduckSaved){
+    orbit.target.copy(microduckSaved.target);camera.position.copy(microduckSaved.camera);
+    poseVisuals(frames);
+    const exact=JSON.stringify(frames)===microduckSaved.frames&&JSON.stringify(q)===microduckSaved.q;
+    $('coupledState').textContent=exact?'Microduck restored exactly as it was before switching robots.':'Microduck state changed while Go1 was shown.';
+    microduckSaved=undefined;
+  }
+  hud({mode:'Rumoca joint lab',time:simulationTime});
+}
+document.querySelectorAll<HTMLInputElement>('input[name=robot]').forEach(radio=>{radio.onchange=()=>{if(radio.checked)void action(()=>selectRobot(radio.value as 'microduck'|'go1'));};});
+$('go1Run').onclick=()=>action(playGo1);
+$('go1Pause').onclick=()=>{go1Running=false;controls();};
+$('go1Step').onclick=()=>action(async()=>showGo1(await call('go1Advance',{steps:1,command:go1Command()})));
+$('go1Reset').onclick=()=>action(async()=>{
+  for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).value='0';syncGo1Labels();
+  go1View=await call('go1Reset');startGo1Segment();showGo1(go1View!);
+});
+for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).oninput=()=>{syncGo1Labels();startGo1Segment();if(go1View)showGo1(go1View);};
+$('go1Stop').onclick=()=>{for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).value='0';syncGo1Labels();startGo1Segment();if(go1View)showGo1(go1View);};
 new ResizeObserver(()=>{renderer.setSize(view.clientWidth,view.clientHeight);camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();}).observe(view);
 renderer.setAnimationLoop(now=>{tickPlayback(now);if(pushArrow.visible){const left=pushArrowUntil-performance.now();if(left<=0)pushArrow.visible=false;else arrowMaterial.opacity=Math.min(1,left/400);}orbit.update();renderer.render(scene,camera);});
 window.addEventListener('pagehide',()=>{running=false;coupledRunning=false;worker.terminate();renderer.dispose();});

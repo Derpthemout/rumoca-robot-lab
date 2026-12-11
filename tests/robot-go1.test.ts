@@ -6,9 +6,10 @@ import {env,InferenceSession,Tensor} from 'onnxruntime-web';
 import {afterAll,beforeAll,expect,it} from 'vitest';
 import {RobotEpisode} from '../src/robotics/episode';
 import {JointTargetController,type MujocoRobotState} from '../src/robotics/episode-robots';
-import {GO1_MESHES,GO1_POLICY,GO1_POLICY_PATH,GO1_XML_FILES,Go1JoystickController,compileGo1Model,createGo1,
+import {GO1_MESHES,GO1_POLICY,GO1_POLICY_PATH,GO1_XML_FILES,Go1JoystickController,Go1LabSession,compileGo1Model,createGo1,
   go1HomePose,go1ProfileFromModel,verifyGo1Kinematics,type Go1Xml} from '../src/robotics/go1';
 import {evaluate,modelicaSource,validateProfile} from '../src/robotics/model';
+import {RobotRuntime} from '../src/robotics/motion';
 
 const dir='public/robots/go1/';
 const files=Object.fromEntries(GO1_XML_FILES.map(f=>[f,readFileSync(dir+f,'utf8')])) as Go1Xml;
@@ -157,4 +158,38 @@ it('repeats a Go1 episode exactly and resets to its initial state',async()=>{
     expect(episode.observe().time).toBeCloseTo(.4,9);
     expect(episode.reset()).toEqual(first);
   } finally {robot.free();}
+},120000);
+
+// Roadmap E3: the lab's interactive Go1 session (criteria declared in docs/plans/robot-lab-roadmap.md).
+it('drives the lab Go1 session exactly like an episode, with Rumoca-posed display frames and an exact reset',async()=>{
+  // The worker's own kinematics path: RobotRuntime on the Go1 profile.
+  const profile=validateProfile(JSON.parse(readFileSync('public/robots/go1.json','utf8'))),runtime=new RobotRuntime(rumoca,profile);
+  const schedule=(t:number)=>t<.2?[0,0,0] as const:[.5,0,0] as const;
+  // One compiled robot serves both runs: every reset starts from mj_resetData.
+  const robot=createGo1(engine,files,meshes);
+  try {
+    const episode=new RobotEpisode(robot,new Go1JoystickController(home,infer,schedule),{seed:0,maxSteps:20});
+    episode.reset();
+    const reference=[robot.snapshot()];
+    while(!episode.done){await episode.step();reference.push(robot.snapshot());}
+    const session=new Go1LabSession(robot,profile,home,infer,q=>runtime.framesFor(q));
+    const first=session.reset();
+    const states=[session.snapshot()];
+    let worst=0;
+    while(states.length<reference.length){
+      session.setCommand(schedule(session.snapshot().time));
+      const view=await session.advance(1);states.push(session.snapshot());
+      const truth=robot.frames(profile.links.map(l=>l.name),[]);
+      view.frames.forEach((f,i)=>{worst=Math.max(worst,...f.position.map((v,k)=>Math.abs(v-truth[i].position[k])),...f.rotation.map((v,k)=>Math.abs(v-truth[i].rotation[k])));});
+    }
+    expect(states).toEqual(reference);
+    expect(worst).toBeLessThan(1e-6);
+    expect(()=>session.setCommand([2,0,0])).toThrow(/policy range/);
+    session.setCommand([.5,0,.3]);await session.advance(10);
+    expect(session.reset()).toEqual(first);
+    const shapes=robot.visualGeometry();
+    expect(shapes.filter(g=>g.kind==='mesh').length).toBe(13);
+    expect(shapes.filter(g=>g.kind==='sphere').length).toBe(4);
+    expect(shapes.every(g=>profile.links.some(l=>l.name===g.body))).toBe(true);
+  } finally {robot.free();runtime.free();}
 },120000);
