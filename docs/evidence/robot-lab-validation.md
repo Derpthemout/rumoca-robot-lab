@@ -1172,3 +1172,55 @@ The first full run showed every temporary-folder output as "missing", because th
 - The upstream SLAM Web capture directories (`environment-scale-cpu-r1`, `hallway-baseline-r1`, `laptop-browser-r1`, `office-capture-gpu-preflight-r1`) are out of scope by declaration. They are named in the test.
 - Reproduction was checked on this machine only (Windows, Node 24). Manifests record package versions but not the Node version, CPU or operating system.
 - The browser manifest needs Microsoft Edge.
+
+## Backward-capable stepping (roadmap A2a) — open — 2026-12-11
+
+A2a's target was a stepping policy that steps backward under a −0.2 m/s command, followed by a retry of A2 and of A5's side-slope set, both unchanged. All exploration used the development grid. The frozen A2 grid was not evaluated.
+
+**Correction to the 2026-12-09 record.** VelStand v8 can step backward. Its forward-command input has a deadband:
+- **Backward:** −0.36 does nothing, but −0.38 walks backward 37 cm in 3.5 s, and −0.5 walks 61 cm.
+- **Forward:** the threshold lies between 0.22 and 0.25.
+
+The A2 probe tried only −0.25 and −0.35, both inside the deadband. "VelStand cannot step backward" was therefore wrong. A fast test now pins the deadband: −0.36 moves under 1 cm and −0.40 moves more than 20 cm backward (`tests/robot-backward-stepping.test.ts`).
+
+**Other openly licensed policies.** Pollen Robotics' `pollen-robotics/microduck-policies` (Apache-2.0, commit `236d1835`) has two more walking policies with the same 61-input, 14-output interface. The user approved downloading both to the scratch folder for testing; they were not vendored.
+- `alpha_walking.onnx` (SHA-256 `e36332d3…6daa6c`) walks backward from −0.35.
+- The current `velstand.onnx` (`ce894d30…0a`) behaves like v8: it stands still at −0.35.
+
+At −0.2, none of the three steps backward. So A2a's literal criterion is not met by any available policy.
+
+**Does stepping backward help? No, on the development grid** (16 headings offset 11.25° from A2's grid, 0.475–0.775 m/s, 112 episodes, plain stepping, `docs/evidence/push-recovery/a2a-backward-command-dev.json`):
+- The steering estimates the push heading from the trunk lean at the switch to stepping. That estimate tracks the true heading within about 5°, using gravity in the IMU frame. When the estimate is within 45° of straight back, the gait is commanded past the deadband.
+- Every variant did worse than a zero command:
+
+| Command while the push looks backward | Clean (of 112) | Falls | Limit-violation episodes | Clean boundary at 168.75° / 191.25° |
+| --- | ---: | ---: | ---: | --- |
+| zero (plain stepping) | 81 | 19 | 31 | 0.625 / 0.475 |
+| −0.4 for 0.5 s | 78 | 22 | 34 | 0.525 / below 0.475 |
+| −0.5 for 0.5 s | 77 | 24 | 34 | 0.525 / 0.475 |
+| −0.6 for 0.5 s | 76 | 24 | 33 | 0.475 / 0.475 |
+| −0.5 for 1 s | 68 | 24 | 34 | below 0.475 / below 0.475 |
+| −0.5 for the whole episode | 65 | 24 | 34 | below 0.475 / below 0.475 |
+
+- **Why it fails.** At 191.25° and 0.575 m/s, the robot falls after only 3 touchdowns whatever the command. VelStand's backward walking reaches 0.1–0.2 m/s, too slow to catch the push. Longer commands also leave the robot still walking at the end, so it fails the settle test.
+- **The other two policies as the stepping gait** (scratch copies, zero command, same grid):
+  - `alpha_walking`: 81 clean.
+  - current `velstand`: 82 clean.
+  - Both recovered all of the first 20 held-out seeds, but both kept the 191.25° boundary at 0.475. With `alpha_walking`, a −0.4 backward command for 0.5 s lowered it below 0.475.
+
+**Conclusion.**
+- The blocker is not that the gait can't step backward. It is that no available gait steps backward fast enough to catch a strong push.
+- Fixing that needs a new gait policy trained for push recovery, for example with Pollen's mjlab setup on a GPU. The lab's evolution-strategies trainer is not built for that.
+- A2a stays open with that scope, and A2 and A5 remain blocked on it. No target was changed.
+
+**Code.**
+- `RecoveryEnvironment.steppingCommand` is an optional velocity-command hook used while stepping. It reads only controller-visible state and is off by default.
+- With it off, the fast suite reproduces every fixture.
+- The development record has a manifest, `docs/evidence/manifests/a2a-backward-command-dev.json`.
+
+**Checks.**
+- `npm run test:robot`: 103 passed, 1 expected failure, 10 deferred, in 240 s with no game running. That is exactly at the 240 s budget (217 s before this objective's roughly 9 s fast test). The next test added to the fast suite needs a slice or a move to full mode.
+- `npm run reproduce` reproduced the development record.
+- TypeScript passed.
+- Browser behaviour is unchanged, because the hook is off by default, so the Edge check was not rerun.
+- A bug fix in `scripts/reproduce-experiment.mjs`: without `--report`, it dropped the first manifest argument. Every D3 run had passed `--report`, so the D3 results stand.

@@ -97,7 +97,7 @@ function updateHashes(path){
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const args=process.argv.slice(2),flag=f=>args.includes(f);
   const reportAt=args.indexOf('--report'),report=reportAt>=0?args[reportAt+1]:undefined;
-  const named=args.filter((a,i)=>!a.startsWith('--')&&i!==reportAt+1);
+  const named=args.filter((a,i)=>!a.startsWith("--")&&(reportAt<0||i!==reportAt+1));
   const paths=flag('--all')?manifestPaths():named;
   if(!paths.length)throw Error('Name one or more manifests, or pass --all');
   if(flag('--update-hashes')){paths.forEach(updateHashes);console.log(`Updated ${paths.length} manifests`);}

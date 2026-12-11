@@ -80,6 +80,8 @@ export class RecoveryEnvironment {
   private readonly attitude:'surface'|'level';
   /** Roadmap B3a: an IMU error model applied to what the controllers read, seeded per episode. Off when undefined. */
   imuModel?:ImuErrorModel;
+  /** Velocity command for the gait while stepping; zero when unset (roadmap A2/A2a). Reads only controller-visible state. */
+  steppingCommand?:(state:CoupledSnapshot,atSwitch:CoupledSnapshot)=>{forward:number;yaw:number};
   /** Optional observer for playback: called with the reset state, then after every control step with any push applied in it. */
   recorder?:(state:CoupledSnapshot,pushes:Push[])=>void;
   /** `holdTorques` are the standing pose's static holding torques (CoupledMicroduck.staticHoldTorques on a preview instance).
@@ -152,6 +154,7 @@ export class RecoveryEnvironment {
 
   private async stepping(seed:number,infer:GaitInference,push:Push|undefined,handBack:boolean,gaitResidual?:ResidualPolicy):Promise<RecoveryOutcome&{stepping:SteppingRecord;handBack:HandBackRecord|null}>{
     let gait:ReferenceGait|undefined,back:SupportedStanceController|undefined,switchedAtSeconds:number|null=null,handedBackAtSeconds:number|null=null,calm=0;
+    let atSwitch:CoupledSnapshot|undefined;
     const airborne=[0,0];let touchdowns=0,last:CoupledSnapshot|undefined,start:number[]=[];
     const calmSteps=Math.round(HAND_BACK.calmSeconds/COUPLED_STEP);
     const outcome=await this.episode(seed,async state=>{
@@ -169,11 +172,12 @@ export class RecoveryEnvironment {
       if(!gait&&state.time>=STEPPING_TRIGGER.armSeconds-1e-9){
         const {tilt}=readOrientation(state),[wx,wy]=state.imu.angularVelocity;
         if(Math.hypot(wx,wy)>STEPPING_TRIGGER.gyroRadPerSecond||tilt>STEPPING_TRIGGER.tiltRad){
-          gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switchedAtSeconds=state.time;
+          gait=new ReferenceGait(this.sim,this.profile,infer,undefined,false);switchedAtSeconds=state.time;atSwitch=state;
         }
       }
       if(!gait)return this.controller.act(state);
-      const command=await gait.command(0,0,state);
+      const steer=this.steppingCommand?.(state,atSwitch!)??{forward:0,yaw:0};
+      const command=await gait.command(steer.forward,steer.yaw,state);
       return gaitResidual?this.addResidual(command,state,gaitResidual):command;
     },state=>{
       if(!start.length)start=state.root.position.slice(0,2);
@@ -183,7 +187,7 @@ export class RecoveryEnvironment {
         if(!state.support[foot]&&state.support[other])airborne[foot]++;
         else if(state.support[foot]){if(airborne[foot]>=2)touchdowns++;airborne[foot]=0;}
       }
-    },()=>{gait=undefined;back=undefined;calm=0;},push,handBack?Math.round(HAND_BACK.episodeSeconds/COUPLED_STEP):STEPS);
+    },()=>{gait=undefined;back=undefined;calm=0;atSwitch=undefined;},push,handBack?Math.round(HAND_BACK.episodeSeconds/COUPLED_STEP):STEPS);
     if(!handBack)return {...outcome,stepping:{switchedAtSeconds,touchdowns},handBack:null};
     const end=last!,stanceSeconds=handedBackAtSeconds===null?null:end.time-handedBackAtSeconds;
     const handed=switchedAtSeconds===null||(stanceSeconds!==null&&stanceSeconds>=HAND_BACK.minStanceSeconds-1e-9);

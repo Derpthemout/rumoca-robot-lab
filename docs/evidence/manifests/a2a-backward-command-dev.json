@@ -1,0 +1,51 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "a2a-backward-command-dev",
+  "objective": "A2a",
+  "description": "Development-grid exploration of command-steered backward stepping with VelStand v8 (A2's grid offset by 11.25 degrees; the frozen grid is not used).",
+  "seeds": [
+    {
+      "name": "development grid",
+      "grid": "16 headings offset 11.25 degrees, speeds 0.475-0.775 m/s, episode seed 0"
+    }
+  ],
+  "contract": {
+    "format": "microduck-push-recovery",
+    "version": 1
+  },
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-backward-stepping.test.ts"
+        ],
+        "env": {
+          "UPDATE_A2A_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/push-recovery/a2a-backward-command-dev.json",
+      "contentSha256": "b221472ede742530086bfd7a702c5144afc7ece804df460d1b98ef78cdb07575"
+    }
+  ]
+}
