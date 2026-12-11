@@ -147,7 +147,7 @@
 <p class="note">Choose a simulation trace with level LiDAR scans (export one after a reference walk with automatic LiDAR recording). Cyan is the recorded path and pink the estimated path.</p>
 <label for="replayFile">Simulation trace</label><input id="replayFile" type="file" accept=".json" disabled>
 <div class="row"><button id="replayLidar" disabled>Replay LiDAR</button><button id="exportLidarReplay" disabled>Export replay report</button></div>
-<p id="replayStatus" class="status" role="status"></p><canvas id="replayMap" width="300" height="300" aria-label="Replayed occupancy map, trajectory and gold route preview" hidden></canvas>
+<p id="replayStatus" class="status" role="status"></p><canvas id="replayMap" width="300" height="300" aria-label="Replayed occupancy map, trajectory, gold route preview, loop-corrected path and relocalization markers" hidden></canvas>
 <h4>Route preview</h4>
 <label for="replayStart">Start position</label><select id="replayStart" disabled><option value="first">First estimated position</option><option value="last">Last estimated position</option></select>
 <div class="row"><label>Goal X (m)<input id="replayGX" type="number" step=".01" value=".128" disabled></label><label>Goal Y (m)<input id="replayGY" type="number" step=".01" value="-.126" disabled></label></div>
@@ -159,6 +159,13 @@
 <label class="toggle"><input id="replayPush" type="checkbox" disabled>Push during the route</label>
 <div id="replayPushSettings" class="triple" hidden><label>At (s)<input id="replayPushAt" type="number" min=".1" step=".1" value="1.5"></label><label>Speed (m/s)<input id="replayPushSpeed" type="number" min="0" max=".8" step=".01" value=".2"></label><label>Direction (°)<input id="replayPushHeading" type="number" step="5" value="90"></label></div>
 <p id="replayRouteStatus" class="status" role="status"></p><p id="replayRunStatus" class="status" role="status"></p>
+<h4>Loop closure and relocalization</h4>
+<p class="note">Both use the replayed trace. Loop closure matches scans where the path revisits itself, keeps only verified matches and corrects the path (green; accepted closures in orange). Relocalization drops scans at a seeded loss point (red cross) and recovers the pose from the map stored before it (white; simulation truth in cyan).</p>
+<div class="row"><button id="closeLoops" disabled>Close loops</button><button id="exportLoopClosure" disabled>Export report</button></div>
+<p id="loopClosureStatus" class="status" role="status"></p>
+<label for="lossSeed">Loss-point seed</label><input id="lossSeed" type="number" min="0" max="4294967295" step="1" value="3000000" disabled>
+<div class="row"><button id="relocalize" disabled>Relocalize</button><button id="exportRelocalization" disabled>Export report</button></div>
+<p id="relocalizationStatus" class="status" role="status"></p>
 <h4>Obstacle scenarios</h4>
 <p class="note">Replays the reference walk from its default start under six obstacle conditions, in a separate simulation.</p>
 <div class="row"><button id="obstacleScenariosRun" disabled>Run obstacle scenarios</button><button id="obstacleScenariosExport" disabled>Export report</button></div>

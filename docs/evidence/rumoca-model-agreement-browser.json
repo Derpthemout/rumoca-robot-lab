@@ -23,6 +23,7 @@
     "repeatable isolated obstacle scenarios",
     "coupled detours and blocked-goal refusal",
     "configured LiDAR recording, replay and navigation",
+    "loop closure and relocalization match the Node reference in every discrete result",
     "push-recovery policy matches Node outcomes",
     "Push Lab seeded replay and live push",
     "return to Rumoca",

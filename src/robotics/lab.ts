@@ -7,6 +7,7 @@ import {LAB_TERRAINS,slopeQuaternion} from './terrain';
 import type {LidarReplayStressReport} from './lidar-replay-stress';
 import type {NavigationBenchmarkReport} from './navigation-benchmark';
 import {planReplayRoute,type LidarReplayReport,type ReplayRoute} from './lidar-replay';
+import type {LabLoopClosure,LabRelocalization} from './loop-lab';
 import {initTraceComparison} from './trace-panel';
 import type {NavigationSnapshot,NavigationStatus} from './navigation';
 import type {TrialKind,WalkStatus,WalkingSnapshot} from './walking';
@@ -71,6 +72,8 @@ let coupledInfo:CoupledModelInfo|undefined;
 let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
 let replayRoute:ReplayRoute|undefined;
+let loopClosure:LabLoopClosure|undefined;
+let relocalization:LabRelocalization|undefined;
 let obstacleReport:ObstacleScenariosReport|undefined;
 let recoveryReport:RecoveryComparison|undefined;
 let detourReport:DetourScenariosReport|undefined;
@@ -137,6 +140,10 @@ function controls(){
   $<HTMLInputElement>('replayFile').disabled=busy||running||steppingPreview||!ready;
   $<HTMLButtonElement>('replayLidar').disabled=$<HTMLInputElement>('replayFile').disabled||!$<HTMLInputElement>('replayFile').files?.length;
   $<HTMLButtonElement>('exportLidarReplay').disabled=busy||!lidarReplay;
+  const loopLabDisabled=busy||running||steppingPreview||!lidarReplay;
+  for(const id of ['closeLoops','relocalize','lossSeed'])$<HTMLInputElement|HTMLButtonElement>(id).disabled=loopLabDisabled;
+  $<HTMLButtonElement>('exportLoopClosure').disabled=busy||!loopClosure;
+  $<HTMLButtonElement>('exportRelocalization').disabled=busy||!relocalization;
   const replayPlanDisabled=busy||running||steppingPreview||!lidarReplay||lidarReplay.loss!==null||lidarReplay.map.history.length<2;
   for(const id of ['replayStart','replayGX','replayGY','replayRadius','planReplayRoute']){
     $<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>(id).disabled=replayPlanDisabled;
@@ -681,7 +688,7 @@ $('sweep').onclick=()=>action(async()=>{
 });
 function drawMap(){drawOccupancy('map-view',occupancy,mapping.history,plannedRoute);}
 function drawOccupancy(canvasId:string,occupancy:Pick<OccupancyMap,'size'|'origin'|'resolution'|'evidence'>|LidarReplayReport['map'],
-    history:MappingSession['history'],plannedRoute:Point2[]=[],zoomToMap=false){
+    history:MappingSession['history'],plannedRoute:Point2[]=[],zoomToMap=false):(p:Point2)=>number[]{
   const canvas=$<HTMLCanvasElement>(canvasId),ctx=canvas.getContext('2d')!;
   const {size,origin,resolution,evidence}=occupancy;
   let left=0,bottom=0,span=size;
@@ -726,9 +733,38 @@ function drawOccupancy(canvasId:string,occupancy:Pick<OccupancyMap,'size'|'origi
   }else if(!zoomToMap){
     ctx.fillStyle='#49e3d1';const [x,y]=pixel([0,0]);ctx.fillRect(x-2,y-2,4,4);
   }
+  return pixel;
 }
 function drawReplayMap(){
-  if(lidarReplay)drawOccupancy('replayMap',lidarReplay.map,lidarReplay.map.history,replayRoute?.points,true);
+  if(!lidarReplay)return;
+  const pixel=drawOccupancy('replayMap',lidarReplay.map,lidarReplay.map.history,replayRoute?.points,true);
+  const ctx=$<HTMLCanvasElement>('replayMap').getContext('2d')!,history=lidarReplay.map.history;
+  if(loopClosure){
+    // Accepted closures join the corrected keyframe poses they matched; the corrected path is drawn over them.
+    ctx.strokeStyle='#ff9f43';ctx.lineWidth=2;
+    for(const a of loopClosure.attempts.filter(a=>a.verdict==='accepted')){
+      const [p,q]=[loopClosure.poses[loopClosure.keyframeScans[a.from]],loopClosure.poses[loopClosure.keyframeScans[a.to]]];
+      const [x0,y0]=pixel([p.x,p.y]),[x1,y1]=pixel([q.x,q.y]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+    }
+    ctx.strokeStyle='#9be15d';ctx.lineWidth=2;ctx.beginPath();
+    loopClosure.poses.forEach((p,i)=>{const [x,y]=pixel([p.x,p.y]);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
+  }
+  if(relocalization&&relocalization.lostAt<history.length){
+    const lost=history[relocalization.lostAt].estimate,[lx,ly]=pixel([lost.x,lost.y]);
+    ctx.strokeStyle='#ff5d5d';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(lx-5,ly-5);ctx.lineTo(lx+5,ly+5);ctx.moveTo(lx+5,ly-5);ctx.lineTo(lx-5,ly+5);ctx.stroke();
+    const at=relocalization.attempts.at(-1);
+    const marker=(pose:{x:number;y:number;yaw:number},color:string,radius:number)=>{
+      const [x,y]=pixel([pose.x,pose.y]),[hx,hy]=pixel([pose.x+.08*Math.cos(pose.yaw),pose.y+.08*Math.sin(pose.yaw)]);
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);ctx.moveTo(x,y);ctx.lineTo(hx,hy);ctx.stroke();
+    };
+    if(at&&at.index<history.length)marker(history[at.index].truth,'#49e3d1',6);
+    if(relocalization.pose)marker(relocalization.pose,'#ffffff',4);
+  }
+}
+function clearLoopLab(){
+  loopClosure=undefined;relocalization=undefined;
+  $('loopClosureStatus').textContent='';$('relocalizationStatus').textContent='';
 }
 function clearObstacleScenarios(){
   obstacleReport=undefined;
@@ -755,6 +791,7 @@ function clearLidarStress(){
 }
 $<HTMLInputElement>('replayFile').onchange=()=>{
   lidarReplay=undefined;
+  clearLoopLab();
   clearObstacleScenarios();
   clearDetourScenarios();
   clearReplayRoute();
@@ -765,6 +802,7 @@ $<HTMLInputElement>('replayFile').onchange=()=>{
 };
 $('replayLidar').onclick=()=>action(async()=>{
   lidarReplay=undefined;
+  clearLoopLab();
   clearObstacleScenarios();
   clearDetourScenarios();
   clearReplayRoute();
@@ -786,6 +824,45 @@ $('replayLidar').onclick=()=>action(async()=>{
     }
   } catch(error) {$('replayStatus').textContent=String(error);}
 });
+$('closeLoops').onclick=()=>action(async()=>{
+  loopClosure=undefined;
+  $('loopClosureStatus').textContent='Closing loops…';
+  try {
+    const result:LabLoopClosure=await call('closeLoops',{trace:await readReplayFile()});
+    loopClosure=result;
+    const cm=(m:number)=>(m*100).toFixed(2)+' cm';
+    const parts=[`${result.attempts.length} closure attempts`,`${result.accepted} accepted`,`${result.falseClosures} false`];
+    if(result.final)parts.push(`final error ${cm(result.final.odometry.metres)} with odometry, ${cm(result.final.closed.metres)} with closures`);
+    if(!result.attempts.length)parts.push('the path never revisits a mapped place after 1 m of travel');
+    if(result.trackingLoss)parts.push('tracking was lost during the replay');
+    $('loopClosureStatus').textContent=parts.join(' · ');
+  } catch(error) {$('loopClosureStatus').textContent=error instanceof Error?error.message:String(error);}
+  drawReplayMap();
+});
+$('exportLoopClosure').onclick=()=>{if(loopClosure)download('microduck-loop-closure.json',JSON.stringify(loopClosure,null,2));};
+$('lossSeed').oninput=()=>{relocalization=undefined;$('relocalizationStatus').textContent='';drawReplayMap();controls();};
+$('relocalize').onclick=()=>action(async()=>{
+  relocalization=undefined;
+  $('relocalizationStatus').textContent='Relocalizing…';
+  try {
+    const seed=$<HTMLInputElement>('lossSeed').valueAsNumber;
+    if(!Number.isInteger(seed)||seed<0)throw Error('Use a whole-number seed.');
+    const result:LabRelocalization=await call('relocalize',{trace:await readReplayFile(),seed});
+    relocalization=result;
+    const lost=`Lost at scan ${result.lostAt}, ${result.gap} scans dropped`;
+    if(result.status==='relocalized'){
+      const at=result.attempts.at(-1)!;
+      $('relocalizationStatus').textContent=`${lost} · relocalized at scan ${at.index} after ${result.attempts.length} attempt${result.attempts.length>1?'s':''}`+
+        ` · ${(result.error!.metres*100).toFixed(2)} cm and ${(result.error!.radians*180/Math.PI).toFixed(2)}° from truth`+
+        (result.resumed?` · tracking resumed to the end, ${(result.resumed.finalError.metres*100).toFixed(2)} cm final error`:'');
+    } else {
+      const reasons=[...new Set(result.attempts.map(a=>a.reason).filter(Boolean))];
+      $('relocalizationStatus').textContent=`${lost} · tracking-lost after ${result.attempts.length} attempts`+(reasons.length?` (${reasons.join('; ')})`:'');
+    }
+  } catch(error) {$('relocalizationStatus').textContent=error instanceof Error?error.message:String(error);}
+  drawReplayMap();
+});
+$('exportRelocalization').onclick=()=>{if(relocalization)download('microduck-relocalization.json',JSON.stringify(relocalization,null,2));};
 $('exportLidarReplay').onclick=()=>{
   if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify({...lidarReplay,route:replayRoute},null,2));
 };

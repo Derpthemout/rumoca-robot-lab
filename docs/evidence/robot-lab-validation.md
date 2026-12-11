@@ -1298,3 +1298,43 @@ The dev-grid counts for the two Pollen policies match the A2a exploration exactl
 **Limits.**
 - The command evaluates in this lab's simulation only.
 - A candidate that passes it still needs its A2 acceptance declared before the frozen grid is run.
+
+## Loop closure and relocalization in the lab (roadmap B4) — exact-match bar missed — 2026-12-11
+
+Criteria were declared in the roadmap before implementation. The bar was that Edge reproduces the Node reference *exactly, with no tolerance*. **It does not, so B4 stays open.** B4a now covers what is missing.
+
+**What was built.**
+- **Lab:** the LiDAR replay section has **Close loops** and **Relocalize** controls (loss-point seed, default 3,000,000), each with an export. The replay map draws:
+  - the loop-corrected path, in green;
+  - accepted closures as orange lines between the matched keyframes;
+  - the loss point as a red cross;
+  - the relocalized pose in white, over simulation truth in cyan.
+- **Shared code:** both actions call `labLoopClosure` and `labRelocalization` (`src/robotics/loop-lab.ts`) in the worker. These wrap the B1 and B2 functions and drop wall-clock timings. `closeReplayLoops` now also returns the scan index of each keyframe (`keyframeScans`), so closures can be drawn. The B1 and B2 records are unchanged.
+- **Node reference:** `docs/evidence/loop-closure/lab-reference.json`, written by `tests/robot-loop-lab.test.ts` and reproducible through manifest `loop-lab-reference`. It covers three traces with every attempt and corrected pose, and five loss points on each loop trace. The fast test confirms the reference agrees with the frozen B1 and B2 records on every shared field: verdict counts, accepted, false closures, final and mean errors, and each case's lost-at index, gap, status, error, attempt count and resumed error.
+
+**Edge against Node (headless Edge 158, production build):**
+
+| Trace | Attempts / accepted | Corrected poses | Numbers differing in the last bits | Largest difference | Relocalizations |
+| --- | --- | ---: | --- | ---: | --- |
+| wide-loop | 7 / 3 | 290 | 859 of 974 | 4.4e-15 | 5/5 relocalized; 32 of 90 numbers differ, up to 8.9e-15 |
+| tight-loop | 4 / 2 | 152 | 473 of 522 | 2.7e-15 | 5/5 relocalized; 32 of 90 differ, up to 2.7e-15 |
+| straight-walk | 0 / 0 | 42 | 110 of 141 | 6.9e-16 | none |
+
+Differences are in metres or radians. Every key and every non-numeric value matched: verdicts, statuses, the `tracking-lost` reasons and null fields. Every integer matched, including keyframe indices, lost-at, gap and attempt indices. The two drawn markers were checked against a 4× enlargement of the canvas.
+
+**Why the results can't be exact.**
+- A probe of 20,000 inputs per function compared Edge 158 with Node 24 (V8 13.6). `Math.sqrt`, `hypot` and `pow` matched exactly. `sin`, `cos`, `tan`, `atan`, `atan2`, `exp`, `log`, `acos`, `asin`, `cbrt` and the hyperbolic functions differed in the last bit for roughly 1–22% of inputs.
+- The LiDAR odometry and scan matching that both actions build on call `Math.sin`, `Math.cos` and `Math.atan2`. Their results therefore differ at the level of 1e-15.
+- Bit-identical results would need engine-independent versions of those functions throughout mapping and odometry. That would also change the last digits of every navigation, B1 and B2 record. It is opened as **B4a** rather than done here, and the bar was not relaxed.
+
+**Edge check as committed.**
+- It asserts that every key and every non-numeric value matches the Node reference, and that the largest absolute numeric difference stays below 1e-12, a regression guard rather than B4's bar. It records the differences above.
+- Its record, `docs/evidence/rumoca-model-agreement-browser.json`, was regenerated with the added check. Only the checks list changed, and the manifest hash was updated.
+- All 20 checks passed with no browser errors.
+
+**Checks.**
+- `npm run test:robot`: 106 passed, 1 expected failure, 10 deferred, in 185 s. That is under the 240 s budget, but above F4's 148 s because of the new 26 s test.
+- `npm run reproduce` reproduced the new reference.
+- TypeScript and the production build passed.
+
+**Environment incident.** At 18:06:55, during the first Edge run, `node_modules` was emptied by something outside this session: only a partly deleted tree remained, and no install was running. The user approved `npm ci`, which restored the lockfile's versions; the manifest test confirms them. Nothing in the repository was affected.

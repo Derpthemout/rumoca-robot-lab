@@ -168,7 +168,7 @@ export function closeReplayLoops(trace:unknown,perturbScan?:(scan:PlanarScan)=>P
   const last=mapped.length-1;
   return {
     format:'microduck-loop-closure',version:1,settings:P,
-    scans:mapped.length,keyframes:keys.length,trackingLoss:odometry.loss,
+    scans:mapped.length,keyframes:keys.length,keyframeScans:keys,trackingLoss:odometry.loss,
     attempts,accepted:accepted.length,falseClosures,
     final:last<0?null:{odometry:error(mapped[last].estimate,mapped[last].truth),closed:error(corrected[last],mapped[last].truth)},
     meanPositionErrorMetres:last<0?null:{odometry:mapped.reduce((s,e)=>s+error(e.estimate,e.truth).metres,0)/mapped.length,

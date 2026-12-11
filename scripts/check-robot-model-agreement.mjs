@@ -283,6 +283,50 @@ try {
   assert.ok(sensorUse.scansUsed>10);
   assert.ok(Math.abs(sensorUse.lastDeliverySeconds-sensorUse.lastCaptureSeconds-.04)<1e-9);
 
+  // Roadmap B4: loop closure and relocalization on the committed loop traces reproduce the Node reference exactly.
+  const loopReference=JSON.parse(await readFile('docs/evidence/loop-closure/lab-reference.json','utf8'));
+  const exportLoopLab=async button=>{
+    const download=page.waitForEvent('download');
+    await ui(button).click();
+    return JSON.parse(await readFile(await (await download).path(),'utf8'));
+  };
+  // Edge's Math.sin, cos, atan2 and similar round differently from Node's in the last bit, so poses cannot be
+  // bit-identical (roadmap B4 missed its exact bar; B4a). Every non-numeric value and every key must match, and
+  // the largest numeric difference is recorded. The 1e-12 absolute guard catches regressions; it is not B4's bar.
+  const compareToNode=(got,want,path='',acc={maxAbs:0,maxRel:0,numbers:0,differing:0})=>{
+    if(typeof want==='number'&&typeof got==='number'){
+      acc.numbers++;
+      if(!Object.is(got,want)){acc.differing++;const abs=Math.abs(got-want);acc.maxAbs=Math.max(acc.maxAbs,abs);
+        acc.maxRel=Math.max(acc.maxRel,abs/Math.max(Math.abs(want),1e-12));}
+    } else if(want!==null&&typeof want==='object'){
+      assert.equal(got!==null&&typeof got==='object',true,path);
+      assert.deepEqual(Object.keys(got).sort(),Object.keys(want).sort(),path);
+      for(const k of Object.keys(want))compareToNode(got[k],want[k],path+'.'+k,acc);
+    } else assert.equal(got,want,path);
+    return acc;
+  };
+  const loopLab=[];
+  for(const reference of loopReference.traces){
+    const trace=await readFile(`docs/evidence/loop-closure/${reference.name}.json`);
+    await ui('#replayFile').setInputFiles({name:reference.name+'.json',mimeType:'application/json',buffer:trace});
+    await replayWalk();
+    await ui('#closeLoops').click();
+    const closure=await exportLoopLab('#exportLoopClosure');
+    const closureDiff=compareToNode(closure,reference.loopClosure,reference.name+' loop closure');
+    assert.ok(closureDiff.maxAbs<1e-12,JSON.stringify(closureDiff));
+    const relocalized=[],relocalizationDiff={maxAbs:0,maxRel:0,numbers:0,differing:0};
+    for(const expected of reference.relocalization){
+      await ui('#lossSeed').fill(String(expected.seed));
+      await ui('#relocalize').click();
+      const result=await exportLoopLab('#exportRelocalization');
+      compareToNode(result,expected,`${reference.name} relocalization seed ${expected.seed}`,relocalizationDiff);
+      assert.ok(relocalizationDiff.maxAbs<1e-12,JSON.stringify(relocalizationDiff));
+      relocalized.push(result.status);
+    }
+    assert.match(await ui('#loopClosureStatus').innerText(),new RegExp(`${closure.accepted} accepted`));
+    loopLab.push({trace:reference.name,attempts:closure.attempts.length,accepted:closure.accepted,poses:closure.poses.length,relocalized,
+      closureDifference:closureDiff,relocalizationDifference:relocalizationDiff});
+  }
   const beforeRecovery=await exportTrace();
   await ui('#recoveryRun').click();
   await page.waitForFunction(()=>!document.querySelector('#recoveryStatus').textContent.startsWith('Running'),{}, {timeout:120000});
@@ -416,7 +460,7 @@ try {
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference in every discrete result', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,
@@ -438,7 +482,7 @@ try {
       goalHoldSeconds:configuredExecution.holdTime},
     pushRecovery:{...recovery.summary,maxRelativeDifferenceFromNode:recoveryMaxRelative,repeatedMaxRelativeDifferenceFromNode:repeatedMaxRelative},
     pushLab:{outcome:pushEpisode.outcome,summary:pushEpisode.summary},livePush,
-    go1: go1, robotSelector, selfOcclusion,
+    go1: go1, robotSelector, selfOcclusion, loopLab,
     stress: stress.trials,
     lidarReturns: lidar.ranges.filter(range => range !== null).length, errors}, null, 2));
 } finally {

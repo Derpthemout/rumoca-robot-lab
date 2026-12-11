@@ -61,7 +61,8 @@ validation notes before that run.
 | B1 | **Loop closure on replay maps.** Done 2026-12-09 (batch closure in `closeReplayLoops`; lab UI not wired). Scan-matching revisits of an earlier map region, with verified geometry before acceptance. | On a recorded loop trace: return-to-start pose error lower than odometry alone, no false closures on the stress-test traces, deterministic results across reruns. |
 | B2 | **Relocalization.** Done 2026-12-09 (57/60 frozen loss points, 0 wrong poses; lab UI not wired). Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
-| B4 | **Loop closure and relocalization in the lab.** New 2026-12-11. Wire `closeReplayLoops` and `relocalizeAfterLoss` into the lab's replay map, with the closures and the relocalized pose drawn on the map. | On the committed loop traces, the browser reproduces the Node results exactly (closures, corrected poses, relocalized poses), checked in Edge. Existing Edge checks are unchanged. |
+| B4 | **Loop closure and relocalization in the lab.** Open: wired and drawn 2026-12-11, but the exact-match bar was missed. Edge agrees with Node on every discrete result, but poses differ by up to 8.9e-15 because Edge's `Math.sin`, `cos` and `atan2` round differently. Needs B4a. New 2026-12-11. Wire `closeReplayLoops` and `relocalizeAfterLoss` into the lab's replay map, with the closures and the relocalized pose drawn on the map. | On the committed loop traces, the browser reproduces the Node results exactly (closures, corrected poses, relocalized poses), checked in Edge. Existing Edge checks are unchanged. |
+| B4a | **Engine-independent math for mapping.** New 2026-12-11. Replace the `Math` transcendental functions used by LiDAR odometry, scan matching, loop closure and relocalization with deterministic JavaScript versions, so Node and every browser compute bit-identical results. | B4's Edge check then passes with exact equality. Every changed B1, B2 and navigation record is regenerated, and each change is explained; discrete outcomes (closures, relocalizations, route results) are unchanged, or each change is explained. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
 | B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
@@ -90,6 +91,22 @@ validation notes before that run.
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**B4 thresholds (declared 2026-12-11, before implementation).**
+
+- *Lab:* after a LiDAR replay, the LiDAR replay section offers two actions.
+  - **Close loops:** runs `closeReplayLoops` on the same trace in the worker. It draws the corrected path and each accepted closure on the replay map. It reports attempts, accepted closures, and final error with odometry alone and with closures.
+  - **Relocalize:** takes a loss-point seed, default 3,000,000, and runs `relocalizeAfterLoss` at `lossPoint(seed, scans)`. It marks the loss point and the relocalized pose against simulation truth, or reports `tracking-lost` with its reasons.
+  - Both reports can be exported.
+- *Node reference:* a new committed record, `docs/evidence/loop-closure/lab-reference.json`, written by a fast test from the same shared function the lab calls. For the three committed loop traces (`wide-loop`, `tight-loop`, `straight-walk`) it holds:
+  - every closure attempt;
+  - every corrected pose;
+  - the final and mean errors;
+  - for `wide-loop` and `tight-loop`, loss-point seeds 3,000,000–3,000,004: lost-at index, gap, status, relocalized pose, error and attempt count. Wall-clock timings are excluded.
+  
+  The fast test also checks that this record agrees with the frozen B1 and B2 records on every field they share: verdict counts, accepted count, final and mean errors, and each case's status, error and resumed error.
+- *Bar, checked in Edge:* loading each committed trace into the lab's file input and running both actions reproduces the Node reference exactly, as parsed JSON with no tolerance. The existing Edge checks pass unchanged.
+- *Unchanged:* the B1 and B2 evidence and the existing replay, route and navigation behaviour.
 
 **A2b thresholds (declared 2026-12-11, before implementation).**
 
@@ -221,7 +238,7 @@ The original order (F1, A1, A2, C1, A4, D1, B1/B2, E) is complete except A2, whi
 **Order.**
 1. **F4, fast-suite headroom.** Small, and every later objective adds tests.
 2. **A2b, external gait-policy evaluation.** Turns the A2 blocker into a clear handoff: anyone who trains a gait gets the brief and a one-command check.
-3. **B4, loop closure and relocalization in the lab.** Both are verified in Node but invisible in the browser.
+3. **B4, loop closure and relocalization in the lab.** Wired 2026-12-11; exact match pending B4a.
 4. **C4, heading-aware body clearance.** The main remaining navigation gap.
 5. **E4, Go1 push testing.** Extends the second robot beyond walking.
 

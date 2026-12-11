@@ -2,6 +2,7 @@ import {prepareDetourScenarios,runDetourScenarios} from './detour-scenarios';
 import {prepareObstacleScenarios,runObstacleScenarios} from './obstacle-scenarios';
 import {stressLidarReplay} from './lidar-replay-stress';
 import {prepareReplayNavigation,replayLidarTrace,type LidarReplayReport} from './lidar-replay';
+import {labLoopClosure,labRelocalization} from './loop-lab';
 import {verifyCoupledModel} from './model-agreement';
 /// <reference lib="webworker" />
 import {NavigationBenchmark,navigationCases} from './navigation-benchmark';
@@ -106,6 +107,8 @@ async function execute(data:any){
     return lastLidarReplay;
   }
   if(data.type==='stressLidarReplay')return stressLidarReplay(data.trace,data.seed);
+  if(data.type==='closeLoops')return labLoopClosure(data.trace);
+  if(data.type==='relocalize')return labRelocalization(data.trace,data.seed);
   if(data.type==='go1Check')return go1Check();
   if(data.type==='go1Open')return go1Open();
   if(data.type==='go1Close'){closeGo1Lab();return {closed:true};}

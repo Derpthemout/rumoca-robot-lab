@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Added loop closure and relocalization to the lab's LiDAR replay (roadmap B4, still open). After replaying a trace, **Close loops** draws the corrected path and the accepted closures. **Relocalize** drops scans at a seeded loss point and shows the recovered pose against simulation truth. Both can be exported. Edge matches Node on every closure, status and index, but poses differ in the last bits (up to 8.9e-15) because Edge rounds `Math.sin`, `cos` and `atan2` differently. The declared exact match therefore isn't met, and B4a was added to fix that.
+
 - Added a way to test walking policies trained outside the lab (roadmap A2b). `docs/plans/gait-policy-brief.md` describes the interface, the pinned robot model and what the push-recovery objectives measure. `npm run eval:gait -- <policy.onnx>` checks a policy's interface, then compares it with VelStand v8 on the held-out pushes, a development push grid and a side-slope development set, in about 50 s. It never runs the frozen push grid. Run on v8 itself, it reproduces the committed results exactly.
 
 - Sped up the robot test suites (roadmap F4) by running them with 4 workers instead of 2. `npm run test:robot` now takes 148 s instead of 220–240 s, with no test removed or moved, and `npm run test:robot:full` takes 519 s.

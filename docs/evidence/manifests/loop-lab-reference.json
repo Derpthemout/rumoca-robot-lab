@@ -1,0 +1,43 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "loop-lab-reference",
+  "objective": "B4",
+  "description": "Node reference for the lab's loop closure and relocalization on the committed loop traces; Edge is checked against it.",
+  "seeds": [
+    {
+      "name": "loss points",
+      "first": 3000000,
+      "count": 5
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-loop-lab.test.ts"
+        ],
+        "env": {
+          "UPDATE_LOOP_LAB_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/loop-closure/lab-reference.json",
+      "contentSha256": "a80952ad892a02ff5e180c3059cb7f9b2a1c6c5aff837899a7ce4aa4472ae90c"
+    }
+  ],
+  "notes": "Inputs are the committed traces wide-loop, tight-loop and straight-walk in docs/evidence/loop-closure/. Wall-clock timings are not part of the record."
+}
