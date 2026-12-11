@@ -23,13 +23,16 @@ These carry over from [AGENTS.md](../../AGENTS.md) and the work so far:
 
 ## Where the lab stands
 
+Updated 2026-12-11 at the re-plan; see "Re-plan 2026-12-11" at the end.
+
 | Area | Current verified capability | Main known gap |
 | --- | --- | --- |
-| Navigation | Replay maps, routes, obstacle stop, one-detour replan and resume, configurable level LiDAR | Point-and-radius clearance, no loop closure, single-goal routes |
-| Stance | Pose IK with feasibility preview; supported stances on soft servos (within 0.41 mm / 0.31°) | No ankle roll, so lateral targets are unreachable |
-| Push recovery | Stepping with VelStand plus hand-back: 100/100 held-out, clean at every heading to 0.45 m/s | Backward pushes fail first at 0.55 m/s; one push per episode; up to 31 cm drift |
-| Learning | Seeded Node ES trainer, checkpoints, ONNX export, browser parity | Single-threaded; residual on stance only |
-| Platform | `RobotEpisode`, generic MuJoCo backend, synthetic sled test robot | Microduck is the only real robot |
+| Navigation | Replay maps, swept-body route gate, detours, multi-goal missions, push recovery mid-route (49/50), loop closure and relocalization in Node | Loop closure and relocalization are not in the lab UI; planning ignores heading when checking body clearance |
+| Stance | Pose IK with feasibility preview; supported stances on soft servos; slope-compensated stance | No ankle roll, so lateral targets are unreachable |
+| Push recovery | Stepping plus hand-back: 100/100 held-out, two pushes, return to start, model variants, 4 of 5 terrains | Strong backward pushes (above 0.50 m/s at 180°) and the 5° side slope; no available gait steps backward fast enough |
+| Sensors | IMU noise and latency, LiDAR and depth self-occlusion, all off by default | Not combined in one run; no camera noise |
+| Learning and evidence | ES trainer, parallel evaluation, 16 manifests that reproduce every evidence file | No path to evaluate an externally trained gait policy; the fast suite is at its 240 s budget |
+| Platform | `RobotEpisode`, Microduck and Go1 in the lab | Go1 has no push, terrain or navigation features |
 
 ## Tracks and objectives
 
@@ -48,6 +51,7 @@ validation notes before that run.
 | A4 | **Model variation.** Done 2026-12-09 with A4a (hand-back 640/640 across the frozen variants). Seeded variants of mass (±10%), friction (±30%), servo stiffness and force limit (±15%), declared as a frozen variant set. | Report stance, stepping and hand-back success for each variant. Acceptance: stepping plus hand-back ≥ 90% across the set, no limit violations. This is a prerequisite for track G. |
 | A4a | **Load-robust hand-back stance.** Done 2026-12-09 (stiffer ankle pitch balance after hand-back). Keep the post-stepping stance upright when load or stiffness differs from nominal. | Rerun A4's frozen set unchanged: stepping plus hand-back ≥ 90%, no limit violations, nominal results unchanged. |
 | A5 | **Non-flat ground.** Terrain groundwork and a development baseline landed 2026-12-10; A5a (slope stance) is done. Per-terrain criteria declared 2026-12-10 below. Frozen run 2026-12-10: slopes up and down and both near-edge steps pass (100/100 each); the side slope fails the 0-limit-violation bar with one backward-push fall (99/100), so A5 stays open until A2a. Slopes of ±5° and small steps in the scene. | Standing and stepping recovery on each declared terrain, with criteria written per terrain before the run. |
+| A2b | **External gait-policy evaluation.** New 2026-12-11. A2a needs a gait trained outside this lab (GPU RL, for example Pollen's mjlab). Give that work a target and a one-command check: a written training brief (observation and action layout, command slots, the pinned Microduck MJCF and its hash, the push contract and what A2 and A5 measure) and `npm run eval:gait -- <policy.onnx>`, which validates the interface and reports held-out stepping and hand-back, the development push grid and A5's side-slope development set against plain VelStand. | The brief is committed. With VelStand v8 as the candidate, the command reproduces the committed plain-stepping results exactly. It never touches the frozen A2 grid unless a candidate's acceptance has been declared first. |
 | A5a | **Slope-compensated stance.** Done 2026-12-10 (margins 10.58, 10.76 and 11.13 mm against 10.73 mm flat). Solve a standing pose with Rumoca kinematics that keeps both feet flat on a declared slope with the trunk upright. Measure the trigger and settle tests relative to that stance. | On ±5° and 5° side slopes, the robot stands with no push, and the static margin is within 2 mm of flat. Flat results are unchanged. |
 
 ### B. Perception and mapping
@@ -57,6 +61,7 @@ validation notes before that run.
 | B1 | **Loop closure on replay maps.** Done 2026-12-09 (batch closure in `closeReplayLoops`; lab UI not wired). Scan-matching revisits of an earlier map region, with verified geometry before acceptance. | On a recorded loop trace: return-to-start pose error lower than odometry alone, no false closures on the stress-test traces, deterministic results across reruns. |
 | B2 | **Relocalization.** Done 2026-12-09 (57/60 frozen loss points, 0 wrong poses; lab UI not wired). Recover a pose from the stored map after a seeded tracking loss. | Relocalizes within a declared error and time on a frozen set of loss points. Failures are reported as `tracking-lost`, never as a silent wrong pose. |
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
+| B4 | **Loop closure and relocalization in the lab.** New 2026-12-11. Wire `closeReplayLoops` and `relocalizeAfterLoss` into the lab's replay map, with the closures and the relocalized pose drawn on the map. | On the committed loop traces, the browser reproduces the Node results exactly (closures, corrected poses, relocalized poses), checked in Edge. Existing Edge checks are unchanged. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
 | B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
@@ -66,6 +71,7 @@ validation notes before that run.
 | --- | --- | --- |
 | C1 | **Full-body clearance.** Done 2026-12-09 as a gate; heading-aware planning remains. Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
 | C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
+| C4 | **Heading-aware body clearance.** New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure
@@ -82,6 +88,7 @@ validation notes before that run.
 | --- | --- | --- |
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
+| E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
 
 **D3 thresholds (declared 2026-12-11, before implementation).**
@@ -166,6 +173,7 @@ validation notes before that run.
 | F1 | Refresh `ROBOT-LAB.md` "Fidelity boundaries". Done 2026-12-09. | The text matches the validation notes; no stale claims. |
 | F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Rebalanced 2026-12-10 after E2 and A5a: 227 s with a compiled-model cache. Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
+| F4 | **Fast-suite headroom.** New 2026-12-11. `npm run test:robot` took 240 s after A2a, at its budget. Slice or move to full mode the slowest fast tests, keeping every evidence file checked by some command. | Under 210 s on the development machine with no game running. Every manifest's evidence is still checked by `test:robot`, `test:robot:full` or `npm run reproduce`. |
 
 ### G. Hardware gate (not scheduled)
 
@@ -177,14 +185,22 @@ these exists yet, so this track stays a gate, not a plan.
 
 ## Suggested order
 
-1. **F1, F3:** quick and they remove stale guidance.
-2. **A1:** small, and it extends the newest result directly.
-3. **A2,** via D2 if the command-only approach falls short.
-4. **C1:** the main navigation gap, and C2 needs it.
-5. **A4:** robustness evidence before any broader claim.
-6. **D1:** once sweeps and variant sets make runtime the bottleneck.
-7. **B1, B2:** mapping depth, coordinated with the SLAM plans in this folder.
-8. **E1, E2, E3:** the second robot, after the licence decision.
+The original order (F1, A1, A2, C1, A4, D1, B1/B2, E) is complete except A2, which is blocked. See the re-plan below.
 
-A3, A5, B3, C3, D3 and F2 slot in when their track is active. Re-plan at the end
-of each objective if its measurements change the picture.
+## Re-plan 2026-12-11
+
+**What changed.** Everything in the original order is done except A2. A2a showed that the gait can step backward but not fast enough, so A2, A2a and A5's side slope wait on a gait trained outside this lab. The remaining work is grouped so the lab keeps moving without that policy.
+
+**Order.**
+1. **F4, fast-suite headroom.** Small, and every later objective adds tests.
+2. **A2b, external gait-policy evaluation.** Turns the A2 blocker into a clear handoff: anyone who trains a gait gets the brief and a one-command check.
+3. **B4, loop closure and relocalization in the lab.** Both are verified in Node but invisible in the browser.
+4. **C4, heading-aware body clearance.** The main remaining navigation gap.
+5. **E4, Go1 push testing.** Extends the second robot beyond walking.
+
+**Parked.**
+- **A2, A2a and A5's side-slope rerun** wait on a trained push-recovery gait. A2b's command is how one gets evaluated.
+- **G (hardware)** stays a gate.
+- **Ankle-roll stance** is a hardware limit of the Microduck model and is not planned.
+
+Re-plan at the end of each objective if its measurements change the picture.
