@@ -93,30 +93,34 @@ export function convexDistance(a:Point2[],b:Point2[]){
 }
 
 export interface BodyClearance {clear:boolean;blockedCell?:Point2;where?:'leg'|'turn';index?:number}
+type SweptShape={poly?:Point2[];disk?:[Point2,number];where:'leg'|'turn';index:number;extra?:number};
 
-/**
- * Checks the swept body along straight legs between `waypoints` (the first is the start). On each leg the
- * outline faces along the leg. At every heading change the robot turns in place through the shorter angle,
- * swept as outlines every TURN_SAMPLE_RAD (the chord error is added to the margin). With no `initialYaw`
- * the starting heading is unknown, so a full disk of the body's reach is swept at the start.
- * Every blocked cell within the margin of a swept shape fails.
- */
-export function bodyRouteClearance(grid:ClearanceGrid,waypoints:Point2[],outline:BodyOutline,initialYaw?:number,margin=BODY_CLEARANCE_MARGIN):BodyClearance{
-  if(waypoints.length<2)throw Error('Body clearance needs a start and at least one waypoint');
-  const shapes:{poly?:Point2[];disk?:[Point2,number];where:'leg'|'turn';index:number;extra?:number}[]=[];
-  const chord=outline.reachMetres*(1-Math.cos(TURN_SAMPLE_RAD/2));
+/** Outlines swept through an in-place turn from `fromYaw` by `turn` radians (chord error added to the margin). */
+function turnShapes(at:Point2,fromYaw:number,turn:number,outline:BodyOutline,index:number):SweptShape[]{
+  const chord=outline.reachMetres*(1-Math.cos(TURN_SAMPLE_RAD/2)),n=Math.ceil(Math.abs(turn)/TURN_SAMPLE_RAD),shapes:SweptShape[]=[];
+  for(let k=0;k<n;k++)shapes.push({poly:convexHull([...place(outline.hull,at,fromYaw+turn*k/n),...place(outline.hull,at,fromYaw+turn*(k+1)/n)]),where:'turn',index,extra:chord});
+  return shapes;
+}
+const legShape=(a:Point2,b:Point2,yaw:number,outline:BodyOutline,index:number):SweptShape=>
+  ({poly:convexHull([...place(outline.hull,a,yaw),...place(outline.hull,b,yaw)]),where:'leg',index});
+const shorterTurn=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+
+/** The swept shapes of a route executed as in-place turns (shorter angle) and forward legs; see bodyRouteClearance. */
+function routeShapes(waypoints:Point2[],outline:BodyOutline,initialYaw?:number):SweptShape[]{
+  const shapes:SweptShape[]=[];
   let previousYaw:number|null=initialYaw??null;
   for(let i=0;i+1<waypoints.length;i++){
     const a=waypoints[i],b=waypoints[i+1],yaw=Math.atan2(b[1]-a[1],b[0]-a[0]);
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-9)continue;
     if(previousYaw===null)shapes.push({disk:[a,outline.reachMetres],where:'turn',index:i});
-    else{
-      const turn=Math.atan2(Math.sin(yaw-previousYaw),Math.cos(yaw-previousYaw)),n=Math.ceil(Math.abs(turn)/TURN_SAMPLE_RAD);
-      for(let k=0;k<n;k++)shapes.push({poly:convexHull([...place(outline.hull,a,previousYaw+turn*k/n),...place(outline.hull,a,previousYaw+turn*(k+1)/n)]),where:'turn',index:i,extra:chord});
-    }
-    shapes.push({poly:convexHull([...place(outline.hull,a,yaw),...place(outline.hull,b,yaw)]),where:'leg',index:i});
+    else shapes.push(...turnShapes(a,previousYaw,shorterTurn(previousYaw,yaw),outline,i));
+    shapes.push(legShape(a,b,yaw,outline,i));
     previousYaw=yaw;
   }
+  return shapes;
+}
+
+function firstBlocked(grid:ClearanceGrid,shapes:SweptShape[],margin:number):BodyClearance{
   const r=grid.resolution;
   for(const shape of shapes){
     const pts=shape.poly??[[shape.disk![0][0]-shape.disk![1],shape.disk![0][1]-shape.disk![1]],[shape.disk![0][0]+shape.disk![1],shape.disk![0][1]+shape.disk![1]]] as Point2[];
@@ -132,4 +136,39 @@ export function bodyRouteClearance(grid:ClearanceGrid,waypoints:Point2[],outline
     }
   }
   return {clear:true};
+}
+
+/**
+ * Checks the swept body along straight legs between `waypoints` (the first is the start). On each leg the
+ * outline faces along the leg. At every heading change the robot turns in place through the shorter angle,
+ * swept as outlines every TURN_SAMPLE_RAD (the chord error is added to the margin). With no `initialYaw`
+ * the starting heading is unknown, so a full disk of the body's reach is swept at the start.
+ * Every blocked cell within the margin of a swept shape fails.
+ */
+export function bodyRouteClearance(grid:ClearanceGrid,waypoints:Point2[],outline:BodyOutline,initialYaw?:number,margin=BODY_CLEARANCE_MARGIN):BodyClearance{
+  if(waypoints.length<2)throw Error('Body clearance needs a start and at least one waypoint');
+  return firstBlocked(grid,routeShapes(waypoints,outline,initialYaw),margin);
+}
+
+/** Clearance of one in-place turn (shorter angle) at `at` from `fromYaw` to `toYaw` (roadmap C4). */
+export function bodyTurnClearance(grid:ClearanceGrid,at:Point2,fromYaw:number,toYaw:number,outline:BodyOutline,margin=BODY_CLEARANCE_MARGIN){
+  return firstBlocked(grid,turnShapes(at,fromYaw,shorterTurn(fromYaw,toYaw),outline,0),margin);
+}
+/** Clearance of one forward leg from `a` to `b`, facing along it (roadmap C4). */
+export function bodyLegClearance(grid:ClearanceGrid,a:Point2,b:Point2,outline:BodyOutline,margin=BODY_CLEARANCE_MARGIN){
+  return firstBlocked(grid,[legShape(a,b,Math.atan2(b[1]-a[1],b[0]-a[0]),outline,0)],margin);
+}
+
+/**
+ * Roadmap C4: the first LiDAR hit inside the swept body (plus margin) of the remaining route from `pose`,
+ * the body-shaped counterpart of blockingRouteHit for routes planned with the body outline.
+ */
+export function bodyRouteHit(ranges:readonly (number|null)[],pose:{x:number;y:number;yaw:number},waypoints:Point2[],outline:BodyOutline,margin=BODY_CLEARANCE_MARGIN){
+  const shapes=routeShapes([[pose.x,pose.y],...waypoints],outline,pose.yaw);
+  for(const [i,range] of ranges.entries()){
+    if(range===null)continue;
+    const angle=pose.yaw+2*Math.PI*i/ranges.length,hit:Point2=[pose.x+range*Math.cos(angle),pose.y+range*Math.sin(angle)];
+    const dot:Point2[]=[hit,[hit[0]+1e-9,hit[1]],[hit[0],hit[1]+1e-9]];
+    if(shapes.some(s=>s.poly&&convexDistance(s.poly,dot)<=margin+(s.extra??0)))return hit;
+  }
 }

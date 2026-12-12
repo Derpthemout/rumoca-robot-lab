@@ -9,7 +9,7 @@ import type {Pose2} from './odometry';
 import type {RobotProfile} from './model';
 import {levelLidarFrame, sampleSensor} from './sensors';
 import {blockingRouteHit,planObservedDetour,smoothObservedDetour} from './replay-obstacle';
-import {bodyRouteClearance,type BodyOutline} from './body-outline';
+import {bodyRouteClearance,bodyRouteHit,type BodyOutline} from './body-outline';
 import {readOrientation} from './standing';
 import {RELOCALIZATION,StoredMapLocalizer,type StoredKeyframe} from './relocalization';
 import {ReferenceGait, type GaitInference} from './walking';
@@ -199,7 +199,8 @@ export class NavigationTrial {
       }
       if (replay) {
         this.waypoints = corners(replay.points);
-        if(this.lidarReady){this.mapping.map.assertRouteClearance(replay.points,replay.footprintRadiusMetres);this.assertBodyClearance(replay.points[0],this.waypoints);}
+        if(replay.bodyPlanned&&!options.bodyOutline)throw Error('A body-planned route needs the body outline.');
+        if(this.lidarReady){this.assertRouteClearance(replay);this.assertBodyClearance(replay.points[0],this.waypoints);}
         if (!this.waypoints.length || this.waypoints.length > 3) throw Error('Choose a route with up to three turning or goal waypoints.');
       } else {
         this.waypoints = corners(this.mapping.map.plan([this.estimate.x, this.estimate.y], GOAL, CLEARANCE));
@@ -266,13 +267,14 @@ export class NavigationTrial {
             this.lidarScansUsed++;
             this.lidarTiming={lastCaptureSeconds:observation.captureTimeSeconds,lastDeliverySeconds:observation.deliveryTimeSeconds};
             if(!this.lidarReady&&route){
-              try {this.mapping.map.assertRouteClearance(route.points,route.footprintRadiusMetres);this.assertBodyClearance(route.points[0],this.waypoints);}
+              try {this.assertRouteClearance(route);this.assertBodyClearance(route.points[0],this.waypoints);}
               catch(error){return this.finish(state,'plan-refused',error instanceof Error?error.message:String(error));}
               this.lidarReady=true;
             }
           }
           if(route&&!this.obstruction){
-            const hit=blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
+            const hit=route.bodyPlanned?bodyRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),this.options.bodyOutline!):
+              blockingRouteHit(observation.ranges,this.estimate,this.waypoints.slice(this.visited),route.footprintRadiusMetres);
             if(hit){
               this.obstruction={detectedAtSeconds:state.time,hit};
               this.scansAtDetection=this.mapping.history.length;
@@ -356,6 +358,11 @@ export class NavigationTrial {
       }
     }
     return this.finish(await this.gait.step(forward, yaw), phase);
+  }
+
+  /** The circle check for circle-planned routes; a body-planned route (roadmap C4) relies on the body check alone. */
+  private assertRouteClearance(route:ReplayRoute){
+    if(!route.bodyPlanned)this.mapping.map.assertRouteClearance(route.points,route.footprintRadiusMetres);
   }
 
   private assertBodyClearance(start:Point2,waypoints:Point2[]){

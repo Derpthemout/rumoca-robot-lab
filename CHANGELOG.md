@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Added heading-aware route planning with the robot's swept body (roadmap C4, still open). With an obstacle close behind its start, the robot can now walk away and turn once its body fits, where the 10 cm planning circle refused. Three such routes ran in the coupled simulation with no scene contact. Routes planned this way are watched for obstacles with the body shape; circle-planned routes behave exactly as before. One declared fixture failed because its test block appeared touching the robot, so C4 is not closed.
+
 - Added loop closure and relocalization to the lab's LiDAR replay (roadmap B4, still open). After replaying a trace, **Close loops** draws the corrected path and the accepted closures. **Relocalize** drops scans at a seeded loss point and shows the recovered pose against simulation truth. Both can be exported. Edge matches Node on every closure, status and index, but poses differ in the last bits (up to 8.9e-15) because Edge rounds `Math.sin`, `cos` and `atan2` differently. The declared exact match therefore isn't met, and B4a was added to fix that.
 
 - Added a way to test walking policies trained outside the lab (roadmap A2b). `docs/plans/gait-policy-brief.md` describes the interface, the pinned robot model and what the push-recovery objectives measure. `npm run eval:gait -- <policy.onnx>` checks a policy's interface, then compares it with VelStand v8 on the held-out pushes, a development push grid and a side-slope development set, in about 50 s. It never runs the frozen push grid. Run on v8 itself, it reproduces the committed results exactly.

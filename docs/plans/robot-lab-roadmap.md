@@ -72,7 +72,7 @@ validation notes before that run.
 | --- | --- | --- |
 | C1 | **Full-body clearance.** Done 2026-12-09 as a gate; heading-aware planning remains. Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
 | C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
-| C4 | **Heading-aware body clearance.** New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
+| C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure
@@ -91,6 +91,42 @@ validation notes before that run.
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**C4 thresholds (declared 2026-12-11, after development probes and before the committed fixture run).**
+
+- *What heading-aware can gain here.* The route follower turns in place through the shorter angle and walks forward along each leg, so a route's heading is fixed by its waypoints and starting yaw. On the 5 cm grid, measured with the C1 outline plus its 2 cm margin:
+  - the half-width (9.1 cm), the nose (9.5 cm) and the turn sweep (10.3 cm) all exceed the nearest blocked-cell edge distance a cell-centred route can have, 7.5 cm;
+  - only the tail (6.8 cm) is shorter.
+  
+  So the gain is routes that start with an obstacle close behind, which the circle planner refuses at the start, and that may need to move away before turning.
+- *Planner:* `planBodyRoute` (`src/robotics/body-planner.ts`).
+  - A Dijkstra search over (map cell, arrival heading). Each move is an in-place turn plus a one-cell forward leg to one of eight neighbours, checked with C1's swept outline and margin. A turn costs 0.05 m per radian.
+  - Greedy smoothing uses the same checks.
+  - Unknown and occupied cells are blocked, as for the circle.
+  - Limits: 0.8 m and at most three waypoints.
+- *Execution:*
+  - A body-planned route is marked `bodyPlanned`. `NavigationTrial` then skips the circle checks for it and watches live scans with `bodyRouteHit`, which flags hits inside the swept outline plus margin of the remaining route.
+  - Requires the body outline.
+  - Circle-planned routes take exactly the code paths they took before.
+- *Fixtures:* the replay map of the reference walk, recorded as the detour test records it. Starts are 7.5 cm in front of `block_a`'s west face (cell edge x = 0.30 m).
+  1. `away-west`: start (0.225, 0.025) facing west, goal (−0.125, 0.025).
+  2. `away-then-south`: start (0.225, −0.075) facing west, goal (−0.075, −0.325).
+  3. `away-then-north`: start (0.225, 0.025) facing west, goal (−0.075, 0.325).
+  4. `facing-north` (negative): start (0.225, 0.025) facing north, goal (−0.125, 0.025). Turning in place would sweep into the block, so both planners must refuse.
+  5. `away-west-blocked`: fixture 1 with the test block appearing on the route at 1.5 s. The body watch must stop the robot without contact.
+- *Bar:*
+  - The circle planner refuses fixtures 1–4.
+  - The body planner plans fixtures 1–3 and refuses fixture 4.
+  - In the coupled simulation, fixtures 1–3 end `passed`: goal held 2 s within the waypoint tolerance, with zero non-sole scene-contact substeps across every audited substep.
+  - Fixture 5 ends `blocked` with no test-block contact.
+  - The obstacle, detour, route-push and mission suites, the frozen navigation records and the Edge check are unchanged.
+- *Fixture 5 failed as declared (committed run, 2026-12-11).*
+  - The test block appeared at 1.5 s with the robot's root 9.3 cm from it, so the root-distance insertion guard (at least 9 cm) allowed it. But the robot's nose and forward foot reach further, and the block appeared touching the robot: `stop-failed`, one contact frame, at the insertion step.
+  - That placement could never end `blocked`, so the bar is missed on fixture 5, and the fixture stays in the record as failed.
+- *Fixture 5b (declared 2026-12-11 after fixture 5 failed, before running it).* This is supplementary evidence for the body watch, not a replacement for fixture 5.
+  - The route of fixture 1, with the test block appearing at (−0.05, 0.025) at 0.5 s, while the robot is still near its start.
+  - Expected: `blocked`, with no test-block contact.
+- *Development probe, before this declaration:* fixtures 1–3 passed in the coupled simulation with 1.8–2.6 cm true goal error and no scene contact. Starts backed against `block_b` were refused by both planners, because the unobserved cells next to `block_a` block every exit. As a circle route, fixture 1 is refused by `NavigationTrial`'s start check.
 
 **B4 thresholds (declared 2026-12-11, before implementation).**
 
@@ -239,7 +275,7 @@ The original order (F1, A1, A2, C1, A4, D1, B1/B2, E) is complete except A2, whi
 1. **F4, fast-suite headroom.** Small, and every later objective adds tests.
 2. **A2b, external gait-policy evaluation.** Turns the A2 blocker into a clear handoff: anyone who trains a gait gets the brief and a one-command check.
 3. **B4, loop closure and relocalization in the lab.** Wired 2026-12-11; exact match pending B4a.
-4. **C4, heading-aware body clearance.** The main remaining navigation gap.
+4. **C4, heading-aware body clearance.** Planner and fixtures done 2026-12-11; bar missed on fixture 5 (block inserted touching the robot).
 5. **E4, Go1 push testing.** Extends the second robot beyond walking.
 
 **Parked.**

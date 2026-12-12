@@ -1338,3 +1338,58 @@ Differences are in metres or radians. Every key and every non-numeric value matc
 - TypeScript and the production build passed.
 
 **Environment incident.** At 18:06:55, during the first Edge run, `node_modules` was emptied by something outside this session: only a partly deleted tree remained, and no install was running. The user approved `npm ci`, which restored the lockfile's versions; the manifest test confirms them. Nothing in the repository was affected.
+
+## Heading-aware body clearance (roadmap C4) — bar missed on one fixture — 2026-12-11
+
+Criteria were declared in the roadmap after development probes and before the committed fixture run.
+
+**What heading-aware planning can gain on this executor.** The route follower turns in place through the shorter angle and walks forward along each leg, so the waypoints and starting yaw fix every heading. Measured with C1's outline plus its 2 cm margin:
+- the half-width (9.1 cm), the nose (9.5 cm) and the turn sweep (10.3 cm) all exceed 7.5 cm, the nearest blocked-cell edge a cell-centred route can have on the 5 cm grid;
+- only the tail (6.8 cm) is shorter.
+
+So the gain over the 10 cm planning circle is starts with an obstacle close behind. These need routes that walk away first and turn only once the turn sweep is clear.
+
+**Implementation.**
+- **`planBodyRoute`** (`src/robotics/body-planner.ts`):
+  - a Dijkstra search over (map cell, arrival heading);
+  - each move is an in-place turn plus a one-cell forward leg to one of eight neighbours, checked with C1's swept shapes;
+  - a turn costs 0.05 m per radian;
+  - turn and leg checks are cached, and the first legs from an off-centre start keep their exact heading;
+  - greedy smoothing uses the same checks;
+  - limits: 0.8 m and three waypoints.
+- **`body-outline.ts`** was refactored so turns and legs can be checked separately. `bodyRouteClearance` builds the same shapes in the same order as before, and the C1 fixtures still pass.
+- **`NavigationTrial`:** a route made with `bodyReplayRoute` carries `bodyPlanned`. For such a route, the trial:
+  - needs the body outline;
+  - skips the circle start check;
+  - watches live scans with `bodyRouteHit`, which flags hits inside the swept outline plus margin of the remaining route, instead of the circle test.
+  
+  Circle-planned routes take exactly the code paths they took before. As a circle route, fixture 1 is refused by the trial's start check ("Previewed route lacks observed clearance").
+
+**Fixtures** (reference walk replay map; `docs/evidence/body-planner/fixtures.json`, manifest `body-planner-fixtures`). Starts are 7.5 cm in front of `block_a`'s west face.
+
+| Fixture | Circle planner | Body planner | Coupled simulation |
+| --- | --- | --- | --- |
+| 1 `away-west` | refuses (start) | 1 leg, 0.35 m | passed: 1.24 cm true goal error, 2 s hold, 0 of 3,230 audited substeps with scene contact |
+| 2 `away-then-south` | refuses | (0.175, −0.075) then (−0.075, −0.325), 0.40 m | passed: 1.96 cm, 0 of 4,180 |
+| 3 `away-then-north` | refuses | (0.175, 0.025) then (−0.075, 0.325), 0.44 m | passed: 2.57 cm, 0 of 4,180 |
+| 4 `facing-north` | refuses | refuses: turning in place would sweep into the block | — |
+| 5 `away-west-blocked` (declared) | refuses | as fixture 1 | **failed**: `stop-failed`, 1 test-block contact frame at the insertion step |
+| 5b `away-west-blocked-early` (declared after 5 failed) | refuses | as fixture 1 | blocked at 1.02 s, no test-block contact |
+
+Fixtures 2 and 3 walk 5 cm away from the block before turning. That clears the turn sweep, so the body turns where it fits.
+
+**Fixture 5 missed the bar, and the cause is the fixture.** The block appeared at 1.5 s with the robot's root 9.3 cm from it, which the root-distance insertion guard (at least 9 cm) accepts. But the robot's nose and forward foot reach further, so the block appeared touching the robot. No planner or watch could end that fixture `blocked` without contact. It stays in the record as failed.
+
+Fixture 5b was declared before it ran and is supplementary evidence only. With the block appearing ahead while the robot was near its start, the body watch stopped the robot with no contact.
+
+**Open items.**
+- C4's declared bar is missed on fixture 5.
+- The insertion guard's root-distance rule can place the test block touching the body. That affects any scenario, so it is recorded as a limit, and a body-aware insertion guard is the natural follow-up.
+- The lab's route preview still plans with the circle. Body planning is available in code and tests, but not in the UI.
+
+**Checks.**
+- `npm run test:robot:full`: 133 passed, 1 expected failure, 1 skipped, in 573 s. Every frozen record, including obstacle, detour, route-push, missions and the navigation benchmark, still matches, and no evidence file changed.
+- `npm run test:robot`: 108 passed, 1 expected failure, 11 deferred, in 164 s.
+- TypeScript and the production build passed.
+- The Edge check passed all 20 checks with no browser errors; the configured-LiDAR navigation goal error is unchanged at 1.27 cm.
+- `npm run reproduce` reproduced the fixture record.

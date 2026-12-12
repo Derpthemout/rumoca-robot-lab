@@ -131,7 +131,8 @@ export function planReplayRoute(report: LidarReplayReport, startAt: 'first'|'las
   };
 }
 
-export type ReplayRoute = ReturnType<typeof planReplayRoute>;
+/** `bodyPlanned` marks a route from planBodyRoute (roadmap C4): checked and watched with the swept body, not the circle. */
+export type ReplayRoute = ReturnType<typeof planReplayRoute> & {bodyPlanned?: {initialYaw: number}};
 
 
 /** First execution milestone uses the same virtual scan rig and a known starting pose. */

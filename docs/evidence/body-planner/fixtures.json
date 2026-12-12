@@ -1,0 +1,145 @@
+{
+ "format": "microduck-body-planner-fixtures",
+ "version": 1,
+ "map": "reference walk replay map (as tests/robot-detour.test.ts)",
+ "margin": "C1 outline plus 2 cm",
+ "results": [
+  {
+   "id": "away-west",
+   "expected": "passed",
+   "circlePlanned": false,
+   "bodyPlanned": true,
+   "waypoints": [
+    [
+     -0.125,
+     0.025
+    ]
+   ],
+   "lengthMetres": 0.35,
+   "refusal": null,
+   "phase": "passed",
+   "elapsedSeconds": 6.46,
+   "trueGoalErrorMetres": 0.012405,
+   "goalHoldSeconds": 2,
+   "sceneContact": {
+    "checkedSubsteps": 3230,
+    "sceneContactSubsteps": 0
+   },
+   "testBlockContactSubsteps": 0,
+   "testBlockContactFrames": 0
+  },
+  {
+   "id": "away-then-south",
+   "expected": "passed",
+   "circlePlanned": false,
+   "bodyPlanned": true,
+   "waypoints": [
+    [
+     0.175,
+     -0.075
+    ],
+    [
+     -0.075,
+     -0.325
+    ]
+   ],
+   "lengthMetres": 0.403553,
+   "refusal": null,
+   "phase": "passed",
+   "elapsedSeconds": 8.36,
+   "trueGoalErrorMetres": 0.019602,
+   "goalHoldSeconds": 2,
+   "sceneContact": {
+    "checkedSubsteps": 4180,
+    "sceneContactSubsteps": 0
+   },
+   "testBlockContactSubsteps": 0,
+   "testBlockContactFrames": 0
+  },
+  {
+   "id": "away-then-north",
+   "expected": "passed",
+   "circlePlanned": false,
+   "bodyPlanned": true,
+   "waypoints": [
+    [
+     0.175,
+     0.025
+    ],
+    [
+     -0.075,
+     0.325
+    ]
+   ],
+   "lengthMetres": 0.440512,
+   "refusal": null,
+   "phase": "passed",
+   "elapsedSeconds": 8.36,
+   "trueGoalErrorMetres": 0.025683,
+   "goalHoldSeconds": 2,
+   "sceneContact": {
+    "checkedSubsteps": 4180,
+    "sceneContactSubsteps": 0
+   },
+   "testBlockContactSubsteps": 0,
+   "testBlockContactFrames": 0
+  },
+  {
+   "id": "facing-north",
+   "expected": "refused",
+   "circlePlanned": false,
+   "bodyPlanned": false,
+   "waypoints": null,
+   "lengthMetres": null,
+   "refusal": "No route with swept-body clearance through observed free space"
+  },
+  {
+   "id": "away-west-blocked",
+   "expected": "blocked",
+   "circlePlanned": false,
+   "bodyPlanned": true,
+   "waypoints": [
+    [
+     -0.125,
+     0.025
+    ]
+   ],
+   "lengthMetres": 0.35,
+   "refusal": null,
+   "phase": "stop-failed",
+   "elapsedSeconds": 1.5,
+   "trueGoalErrorMetres": 0.257642,
+   "goalHoldSeconds": 0,
+   "sceneContact": {
+    "checkedSubsteps": 750,
+    "sceneContactSubsteps": 0
+   },
+   "testBlockContactSubsteps": 0,
+   "testBlockContactFrames": 1
+  },
+  {
+   "id": "away-west-blocked-early",
+   "expected": "blocked",
+   "circlePlanned": false,
+   "bodyPlanned": true,
+   "waypoints": [
+    [
+     -0.125,
+     0.025
+    ]
+   ],
+   "lengthMetres": 0.35,
+   "refusal": null,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "trueGoalErrorMetres": 0.350317,
+   "goalHoldSeconds": 0,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   },
+   "testBlockContactSubsteps": 0,
+   "testBlockContactFrames": 0
+  }
+ ]
+}
