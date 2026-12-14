@@ -72,7 +72,7 @@ validation notes before that run.
 | --- | --- | --- |
 | C1 | **Full-body clearance.** Done 2026-12-09 as a gate; heading-aware planning remains. Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
 | C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
-| C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
+| C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. A body-aware insertion guard (2026-12-13) now refuses that insertion without contact; fixture 5's declared `blocked` bar stays missed. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure
@@ -126,6 +126,15 @@ validation notes before that run.
 - *Fixture 5b (declared 2026-12-11 after fixture 5 failed, before running it).* This is supplementary evidence for the body watch, not a replacement for fixture 5.
   - The route of fixture 1, with the test block appearing at (−0.05, 0.025) at 0.5 s, while the robot is still near its start.
   - Expected: `blocked`, with no test-block contact.
+- *Body-aware insertion guard (declared 2026-12-11, after fixture 5 failed and before implementing the guard).*
+  - When the trial has the body outline, the test block may appear only if the outline, placed at the robot's true pose, is at least `BODY_CLEARANCE_MARGIN` (2 cm) from the block's footprint. The root rule (at least 9 cm) still applies, and runs without the outline are unchanged.
+  - The guard's body clearance is reported as `insertionBodyClearanceMetres`.
+  - Bar:
+    - fixture 5 ends `insertion-rejected` with no test-block contact, instead of `stop-failed`;
+    - fixture 5b still ends `blocked` with no contact;
+    - fixtures 1–4 are unchanged;
+    - every existing obstacle, detour, route-push and mission record is unchanged (including the C1 gated obstacle and detour runs, which have the outline), and so is the Edge check.
+  - The guard does not make fixture 5 end `blocked`. C4's fixture 5 bar stays missed as declared; the guard only removes the failure mode behind it.
 - *Development probe, before this declaration:* fixtures 1–3 passed in the coupled simulation with 1.8–2.6 cm true goal error and no scene contact. Starts backed against `block_b` were refused by both planners, because the unobserved cells next to `block_a` block every exit. As a circle route, fixture 1 is refused by `NavigationTrial`'s start check.
 
 **B4 thresholds (declared 2026-12-11, before implementation).**

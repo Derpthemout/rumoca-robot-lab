@@ -106,7 +106,7 @@
    ],
    "lengthMetres": 0.35,
    "refusal": null,
-   "phase": "stop-failed",
+   "phase": "insertion-rejected",
    "elapsedSeconds": 1.5,
    "trueGoalErrorMetres": 0.257642,
    "goalHoldSeconds": 0,
@@ -115,7 +115,9 @@
     "sceneContactSubsteps": 0
    },
    "testBlockContactSubsteps": 0,
-   "testBlockContactFrames": 1
+   "testBlockContactFrames": 0,
+   "insertionRootClearanceMetres": 0.092631,
+   "insertionBodyClearanceMetres": 0.01507
   },
   {
    "id": "away-west-blocked-early",
@@ -139,7 +141,9 @@
     "sceneContactSubsteps": 0
    },
    "testBlockContactSubsteps": 0,
-   "testBlockContactFrames": 0
+   "testBlockContactFrames": 0,
+   "insertionRootClearanceMetres": 0.2339,
+   "insertionBodyClearanceMetres": 0.158646
   }
  ]
 }
