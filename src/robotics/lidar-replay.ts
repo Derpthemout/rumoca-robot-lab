@@ -1,3 +1,4 @@
+import {atan2 as datan2,cos as dcos,sin as dsin} from './det-math';
 import {isLidarResolution,readVirtualLidarConfig,type VirtualLidarConfig} from './virtual-lidar';
 import {MappingSession} from './localization';
 import {OccupancyMap, type PlanarScan, type Point2} from './mapping';
@@ -30,7 +31,7 @@ function readObservation(value: Record<string, unknown>): {scan: PlanarScan; mou
   if (Math.abs(r[6]) > 1e-4 || Math.abs(r[7]) > 1e-4 || Math.abs(r[8] - 1) > 1e-4) {
     throw Error('Scan is tilted');
   }
-  const yaw = Math.atan2(r[3], r[0]), c = Math.cos(yaw), s = Math.sin(yaw);
+  const yaw = datan2(r[3], r[0]), c = dcos(yaw), s = dsin(yaw);
   if (r.some((value, i) => Math.abs(value - [c,-s,0,s,c,0,0,0,1][i]) > 1e-4)) {
     throw Error('Invalid horizontal rotation matrix');
   }

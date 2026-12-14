@@ -1,12 +1,13 @@
+import {atan2 as datan2,cos as dcos,sin as dsin} from './det-math';
 import {isLidarResolution} from './virtual-lidar';
 import type {Point2} from './mapping';
 export interface Pose2 {x:number;y:number;yaw:number}
 export interface RangeScan {ranges:(number|null)[];maxRange:number}
 export interface TrackingResult {pose:Pose2;rmse:number;overlap:number;matches:number;status:'initialized'|'tracked'}
-const transform=(p:Point2,t:Pose2):Point2=>[t.x+Math.cos(t.yaw)*p[0]-Math.sin(t.yaw)*p[1],t.y+Math.sin(t.yaw)*p[0]+Math.cos(t.yaw)*p[1]];
+const transform=(p:Point2,t:Pose2):Point2=>[t.x+dcos(t.yaw)*p[0]-dsin(t.yaw)*p[1],t.y+dsin(t.yaw)*p[0]+dcos(t.yaw)*p[1]];
 function points(scan:RangeScan):Point2[]{
  if(!isLidarResolution(scan.ranges.length)||!Number.isFinite(scan.maxRange)||scan.maxRange<=0||scan.maxRange>10||scan.ranges.some(v=>v!==null&&(!Number.isFinite(v)||v<=0||v>scan.maxRange)))throw Error('Invalid odometry ranges');
- return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*Math.cos(2*Math.PI*i/scan.ranges.length),v*Math.sin(2*Math.PI*i/scan.ranges.length)] as Point2]);
+ return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*dcos(2*Math.PI*i/scan.ranges.length),v*dsin(2*Math.PI*i/scan.ranges.length)] as Point2]);
 }
 function spread(p:Point2[]){
  const mean=p.reduce((s,v)=>[s[0]+v[0]/p.length,s[1]+v[1]/p.length],[0,0]);let xx=0,xy=0,yy=0;
@@ -37,7 +38,7 @@ export class LidarOdometry {
    const ac:Point2=[0,0],bc:Point2=[0,0];for(const {a,b} of pairs){ac[0]+=a[0]/pairs.length;ac[1]+=a[1]/pairs.length;bc[0]+=b[0]/pairs.length;bc[1]+=b[1]/pairs.length;}
    if(spread(pairs.map(v=>v.b))<.005)throw Error('Tracking lost: ambiguous matched geometry');
    let dot=0,cross=0;for(const {a,b} of pairs){const x=a[0]-ac[0],y=a[1]-ac[1],u=b[0]-bc[0],v=b[1]-bc[1];dot+=x*u+y*v;cross+=x*v-y*u;}
-   const yaw=Math.atan2(cross,dot),c=Math.cos(yaw),s=Math.sin(yaw),dx=bc[0]-c*ac[0]+s*ac[1],dy=bc[1]-s*ac[0]-c*ac[1];
+   const yaw=datan2(cross,dot),c=dcos(yaw),s=dsin(yaw),dx=bc[0]-c*ac[0]+s*ac[1],dy=bc[1]-s*ac[0]-c*ac[1];
    estimate={x:c*estimate.x-s*estimate.y+dx,y:s*estimate.x+c*estimate.y+dy,yaw:estimate.yaw+yaw};
    if(Math.hypot(dx,dy)<1e-6&&Math.abs(yaw)<1e-6)break;
   }

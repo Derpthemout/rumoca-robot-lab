@@ -1461,3 +1461,38 @@ The criteria were declared in the roadmap after a development probe and before a
 - This is the simulated Menagerie Go1 with Playground's policy only. Nothing is claimed about hardware or about the push range the policy was trained on.
 - The Go1 model collides only through its feet, so a body hitting the ground shows up only through the tilt and height limits.
 - Pushes are horizontal velocity changes at a single instant, not forces applied over time.
+
+## Engine-independent math for mapping (roadmap B4a), closing B4 — met — 2026-12-14
+
+The criteria were declared in the roadmap after a comparison probe and before any module was switched.
+
+**Change.** `src/robotics/det-math.ts` ports fdlibm 5.3's `sin`, `cos`, `atan` and `atan2` using only IEEE double arithmetic, which every JavaScript engine rounds the same way.
+- `lidar-replay.ts`, `odometry.ts`, `localization.ts`, `mapping.ts`, `loop-closure.ts` and `relocalization.ts` call the ports instead of `Math`. They were the only transcendental `Math` calls on the B4 path.
+- Arguments beyond 2^19·π/2 (about 8.2e5 rad) are refused rather than reduced.
+
+**Node agreement.**
+- The ports equal Node 24's `Math` bit for bit on 2,000,000 seeded arguments each, from 1e-9 to 8e5.
+- `tests/robot-det-math.test.ts` keeps 200,000 of those arguments plus the special cases: signed zeros, subnormals, infinities, NaN and quadrant boundaries.
+- One porting slip was caught by the special cases before the bar was checked. `atan2` with |y/x| above 2^60 and negative x was one ulp off, because the port lacked fdlibm's quadrant reset (`m &= 1`) in that branch. It was fixed.
+- Because the ports equal Node's `Math`, no Node record changed: the full suite passed with every evidence file unchanged.
+
+**Browser.** B4's Edge check now requires exact equality, and it passes:
+
+| Trace | Closure numbers differing (before → after) | Relocalization numbers differing (before → after) |
+| --- | --- | --- |
+| wide-loop | 859 of 974 → **0** | differing (max 8.9e-15) → **0 of 90** |
+| tight-loop | 473 of 522 → **0** | differing (max 2.7e-15) → **0 of 90** |
+| straight-walk | 110 of 141 → **0** | — |
+
+That meets B4's original bar: closures, corrected poses and relocalized poses equal the Node reference exactly.
+
+**Checks.**
+- `npm run test:robot:full`: 139 passed, 1 expected failure, 1 skipped, in 470 s. No evidence file changed apart from the browser agreement record, which gained the renamed B4 check.
+- `npm run test:robot`: 112 passed, 1 expected failure, 13 deferred, in 154 s.
+- TypeScript and the production build passed.
+- The Edge check passed twice, with 21 checks.
+- The `loop-lab-reference` manifest reproduces.
+
+**Limits.**
+- Only the mapping path is engine-independent. Gait observations, planners, the push generators and the physics glue still use `Math`, which may differ in the last bit between engines; E4's Go1 push path happened to match exactly.
+- MuJoCo and ONNX run in WebAssembly and are outside this objective.

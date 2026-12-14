@@ -1,3 +1,4 @@
+import {cos as dcos,sin as dsin} from './det-math';
 import {isLidarResolution} from './virtual-lidar';
 import type {Frame} from './model';
 export type Point2=[number,number];
@@ -39,7 +40,7 @@ export class OccupancyMap {
     this.missingRaysIgnored+=missing?.size??0;
     ranges.forEach((range,i)=>{
       if(missing?.has(i))return;
-      const angle=2*Math.PI*i/ranges.length,dx=r[0]*Math.cos(angle)+r[1]*Math.sin(angle),dy=r[3]*Math.cos(angle)+r[4]*Math.sin(angle),distance=range??maxRange;
+      const angle=2*Math.PI*i/ranges.length,dx=r[0]*dcos(angle)+r[1]*dsin(angle),dy=r[3]*dcos(angle)+r[4]*dsin(angle),distance=range??maxRange;
       const end=this.cell([ox+dx*distance,oy+dy*distance]);
       // Subcell sampling covers the range segment; each cell receives one vote per scan.
       for(let d=0;d<distance;d+=this.resolution/4){const [x,y]=this.cell([ox+dx*d,oy+dy*d]);if(!this.inside(x,y))break;if(range!==null&&x===end[0]&&y===end[1])break;free.add(y*this.size+x);}
