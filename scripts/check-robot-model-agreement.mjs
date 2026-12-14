@@ -446,6 +446,25 @@ try {
   await ui('#go1Reset').click();
   await page.waitForFunction(() => JSON.parse(document.querySelector('#go1LabState').dataset.state).time === 0);
   assert.equal(await page.evaluate(() => document.querySelector('#go1LabState').dataset.state), go1Initial);
+  // Roadmap E4: seeded Go1 push tests in the lab match the Node held-out record in success, fall and settle time.
+  const go1PushReference = JSON.parse(await readFile('docs/evidence/go1-push/held-out.json', 'utf8')).contract.episodes;
+  const go1Pushes = [];
+  for (const seed of [9000000, 9000001, 9000002]) {
+    await ui('#go1PushSeed').fill(String(seed));
+    await ui('#go1PushTest').click();
+    await page.waitForFunction(() => document.querySelector('#go1PushStatus').dataset.outcome, {}, {timeout: 120000});
+    await page.waitForFunction(() => !document.querySelector('#go1PushTest').disabled, {}, {timeout: 60000});
+    const browser = JSON.parse(await page.evaluate(() => document.querySelector('#go1PushStatus').dataset.outcome));
+    const node = go1PushReference.find(e => e.seed === seed);
+    for (const key of ['seed', 'success', 'fallen', 'fellAtSeconds', 'settledAtSeconds', 'steps', 'limitViolationSteps'])
+      assert.deepEqual(browser[key], node[key], `Go1 push ${seed}: ${key}`);
+    const continuous = ['peakTiltDeg', 'minHeightMetres', 'driftMetres', 'finalTiltDeg', 'finalSpeed'];
+    const maxAbs = Math.max(...continuous.map(k => Math.abs(browser[k] - node[k])), Math.abs(browser.push.speed - node.push.speed), Math.abs(browser.push.headingRad - node.push.headingRad));
+    go1Pushes.push({seed, success: browser.success, settledAtSeconds: browser.settledAtSeconds, maxAbsDifference: maxAbs});
+    assert.match(await ui('#go1PushStatus').innerText(), new RegExp(`^Seed ${seed}: [\\d.]+ m/s push toward`));
+    assert.equal(await page.evaluate(() => document.querySelector('#go1LabState').dataset.state), go1Initial);
+  }
+  console.log('go1 pushes', JSON.stringify(go1Pushes));
   await ui('input[name=robot][value=microduck] + span').click();
   await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
   assert.equal(await ui('#coupledState').innerText(), 'Microduck restored exactly as it was before switching robots.');
@@ -457,10 +476,10 @@ try {
   assert.equal(await openGo1(), go1Initial);
   await ui('input[name=robot][value=microduck] + span').click();
   await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
-  const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward};
+  const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward, pushes: go1Pushes};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference in every discrete result', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference in every discrete result', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,

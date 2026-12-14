@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Added seeded push testing for Go1 (roadmap E4). With a zero command, Go1 recovered all 100 held-out pushes from 0.5 to 2.5 m/s and 92 of 100 from 2.5 to 4.0 m/s. The Go1 lab has a "Push test" button that plays a seeded episode back, and the Edge check confirms the browser matches the Node record.
 - The test block can no longer appear touching the robot when the route trial knows the robot's body outline. It must be at least 2 cm from the outline as well as 9 cm from the robot's centre. The C4 fixture that failed now refuses the insertion instead of making contact; C4 itself stays open.
 
 ## 2026-12-11

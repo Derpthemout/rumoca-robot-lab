@@ -211,7 +211,7 @@ export class Go1LabSession {
   private command:[number,number,number]=[0,0,0];
   private readonly controller:Go1JoystickController;
   private state:MujocoRobotState|undefined;
-  constructor(readonly robot:MujocoArticulatedRobot,readonly profile:RobotProfile,home:readonly number[],infer:Go1Inference,
+  constructor(readonly robot:MujocoArticulatedRobot,readonly profile:RobotProfile,private readonly home:readonly number[],private readonly infer:Go1Inference,
     private readonly framesFor:(q:number[])=>Frame[]){
     this.controller=new Go1JoystickController(home,infer,()=>this.command);
   }
@@ -236,8 +236,23 @@ export class Go1LabSession {
   }
   /** The current state, as MujocoArticulatedRobot.snapshot gives it. */
   snapshot(){if(!this.state)throw Error('Reset the Go1 session first');return this.state;}
-  view():Go1LabView{
-    const s=this.snapshot(),[w,x,y,z]=s.root.quaternion,p=s.root.position;
+  /**
+   * Roadmap E4: the seeded push test, exactly as runGo1Push runs it (a fresh reset, zero command), with every
+   * second state posed for playback. The session is reset afterwards.
+   */
+  async pushTest(seed:number){
+    const {GO1_PUSH,go1PushForSeed,runGo1Push}=await import('./go1-push');
+    const views:Go1LabView[]=[];let step=0;
+    const outcome=await runGo1Push(this.robot,this.home,this.infer,seed,go1PushForSeed(seed,GO1_PUSH.contractRange),
+      state=>{if(step++%2===0)views.push(this.viewOf(state,[0,0,0]));});
+    const last=this.robot.snapshot();
+    if(views.at(-1)?.time!==last.time)views.push(this.viewOf(last,[0,0,0]));
+    this.reset();
+    return {outcome,views,pushAtSeconds:GO1_PUSH.pushAtSeconds,contractRange:GO1_PUSH.contractRange};
+  }
+  view():Go1LabView{return this.viewOf(this.snapshot(),this.command);}
+  private viewOf(s:MujocoRobotState,command:readonly number[]):Go1LabView{
+    const [w,x,y,z]=s.root.quaternion,p=s.root.position;
     const R=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
     // Rumoca places the trunk at its body offset in the model frame; express every frame relative to the trunk first.
     const all=this.framesFor(s.q),t=all[0].position,T=all[0].rotation;
@@ -248,7 +263,7 @@ export class Go1LabSession {
       return {position:[0,1,2].map(i=>p[i]+R[3*i]*q[0]+R[3*i+1]*q[1]+R[3*i+2]*q[2]) as [number,number,number],
         rotation:[0,1,2].flatMap(i=>[0,1,2].map(j=>R[3*i]*r[j]+R[3*i+1]*r[3+j]+R[3*i+2]*r[6+j]))};
     });
-    return {time:s.time,command:[...this.command],root:{position:[...p],quaternion:[w,x,y,z]},q:s.q.slice(),frames:frames.slice(0,this.profile.links.length),
+    return {time:s.time,command:[command[0],command[1],command[2]],root:{position:[...p],quaternion:[w,x,y,z]},q:s.q.slice(),frames:frames.slice(0,this.profile.links.length),
       tiltDegrees:Math.acos(Math.min(1,1-2*(x*x+y*y)))*180/Math.PI,heightMetres:p[2],sceneContacts:s.sceneContacts};
   }
 }

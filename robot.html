@@ -39,6 +39,8 @@
 <label>Turn (left +) <output id="go1YawLabel">0.00 rad/s</output><input id="go1Yaw" type="range" min="-2" max="2" step=".05" value="0" disabled></label>
 </div>
 <button id="go1Stop" class="wide" disabled>Stop (zero command)</button>
+<div class="row"><label>Push seed <input id="go1PushSeed" type="number" min="0" max="4294967295" step="1" value="9000000" disabled></label><button id="go1PushTest" disabled title="Stand with a zero command, push the trunk at 1 s (0.5–2.5 m/s, seeded direction) and play the 4 s episode back">Push test</button></div>
+<p id="go1PushStatus" class="meta" role="status">A seeded push test stands Go1 still, pushes its trunk at 1 s and plays the 4 s episode back.</p>
 <p id="go1LabModel" class="meta"></p>
 <p id="go1LabState" class="status" role="status">Loading Go1…</p>
 <p id="go1LabSegment" class="meta"></p>

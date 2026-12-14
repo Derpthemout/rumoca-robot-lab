@@ -1416,3 +1416,48 @@ These criteria were declared in the roadmap after fixture 5 failed and before th
 - The fixture manifest reproduced.
 
 **Limits.** C4's fixture-5 bar, declared as "ends `blocked`", is still missed. The guard removes the failure mode behind it, but it does not turn that fixture into a pass, so C4 stays open.
+
+## Go1 push testing (roadmap E4) — met — 2026-12-13
+
+The criteria were declared in the roadmap after a development probe and before any seeded run. The development record was committed (`d11b3c3`) before the held-out seeds were run.
+
+**Episode.** Go1 runs under Playground's joystick policy with a zero command, through `RobotEpisode`.
+- Each episode lasts 4 s, and at 1.0 s a horizontal velocity is added to the trunk (`MujocoArticulatedRobot.pushRoot`).
+- The policy first sees the push one control step later.
+- Fall: trunk tilt at least 45° or root height below 0.15 m.
+- Success: no fall, with tilt below 5° and horizontal speed below 0.05 m/s from the settle time to the end, settling by 3.5 s.
+
+**Development probe** (seed 8,000,000, before the declaration):
+- every push up to 2.5 m/s was recovered (4 headings up to 2 m/s, 8 at 2.5 m/s);
+- the first fall was at 3.0 m/s, pushed toward 270°;
+- at 3.5–4 m/s, half the headings fell, and diagonal pushes were recovered best.
+
+**Records** (`docs/evidence/go1-push/`, manifests `go1-push-development` and `go1-push-held-out`):
+
+| Seeds | Range | Recovered | Falls | Limit-violation steps | Median settle after push | Slowest push that fell |
+| --- | --- | --- | --- | --- | --- | --- |
+| development 8,000,000–099 | contract 0.5–2.5 m/s | 100/100 | 0 | 0 | 0.50 s | — |
+| development | stress 2.5–4.0 m/s | 88/100 | 12 | 2 | 0.84 s | 3.16 m/s |
+| **held out 9,000,000–099** | **contract** | **100/100** | 0 | 0 | 0.54 s | — |
+| held out | stress | 92/100 | 8 | 0 | 0.82 s | 2.96 m/s |
+
+**Bar.**
+- Held-out contract range: at least 95/100 successes and 0 limit-violation steps. **Met: 100/100 and 0.**
+- Both records reproduce exactly on rerun.
+- The stress range is recorded with no bar. On held-out seeds, Go1 fell from a 2.96 m/s push, just inside the stress range, while the fastest recovered push was 4.0 m/s.
+
+**Browser.** The Go1 lab has a seeded push test (`#go1PushSeed`, `#go1PushTest`), which plays the episode back and then resets Go1.
+- The Edge check runs held-out seeds 9,000,000–9,000,002 in the lab. Success, fall time, settle time, steps and limit violations equal the Node record. All continuous values also matched exactly, with a maximum absolute difference of 0, so this path did not hit the `Math` differences behind B4.
+- The browser agreement record lists the new check (21 checks).
+- In the browser pane, seed 9,000,004 gave the same push (1.23 m/s toward 197°), settle time, drift and peak tilt as the Node record.
+
+**Checks.**
+- `npm run test:robot:full`: 137 passed, 1 expected failure, 1 skipped, in 639 s. No earlier evidence file changed.
+- `npm run test:robot`: 110 passed, 1 expected failure, 13 deferred, in 142 s.
+- TypeScript and the production build passed.
+- The Edge check passed twice, and both Go1 push manifests reproduce.
+
+**Limits.**
+- This is the simulated Menagerie Go1 with Playground's policy only. Nothing is claimed about hardware or about the push range the policy was trained on.
+- The Go1 model collides only through its feet, so a body hitting the ground shows up only through the tilt and height limits.
+- Pushes are horizontal velocity changes at a single instant, not forces applied over time.

@@ -157,6 +157,15 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
     return this.snapshot();
   }
 
+  /** Adds a horizontal velocity (m/s) to the free root, as CoupledMicroduck.pushRoot does (roadmap E4). */
+  pushRoot(dx:number,dy:number,maxSpeed=5){
+    if(![dx,dy].every(Number.isFinite)||Math.hypot(dx,dy)>maxSpeed+1e-12)throw Error('Invalid push');
+    this.data.qvel[this.rootVelocity]+=dx;
+    this.data.qvel[this.rootVelocity+1]+=dy;
+    this.engine.mj_forward(this.model,this.data);
+    return this.snapshot();
+  }
+
   /** World frames of named bodies and sites, for geometry checks against Rumoca. */
   frames(bodies:string[],sites:string[]){
     const {engine,model,data}=this,{mjOBJ_BODY,mjOBJ_SITE}=engine.mjtObj;

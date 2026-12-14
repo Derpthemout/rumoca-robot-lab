@@ -112,6 +112,7 @@ async function execute(data:any){
   if(data.type==='go1Check')return go1Check();
   if(data.type==='go1Open')return go1Open();
   if(data.type==='go1Close'){closeGo1Lab();return {closed:true};}
+  if(data.type==='go1PushTest'){if(!go1Lab)throw Error('Open Go1 first');return go1Lab.session.pushTest(data.seed);}
   if(data.type==='go1Reset'){if(!go1Lab)throw Error('Open Go1 first');return go1Lab.session.reset();}
   if(data.type==='go1Advance'){
     if(!go1Lab)throw Error('Open Go1 first');
