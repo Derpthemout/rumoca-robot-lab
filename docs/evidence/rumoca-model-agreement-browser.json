@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-14",
   "status": "passed",
   "runtime": "production Vite build, headless Microsoft Edge",
   "modelAgreement": {
@@ -28,7 +28,8 @@
     "Push Lab seeded replay and live push",
     "return to Rumoca",
     "Go1 hashes, geometry and policy walk",
-    "robot selector: interactive Go1 and unchanged Microduck"
+    "robot selector: interactive Go1 and unchanged Microduck",
+    "Go1 seeded push tests match the Node held-out record"
   ],
   "browserErrors": [],
   "scope": "Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence."

@@ -32,7 +32,7 @@ Updated 2026-12-11 at the re-plan; see "Re-plan 2026-12-11" at the end.
 | Push recovery | Stepping plus hand-back: 100/100 held-out, two pushes, return to start, model variants, 4 of 5 terrains | Strong backward pushes (above 0.50 m/s at 180°) and the 5° side slope; no available gait steps backward fast enough |
 | Sensors | IMU noise and latency, LiDAR and depth self-occlusion, all off by default | Not combined in one run; no camera noise |
 | Learning and evidence | ES trainer, parallel evaluation, 16 manifests that reproduce every evidence file | No path to evaluate an externally trained gait policy; the fast suite is at its 240 s budget |
-| Platform | `RobotEpisode`, Microduck and Go1 in the lab | Go1 has no push, terrain or navigation features |
+| Platform | `RobotEpisode`, Microduck and Go1 in the lab; Go1 seeded push tests (E4) | Go1 has no terrain or navigation features |
 
 ## Tracks and objectives
 
@@ -89,7 +89,7 @@ validation notes before that run.
 | --- | --- | --- |
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
-| E4 | **Go1 push testing.** Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
+| E4 | **Go1 push testing.** Done 2026-12-13: held-out contract pushes (0.5–2.5 m/s) 100/100 recovered with no limit violations; stress pushes (2.5–4.0 m/s) 92/100; Edge matches Node exactly on three seeds. Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
 
 **E4 thresholds (declared 2026-12-13, after a development probe and before any seeded run).**
@@ -313,7 +313,7 @@ The original order (F1, A1, A2, C1, A4, D1, B1/B2, E) is complete except A2, whi
 2. **A2b, external gait-policy evaluation.** Turns the A2 blocker into a clear handoff: anyone who trains a gait gets the brief and a one-command check.
 3. **B4, loop closure and relocalization in the lab.** Wired 2026-12-11; exact match pending B4a.
 4. **C4, heading-aware body clearance.** Planner and fixtures done 2026-12-11; bar missed on fixture 5 (block inserted touching the robot).
-5. **E4, Go1 push testing.** Extends the second robot beyond walking.
+5. **E4, Go1 push testing.** Done 2026-12-13 (100/100 held out on the contract range).
 
 **Parked.**
 - **A2, A2a and A5's side-slope rerun** wait on a trained push-recovery gait. A2b's command is how one gets evaluated.

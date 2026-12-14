@@ -180,7 +180,7 @@ function controls(){
   // Roadmap E3: robot selector and the Go1 card.
   document.querySelectorAll<HTMLInputElement>('input[name=robot]').forEach(radio=>{radio.disabled=busy||running||steppingPreview||!ready;});
   const go1Idle=activeRobot==='go1'&&go1Open&&!busy;
-  for(const id of ['go1Run','go1Step','go1Reset'])$<HTMLButtonElement>(id).disabled=!go1Idle;
+  for(const id of ['go1Run','go1Step','go1Reset','go1PushTest','go1PushSeed'])$<HTMLButtonElement>(id).disabled=!go1Idle;
   $<HTMLButtonElement>('go1Pause').disabled=!go1Running;
   for(const id of ['go1Forward','go1Lateral','go1Yaw','go1Stop'])$<HTMLInputElement>(id).disabled=!(go1Open&&(go1Idle||go1Running));
 }
@@ -1381,6 +1381,22 @@ async function leaveGo1(){
 }
 document.querySelectorAll<HTMLInputElement>('input[name=robot]').forEach(radio=>{radio.onchange=()=>{if(radio.checked)void action(()=>selectRobot(radio.value as 'microduck'|'go1'));};});
 $('go1Run').onclick=()=>action(playGo1);
+// Roadmap E4: a seeded push test, played back at real time; the session is reset afterwards.
+$('go1PushTest').onclick=()=>action(async()=>{
+  const seed=$<HTMLInputElement>('go1PushSeed').valueAsNumber,status=$('go1PushStatus');
+  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Seeds are whole numbers from 0 to 4294967295');
+  status.textContent=`Running push test ${seed}…`;delete status.dataset.outcome;
+  for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).value='0';syncGo1Labels();
+  const {outcome,views,pushAtSeconds}=await call('go1PushTest',{seed});
+  go1Segment=undefined;
+  for(const view of views){const start=performance.now();showGo1(view);await new Promise(r=>setTimeout(r,Math.max(0,40-(performance.now()-start))));}
+  const o=outcome;
+  status.dataset.outcome=JSON.stringify(o);
+  status.textContent=`Seed ${seed}: ${o.push.speed.toFixed(2)} m/s push toward ${(o.push.headingRad*180/Math.PI).toFixed(0)}° at ${pushAtSeconds} s. `+
+    (o.fallen?`Fell at ${o.fellAtSeconds.toFixed(2)} s.`:o.success?`Recovered: settled ${(o.settledAtSeconds-pushAtSeconds).toFixed(2)} s after the push`:'Did not settle by 3.5 s')+
+    (o.fallen?'':`, drift ${(o.driftMetres*100).toFixed(1)} cm, peak tilt ${o.peakTiltDeg.toFixed(1)}°.`)+' Go1 is reset; press Play to drive it again.';
+  go1View=await call('go1Reset');startGo1Segment();showGo1(go1View!);
+});
 $('go1Pause').onclick=()=>{go1Running=false;controls();};
 $('go1Step').onclick=()=>action(async()=>showGo1(await call('go1Advance',{steps:1,command:go1Command()})));
 $('go1Reset').onclick=()=>action(async()=>{
