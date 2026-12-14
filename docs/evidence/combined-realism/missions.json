@@ -1,0 +1,94 @@
+{
+ "format": "microduck-combined-realism-rerun",
+ "version": 1,
+ "set": "missions",
+ "imuModel": {
+  "latencySteps": 1,
+  "gyroNoiseRadPerSecond": 0.02,
+  "gyroBiasRadPerSecond": 0.01,
+  "attitudeOffsetRad": 0.008726646259971648,
+  "attitudeNoiseRad": 0.005235987755982988
+ },
+ "seeds": {
+  "missionSeedBase": 12000000,
+  "traceSeed": 12000100
+ },
+ "mountLink": "trunk_base",
+ "phases": {
+  "nominal": {
+   "passed": 2,
+   "leg-blocked": 2
+  },
+  "occlusionOnly": {
+   "passed": 2,
+   "leg-blocked": 2
+  },
+  "both": {
+   "passed": 2,
+   "leg-blocked": 2
+  }
+ },
+ "trace": {
+  "both": {
+   "scans": 21,
+   "occludedRays": 1,
+   "finalLocalizationErrorMetres": 0
+  },
+  "imuOnly": null
+ },
+ "cases": [
+  {
+   "name": "out-and-back",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 21.52,
+   "trueGoalErrorMetres": 0.0195,
+   "blockedLeg": null,
+   "selfOcclusion": {
+    "scans": 217,
+    "occludedRays": 60,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "across-the-room",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 25.92,
+   "trueGoalErrorMetres": 0.0168,
+   "blockedLeg": null,
+   "selfOcclusion": {
+    "scans": 261,
+    "occludedRays": 22,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "goal-inside-block-a",
+   "phase": "leg-blocked",
+   "detail": "Leg 2 to (0.400, 0.000) is blocked: Original goal is blocked or lacks observed clearance.",
+   "endSeconds": 6.86,
+   "trueGoalErrorMetres": 0.0199,
+   "blockedLeg": 2,
+   "selfOcclusion": {
+    "scans": 70,
+    "occludedRays": 47,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "goal-inside-block-b",
+   "phase": "leg-blocked",
+   "detail": "Leg 3 to (0.250, 0.350) is blocked: Original goal is blocked or lacks observed clearance.",
+   "endSeconds": 13.14,
+   "trueGoalErrorMetres": 0.0235,
+   "blockedLeg": 3,
+   "selfOcclusion": {
+    "scans": 133,
+    "occludedRays": 15,
+    "maxOccludedRays": 15
+   }
+  }
+ ],
+ "changed": []
+}

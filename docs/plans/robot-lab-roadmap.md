@@ -63,7 +63,7 @@ validation notes before that run.
 | B3 | **Sensor realism.** Robot self-occlusion for LiDAR and depth; IMU noise and latency in the coupled sim. | Existing navigation and recovery suites rerun with realism switched on, with each changed outcome recorded and explained. |
 | B4 | **Loop closure and relocalization in the lab.** Done 2026-12-14 with B4a: Edge now equals Node exactly in every closure and relocalization number. Wired and drawn 2026-12-11, when the exact-match bar was first missed. Edge agrees with Node on every discrete result, but poses differ by up to 8.9e-15 because Edge's `Math.sin`, `cos` and `atan2` round differently. Needs B4a. New 2026-12-11. Wire `closeReplayLoops` and `relocalizeAfterLoss` into the lab's replay map, with the closures and the relocalized pose drawn on the map. | On the committed loop traces, the browser reproduces the Node results exactly (closures, corrected poses, relocalized poses), checked in Edge. Existing Edge checks are unchanged. |
 | B4a | **Engine-independent math for mapping.** Done 2026-12-14: fdlibm ports of sin, cos and atan2 equal Node's Math bit for bit, no Node record changed, and B4's Edge check passes exactly (0 differing numbers, down from 859 of 974). Criteria declared 2026-12-14 below. New 2026-12-11. Replace the `Math` transcendental functions used by LiDAR odometry, scan matching, loop closure and relocalization with deterministic JavaScript versions, so Node and every browser compute bit-identical results. | B4's Edge check then passes with exact equality. Every changed B1, B2 and navigation record is regenerated, and each change is explained; discrete outcomes (closures, relocalizations, route results) are unchanged, or each change is explained. |
-| B5 | **Combined sensor realism.** New 2026-12-14. Run IMU noise and latency (B3a) and LiDAR self-occlusion (B3b) together, in one run. | The route-plus-push suite (C2) and the mission suite rerun with both on, on their frozen seeds, with each changed outcome recorded and explained. With both off, every record is unchanged. |
+| B5 | **Combined sensor realism.** New 2026-12-14. Done 2026-12-14: with both on, route push went from 49 passed + 1 replan refused to 49 passed + 1 fallen; missions were unchanged. Both changes come from the IMU model. Criteria declared 2026-12-14 below. Run IMU noise and latency (B3a) and LiDAR self-occlusion (B3b) together, in one run. | The route-plus-push suite (C2) and the mission suite rerun with both on, on their frozen seeds, with each changed outcome recorded and explained. With both off, every record is unchanged. |
 | B6 | **Depth camera noise.** New 2026-12-14. A seeded depth noise model (range-proportional noise, dropout and edge flicker), off by default. | Declared noise parameters; with it off, every capture and record is unchanged; with it on, captures are seeded and reproducible, and the noise statistics on a flat-wall fixture match the declared model. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
 | B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
@@ -97,6 +97,26 @@ validation notes before that run.
 | E5 | **Go1 on terrain.** New 2026-12-14. Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**B5 thresholds (declared 2026-12-14, before implementation).**
+
+- *Models:* B3a's assumed IMU model (`ASSUMED_IMU`: 20 ms latency, gyro noise and bias, attitude offset and noise) and B3b's LiDAR self-occlusion, both unchanged, applied in the same navigation trial.
+- *Where the IMU model applies in navigation:* only to what the robot itself reads:
+  - the gait policy's observation;
+  - LiDAR levelling;
+  - the push-recovery trigger and calm test;
+  - the brake-hold and goal-hold stability tests.
+- *What stays true:* the fall test uses the true sensor. Positions and linear velocities stay true, because no velocity or position sensor is modelled.
+- *Seeds:*
+  - Each route-push episode's IMU seed is its frozen C2 seed.
+  - Mission *i* (0-based, in the committed order) uses IMU seed 12,000,000 + *i*.
+  - The replay trace is recorded walking with both models on, with IMU seed 12,000,100.
+- *Off by default:* with both off, every committed record and the fast suite reproduce exactly.
+- *Rerun with both on:* all 50 route-push seeds (C2) and the four missions (C3).
+  - Compare against the committed nominal runs and the B3b self-occlusion-only runs.
+  - List every case whose outcome changed against either.
+  - Give each a mechanism, saying whether the IMU model, the occlusion or their combination caused it, using the occlusion-only run and an IMU-only rerun of the changed cases.
+- *Bar:* this objective records and explains; it sets no pass threshold. The mission set runs twice with identical results.
 
 **C5 thresholds (declared 2026-12-14, before implementation).**
 
@@ -390,7 +410,7 @@ Re-plan at the end of each objective if its measurements change the picture.
 **Order.**
 1. **C4b, body-watch stops on accepted insertions.** Done 2026-12-14 (60/60 held out blocked, no contact).
 2. **C5, body planning in the lab.** Done 2026-12-14.
-3. **B5, combined sensor realism.** Both realism models already exist, so this answers whether they interact.
+3. **B5, combined sensor realism.** Done 2026-12-14.
 4. **E5, Go1 on terrain.** Reuses `terrain.ts` and E4's push set.
 5. **E6, Go1 route following.** The largest item: Go1 on the navigation stack.
 6. **B6, depth camera noise.** The last sensor gap.

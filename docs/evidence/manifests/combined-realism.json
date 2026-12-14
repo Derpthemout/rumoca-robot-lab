@@ -1,0 +1,63 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "combined-realism",
+  "objective": "B5",
+  "description": "Route-push and mission suites rerun with the assumed IMU model and LiDAR self-occlusion together.",
+  "seeds": [
+    {
+      "name": "route push",
+      "first": 5000000,
+      "count": 50
+    },
+    {
+      "name": "mission IMU",
+      "first": 12000000,
+      "count": 4
+    },
+    {
+      "name": "trace walk IMU",
+      "first": 12000100,
+      "count": 1
+    }
+  ],
+  "contract": null,
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-combined-realism.test.ts"
+        ],
+        "env": {
+          "UPDATE_COMBINED_FIXTURE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/combined-realism/routePush.json",
+      "contentSha256": "e6b589162e0513af7db162da17dc668a4372db52ac4caff5cf85b707248e84cc"
+    },
+    {
+      "evidence": "docs/evidence/combined-realism/missions.json",
+      "contentSha256": "f85791155a249874d07c9b7b6c0eec67fd8de8ffc7080d711246f4f022f24b67"
+    }
+  ]
+}

@@ -1563,3 +1563,46 @@ The criteria were declared in the roadmap before implementation.
 **Limits.**
 - Chosen-pose and body routes run without the configured LiDAR (as in the C4 tests), so the trial's start-of-route clearance check on a fresh scan does not apply to them.
 - Starting from the trace's last pose still cannot be run.
+
+## Combined sensor realism (roadmap B5) — recorded — 2026-12-14
+
+The criteria were declared in the roadmap before implementation. This objective records and explains; it sets no pass threshold.
+
+**Change.**
+- `NavigationTrial` takes an `imu` option: B3a's `ASSUMED_IMU` with a seed. The gait, LiDAR levelling, the push-recovery trigger and calm test, and the brake-hold and goal-hold tests read the modelled IMU. The fall test reads the true sensor.
+- `WalkingTrial` takes the same option, for recording the replay trace.
+- Both default off.
+- `tests/robot-combined-realism.test.ts` reruns the C2 route-push and C3 mission suites with the IMU model and B3b self-occlusion on together. Evidence: `docs/evidence/combined-realism/`, manifest `combined-realism`.
+
+**Results** (compared with the committed nominal runs and the B3b occlusion-only runs):
+
+| Suite | Nominal | Occlusion only | Both on |
+| --- | --- | --- | --- |
+| Route push, 50 seeds | 49 passed, 1 replan refused | 49 passed, 1 replan refused | 49 passed, 1 fallen |
+| Missions, 4 | 2 passed, 2 leg-blocked | same | same; the same legs block. Two runs were identical |
+
+The replay trace was recorded walking with both models on (IMU seed 12,000,100); the walk passed, and its final mapped position error was 0.
+
+**Changed cases.** An IMU-only rerun of each changed case gave the same outcome as both on, so the IMU model caused both changes and occlusion did not.
+- `seed-5000021` went from passed to **fallen**.
+  - The push is 0.29 m/s. The recovery trigger fired at 1.50 s in every run.
+  - Nominally the robot was calm by 2.14 s and resumed. With the IMU model it fell at 2.08 s, while stepping in place to recover.
+  - Only the gait's input differed before the fall: the 20 ms-delayed, noisy, biased IMU reading. The gait's response to that reading cost the balance margin on this push.
+- `seed-5000048` went from replan-refused to **passed**, with 3.35 cm true goal error.
+  - Nominally the robot came to rest where the stopped-position footprint check refused a replan. With the IMU model it stepped to a slightly different spot, resumed at 2.26 s and finished.
+  - This is a sensitivity of the stopping position, not a capability gained.
+
+**Other measured effects.**
+- Among the passing seeds, end times moved by −5.6 to +5.5 s against occlusion-only (median +0.2 s).
+- The largest true goal error among passes was 3.35 cm. Two seeds relocalized after the push.
+
+**Checks.**
+- `npm run test:robot:full`: 145 passed, 1 expected failure, 1 skipped, in 565 s. With both models off, no evidence file changed.
+- `npm run test:robot`: 114 passed, 1 expected failure, in 158 s on a quiet machine. This settles C5's 247 s reading, which was taken under load.
+- TypeScript and the production build passed. The `combined-realism` manifest reproduces.
+- There was no Edge run, because the lab does not expose the option.
+
+**Limits.**
+- The IMU model is assumed, not identified from hardware.
+- One seed per case, so the two changes are single samples, not rates.
+- Positions and velocities stay true.
