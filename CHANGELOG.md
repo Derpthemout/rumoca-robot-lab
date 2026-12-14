@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Re-planned the roadmap. The next objectives, in order: C4b (body-watch stops), C5 (body planning in the lab), B5 (combined sensor realism), E5 (Go1 on terrain), E6 (Go1 route following) and B6 (depth camera noise).
 - The browser now reproduces loop closure and relocalization exactly. The mapping code uses its own sin, cos and atan2, ported from fdlibm, so every JavaScript engine computes the same bits. Node's results are unchanged, and in Edge every one of the previously differing numbers now matches Node (roadmap B4a, which also closes B4).
 
 ## 2026-12-13
