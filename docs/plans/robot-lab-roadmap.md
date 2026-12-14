@@ -76,7 +76,7 @@ validation notes before that run.
 | C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
 | C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. A body-aware insertion guard (2026-12-13) now refuses that insertion without contact; fixture 5's declared `blocked` bar stays missed. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
 | C4b | **Body-watch stops on accepted insertions.** Done 2026-12-14: 60/60 held-out insertions accepted and blocked, with no test-block or scene contact. All insertions came early, so no stop was closer than 12.5 cm. Criteria declared 2026-12-14 below. New 2026-12-14. C4's fixture 5 failed as declared and cannot be rerun to pass, because the guard now refuses that insertion. Test the body-shaped obstacle watch on a frozen set of seeded block insertions along body-planned routes. | Declared before the frozen run: a seed set of insertion times and positions on the C4 routes. Every insertion the body-aware guard accepts ends `blocked`, with no test-block contact and no scene contact; refused insertions are counted and reported. C4 stays recorded as missed on fixture 5. |
-| C5 | **Body planning in the lab.** New 2026-12-14. When the circle planner refuses a replay route, the lab's route preview falls back to `planBodyRoute`, from the robot's current heading, and draws the swept body. | Circle-planned previews and every existing Edge check are unchanged; a C4 fixture start planned in the lab equals the Node plan exactly and executes without scene contact in Edge. |
+| C5 | **Body planning in the lab.** Done 2026-12-14: chosen-pose starts; body-planner fallback when the circle refuses; Edge plans equal Node exactly and the run matches Node bit for bit. Criteria declared 2026-12-14 below. New 2026-12-14. When the circle planner refuses a replay route, the lab's route preview falls back to `planBodyRoute`, from the robot's current heading, and draws the swept body. | Circle-planned previews and every existing Edge check are unchanged; a C4 fixture start planned in the lab equals the Node plan exactly and executes without scene contact in Edge. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure
@@ -97,6 +97,26 @@ validation notes before that run.
 | E5 | **Go1 on terrain.** New 2026-12-14. Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**C5 thresholds (declared 2026-12-14, before implementation).**
+
+- *Why a chosen start.* The lab's route preview starts only at the replay trace's first or last estimated pose, which on the reference walk is open floor. There the circle planner never refuses, so a fallback alone could never be exercised. C5 adds a **chosen pose** start: x, y and heading.
+- *Preview* (`planLabRoute`, shared by the worker and the Node test):
+  - The circle planner runs first, from the trace pose or the chosen position. Trace-pose previews keep exactly today's code path and output.
+  - If the circle refuses, `planBodyRoute` runs from the start position and heading: the trace pose's estimated yaw, or the chosen heading.
+  - The status names the planner and gives the circle's refusal. Body routes draw the body outline at the start and at each waypoint.
+- *Run:*
+  - Trace-pose circle routes run exactly as now.
+  - Chosen-pose routes and body routes place the robot at the start pose and run `NavigationTrial` with the route, the body outline and the scene-contact audit, without the configured LiDAR, as in the C4 tests. The trial reports its non-sole scene-contact substeps.
+- *Determinism.* `body-outline.ts` and `body-planner.ts` switch to `det-math` (B4a) for sin, cos and atan2, so planning is engine-independent. On Node this changes no bit, which the full suite confirms.
+- *Node reference* (`docs/evidence/body-planner/lab-reference.json`):
+  - The reference walk trace is committed (`docs/evidence/body-planner/reference-walk-trace.json`) and replayed.
+  - From it, plan and run with `planLabRoute`: C4 fixtures 1 and 2 as chosen poses, plus one chosen-pose route in open floor where the circle plans.
+- *Bar:*
+  - In Node, fixtures 1 and 2 are body-planned with C4's waypoints and pass with zero scene-contact substeps, and the open-floor route is circle-planned and passes.
+  - In Edge, the lab loads the committed trace and previews the same three routes. The planner and waypoints equal the Node reference exactly.
+  - Running fixture 1 in Edge ends `Passed` with zero scene-contact substeps. Its true goal error is within the waypoint tolerance, and its difference from Node is measured and reported (the gait still uses engine `Math`).
+  - Every existing Edge check and Node record is unchanged.
 
 **C4b thresholds (declared 2026-12-14, before implementation and before any seeded run).**
 
@@ -369,7 +389,7 @@ Re-plan at the end of each objective if its measurements change the picture.
 
 **Order.**
 1. **C4b, body-watch stops on accepted insertions.** Done 2026-12-14 (60/60 held out blocked, no contact).
-2. **C5, body planning in the lab.** Puts C4's planner where people use it.
+2. **C5, body planning in the lab.** Done 2026-12-14.
 3. **B5, combined sensor realism.** Both realism models already exist, so this answers whether they interact.
 4. **E5, Go1 on terrain.** Reuses `terrain.ts` and E4's push set.
 5. **E6, Go1 route following.** The largest item: Go1 on the navigation stack.

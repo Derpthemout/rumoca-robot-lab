@@ -190,6 +190,8 @@ try {
   await ui('#replayGY').fill('2.5');
   assert.equal(await goldPixels(), 0);
   await ui('#planReplayRoute').click();
+  // Roadmap C5: a circle refusal now also tries the body planner in the worker, so the message arrives asynchronously.
+  await page.waitForFunction(() => document.querySelector('#replayRouteStatus').textContent !== '' && !document.querySelector('#planReplayRoute').disabled, {}, {timeout: 60000});
   assert.match(await ui('#replayRouteStatus').innerText(), /lacks observed clearance/);
   assert.equal((await exportReplay()).route, undefined);
   const stressWalk = async () => {
@@ -326,6 +328,44 @@ try {
     loopLab.push({trace:reference.name,attempts:closure.attempts.length,accepted:closure.accepted,poses:closure.poses.length,relocalized,
       closureDifference:closureDiff,relocalizationDifference:relocalizationDiff});
   }
+  // Roadmap C5: chosen-pose previews with the body-planner fallback equal the Node reference; one body route runs.
+  const labRouteReference=JSON.parse(await readFile('docs/evidence/body-planner/lab-reference.json','utf8'));
+  const labRouteSpecs=[{id:'away-west',start:[.225,.025,180],goal:[-.125,.025]},{id:'away-then-south',start:[.225,-.075,180],goal:[-.075,-.325]},
+    {id:'open-floor',start:[.025,.025,0],goal:[-.225,.025]}];
+  await ui('#replayFile').setInputFiles({name:'reference-walk-trace.json',mimeType:'application/json',
+    buffer:await readFile('docs/evidence/body-planner/reference-walk-trace.json')});
+  await replayWalk();
+  await ui('#replayStart').selectOption('chosen');
+  const previewLabRoute=async spec=>{
+    for(const [id,value] of [['#replaySX',spec.start[0]],['#replaySY',spec.start[1]],['#replaySH',spec.start[2]],['#replayGX',spec.goal[0]],['#replayGY',spec.goal[1]],['#replayRadius',.1]])
+      await ui(id).fill(String(value));
+    await ui('#planReplayRoute').click();
+    await page.waitForFunction(()=>document.querySelector('#replayRouteStatus').textContent!==''&&!document.querySelector('#planReplayRoute').disabled,{}, {timeout:60000});
+    return {route:(await exportReplay()).route,status:await ui('#replayRouteStatus').innerText()};
+  };
+  const labRoutes=[];
+  for(const spec of labRouteSpecs){
+    const {route:planned,status}=await previewLabRoute(spec),reference=labRouteReference.routes.find(r=>r.id===spec.id);
+    assert.deepEqual(planned,reference.plan.route,spec.id);
+    assert.match(status,reference.plan.planner==='body'?/^Body planner \(circle refused: /:/^Circle planner · /,spec.id);
+    labRoutes.push({id:spec.id,planner:reference.plan.planner,waypoints:planned.points.length-1});
+  }
+  await previewLabRoute(labRouteSpecs[0]);
+  await ui('#replayTestBlock').uncheck();
+  await ui('#runReplayRoute').click();
+  await page.waitForFunction(()=>/^(Passed|Route clearance refused|True goal tolerance missed|Route timed out|Tracking lost|Fall detected|Obstacle|Stopped)/
+    .test(document.querySelector('#replayRunStatus').textContent),{}, {timeout:60000});
+  const labExecution=await exportTrace(),labNode=labRouteReference.routes[0].execution;
+  assert.equal(labExecution.navigation.phase,'passed',JSON.stringify(labExecution.navigation));
+  assert.equal(labExecution.navigation.replay.sceneContactSubsteps,0);
+  assert.ok(labExecution.navigation.replay.trueGoalErrorMetres<=.038);
+  assert.equal(labExecution.navigation.replay.route.bodyPlanned.initialYaw,Math.PI);
+  const labFinalRoot=labExecution.samples.at(-1).root.position;
+  labRoutes.push({run:'away-west',phase:'passed',trueGoalErrorMetres:labExecution.navigation.replay.trueGoalErrorMetres,
+    goalErrorDifferenceFromNode:Math.abs(labExecution.navigation.replay.trueGoalErrorMetres-labNode.trueGoalErrorMetres),
+    finalRootDifferenceFromNode:Math.max(...labFinalRoot.map((v,i)=>Math.abs(v-labNode.finalRoot[i])))});
+  console.log('lab routes',JSON.stringify(labRoutes));
+  await ui('#replayStart').selectOption('first');
   const beforeRecovery=await exportTrace();
   await ui('#recoveryRun').click();
   await page.waitForFunction(()=>!document.querySelector('#recoveryStatus').textContent.startsWith('Running'),{}, {timeout:120000});
@@ -478,7 +518,7 @@ try {
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward, pushes: go1Pushes};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record', 'chosen-pose routes with the body-planner fallback match the Node reference'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,

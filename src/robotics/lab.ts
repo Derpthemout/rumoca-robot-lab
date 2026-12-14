@@ -72,6 +72,8 @@ let coupledInfo:CoupledModelInfo|undefined;
 let coupledPose:Pick<CoupledSnapshot,'root'|'imu'>|undefined;
 let lidarReplay:LidarReplayReport|undefined;
 let replayRoute:ReplayRoute|undefined;
+/** Roadmap C5: how the preview was planned; body routes carry the outline hull for drawing. */
+let replayPlan:{planner:'circle'|'body';circleRefusal:string|null;outline:Point2[];initialYaw:number}|undefined;
 let loopClosure:LabLoopClosure|undefined;
 let relocalization:LabRelocalization|undefined;
 let obstacleReport:ObstacleScenariosReport|undefined;
@@ -145,11 +147,13 @@ function controls(){
   $<HTMLButtonElement>('exportLoopClosure').disabled=busy||!loopClosure;
   $<HTMLButtonElement>('exportRelocalization').disabled=busy||!relocalization;
   const replayPlanDisabled=busy||running||steppingPreview||!lidarReplay||lidarReplay.loss!==null||lidarReplay.map.history.length<2;
-  for(const id of ['replayStart','replayGX','replayGY','replayRadius','planReplayRoute']){
+  for(const id of ['replayStart','replayGX','replayGY','replayRadius','planReplayRoute','replaySX','replaySY','replaySH']){
     $<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>(id).disabled=replayPlanDisabled;
   }
-  $<HTMLButtonElement>('runReplayRoute').disabled=!coupledIdle||replayRoute?.startAt!=='first'||
-    replayRoute.distanceMetres>.400001||lidarReplay?.scannerPlacement!=='level-root';
+  $('replayChosenStart').hidden=$<HTMLSelectElement>('replayStart').value!=='chosen';
+  // Circle routes keep the 0.40 m coupled limit; body routes have the body planner's own 0.80 m limit (roadmap C5).
+  $<HTMLButtonElement>('runReplayRoute').disabled=!coupledIdle||!replayRoute||replayRoute.startAt==='last'||
+    (!replayRoute.bodyPlanned&&replayRoute.distanceMetres>.400001)||lidarReplay?.scannerPlacement!=='level-root';
   $<HTMLButtonElement>('obstacleScenariosRun').disabled=replayPlanDisabled||!bundledProfile||!!lidarReplay?.lidarConfig;
   $<HTMLButtonElement>('obstacleScenariosExport').disabled=busy||!obstacleReport;
   $<HTMLButtonElement>('detourScenariosRun').disabled=replayPlanDisabled||!bundledProfile||!!lidarReplay?.lidarConfig;
@@ -739,6 +743,21 @@ function drawReplayMap(){
   if(!lidarReplay)return;
   const pixel=drawOccupancy('replayMap',lidarReplay.map,lidarReplay.map.history,replayRoute?.points,true);
   const ctx=$<HTMLCanvasElement>('replayMap').getContext('2d')!,history=lidarReplay.map.history;
+  if(replayRoute&&replayPlan){
+    // Roadmap C5: the start pose, and for body routes the outline at the start and at each waypoint, facing its leg.
+    const points=replayRoute.points,[sx,sy]=pixel(points[0]);
+    const [hx,hy]=pixel([points[0][0]+.08*Math.cos(replayPlan.initialYaw),points[0][1]+.08*Math.sin(replayPlan.initialYaw)]);
+    ctx.strokeStyle='#ffcc69';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy);ctx.stroke();
+    if(replayPlan.planner==='body'){
+      ctx.strokeStyle='rgba(255,204,105,.8)';ctx.lineWidth=1;
+      points.forEach((p,i)=>{
+        const yaw=i?Math.atan2(p[1]-points[i-1][1],p[0]-points[i-1][0]):replayPlan!.initialYaw,c=Math.cos(yaw),n=Math.sin(yaw);
+        ctx.beginPath();
+        replayPlan!.outline.forEach(([x,y],k)=>{const [px,py]=pixel([p[0]+c*x-n*y,p[1]+n*x+c*y]);if(k)ctx.lineTo(px,py);else ctx.moveTo(px,py);});
+        ctx.closePath();ctx.stroke();
+      });
+    }
+  }
   if(loopClosure){
     // Accepted closures join the corrected keyframe poses they matched; the corrected path is drawn over them.
     ctx.strokeStyle='#ff9f43';ctx.lineWidth=2;
@@ -774,7 +793,7 @@ function clearDetourScenarios(){
   detourReport=undefined;$('detourScenariosStatus').textContent='';
 }
 function clearReplayRoute(){
-  replayRoute=undefined;
+  replayRoute=undefined;replayPlan=undefined;
   $('replayRouteStatus').textContent='';
 }
 
@@ -866,29 +885,46 @@ $('exportRelocalization').onclick=()=>{if(relocalization)download('microduck-rel
 $('exportLidarReplay').onclick=()=>{
   if(lidarReplay)download('microduck-lidar-replay.json',JSON.stringify({...lidarReplay,route:replayRoute},null,2));
 };
-for(const id of ['replayStart','replayGX','replayGY','replayRadius']){
+for(const id of ['replayStart','replayGX','replayGY','replayRadius','replaySX','replaySY','replaySH']){
   $(id).oninput=()=>{clearReplayRoute();drawReplayMap();controls();};
 }
 $('planReplayRoute').onclick=()=>action(async()=>{
   if(!lidarReplay)return;
   clearReplayRoute();
   const goal:Point2=[$<HTMLInputElement>('replayGX').valueAsNumber,$<HTMLInputElement>('replayGY').valueAsNumber];
-  const start=$<HTMLSelectElement>('replayStart').value==='last'?'last':'first';
+  const choice=$<HTMLSelectElement>('replayStart').value,start=choice==='last'?'last':'first';
   const radius=$<HTMLInputElement>('replayRadius').valueAsNumber;
-  try {
-    replayRoute=planReplayRoute(lidarReplay,start,goal,radius);
-    $('replayRouteStatus').textContent=`${replayRoute.points.length} waypoints · ${replayRoute.distanceMetres.toFixed(2)} m · ${Math.round(radius*100)} cm footprint radius`;
-  } catch(error) {
-    $('replayRouteStatus').textContent=error instanceof Error?error.message:String(error);
+  const describe=(route:ReplayRoute)=>`${route.points.length} waypoints · ${route.distanceMetres.toFixed(2)} m · ${Math.round(radius*100)} cm footprint radius`;
+  // Trace-pose circle previews keep their main-thread path; chosen poses and circle refusals plan in the worker (roadmap C5).
+  let circleError:unknown;
+  if(choice!=='chosen'){
+    try {replayRoute=planReplayRoute(lidarReplay,start,goal,radius);}catch(error){circleError=error;}
   }
+  if(!replayRoute){
+    const chosen={at:'chosen' as const,x:$<HTMLInputElement>('replaySX').valueAsNumber,y:$<HTMLInputElement>('replaySY').valueAsNumber,
+      yaw:$<HTMLInputElement>('replaySH').valueAsNumber*Math.PI/180};
+    try {
+      const lab=await call('planLabRoute',{start:choice==='chosen'?chosen:{at:start},goal,radius});
+      replayRoute=lab.route;replayPlan={planner:lab.planner,circleRefusal:lab.circleRefusal,outline:lab.outline,initialYaw:lab.initial.yaw};
+      $('replayRouteStatus').textContent=lab.planner==='body'?
+        `Body planner (circle refused: ${lab.circleRefusal}) · ${lab.route.points.length-1} waypoints from heading ${(lab.initial.yaw*180/Math.PI).toFixed(0)}° · ${lab.route.distanceMetres.toFixed(2)} m`:
+        'Circle planner · '+describe(lab.route);
+    } catch(error) {
+      const message=error instanceof Error?error.message:String(error);
+      $('replayRouteStatus').textContent=circleError?`${circleError instanceof Error?circleError.message:String(circleError)} Body planner: ${message}`:message;
+    }
+  } else $('replayRouteStatus').textContent=describe(replayRoute);
   drawReplayMap();
 });
 $('runReplayRoute').onclick=()=>action(async()=>{
   if(!replayRoute)return;
   $('replayRunStatus').textContent='Checking the previewed route against a fresh scan…';
   try {
+    const chosen=replayRoute.startAt==='chosen'?{at:'chosen',x:replayRoute.requestedStart[0],y:replayRoute.requestedStart[1],
+      yaw:replayPlan!.initialYaw}:undefined;
     const result:NavigationSnapshot&{info:CoupledModelInfo}=await call('startReplayRoute',{
       goal:replayRoute.requestedGoal,radius:replayRoute.footprintRadiusMetres,
+      ...(replayPlan?{start:chosen??{at:replayRoute.startAt}}:{}),
       injectObstacle:$<HTMLInputElement>('replayTestBlock').checked,
       resumeAfterObstacle:$<HTMLInputElement>('replayResume').checked,
       push:$<HTMLInputElement>('replayPush').checked?{atSeconds:$<HTMLInputElement>('replayPushAt').valueAsNumber,

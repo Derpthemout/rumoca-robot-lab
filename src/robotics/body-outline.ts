@@ -1,3 +1,4 @@
+import {atan2 as datan2,cos as dcos,sin as dsin} from './det-math';
 import type {Frame,RobotProfile} from './model';
 
 export type Point2=[number,number];
@@ -71,7 +72,7 @@ export function bodyOutline(profile:RobotProfile,frames:Frame[],meshes:Map<strin
 /** The occupancy grid fields the clearance check needs; cells with evidence >= 0 (unknown or occupied) and cells outside the map are blocked. */
 export interface ClearanceGrid {size:number;resolution:number;origin:Point2;evidence:ArrayLike<number>}
 
-const place=(hull:Point2[],at:Point2,yaw:number):Point2[]=>hull.map(([x,y])=>[at[0]+x*Math.cos(yaw)-y*Math.sin(yaw),at[1]+x*Math.sin(yaw)+y*Math.cos(yaw)]);
+const place=(hull:Point2[],at:Point2,yaw:number):Point2[]=>hull.map(([x,y])=>[at[0]+x*dcos(yaw)-y*dsin(yaw),at[1]+x*dsin(yaw)+y*dcos(yaw)]);
 const segmentDistance=(p:Point2,a:Point2,b:Point2)=>{
   const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);
@@ -97,20 +98,20 @@ type SweptShape={poly?:Point2[];disk?:[Point2,number];where:'leg'|'turn';index:n
 
 /** Outlines swept through an in-place turn from `fromYaw` by `turn` radians (chord error added to the margin). */
 function turnShapes(at:Point2,fromYaw:number,turn:number,outline:BodyOutline,index:number):SweptShape[]{
-  const chord=outline.reachMetres*(1-Math.cos(TURN_SAMPLE_RAD/2)),n=Math.ceil(Math.abs(turn)/TURN_SAMPLE_RAD),shapes:SweptShape[]=[];
+  const chord=outline.reachMetres*(1-dcos(TURN_SAMPLE_RAD/2)),n=Math.ceil(Math.abs(turn)/TURN_SAMPLE_RAD),shapes:SweptShape[]=[];
   for(let k=0;k<n;k++)shapes.push({poly:convexHull([...place(outline.hull,at,fromYaw+turn*k/n),...place(outline.hull,at,fromYaw+turn*(k+1)/n)]),where:'turn',index,extra:chord});
   return shapes;
 }
 const legShape=(a:Point2,b:Point2,yaw:number,outline:BodyOutline,index:number):SweptShape=>
   ({poly:convexHull([...place(outline.hull,a,yaw),...place(outline.hull,b,yaw)]),where:'leg',index});
-const shorterTurn=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+const shorterTurn=(from:number,to:number)=>datan2(dsin(to-from),dcos(to-from));
 
 /** The swept shapes of a route executed as in-place turns (shorter angle) and forward legs; see bodyRouteClearance. */
 function routeShapes(waypoints:Point2[],outline:BodyOutline,initialYaw?:number):SweptShape[]{
   const shapes:SweptShape[]=[];
   let previousYaw:number|null=initialYaw??null;
   for(let i=0;i+1<waypoints.length;i++){
-    const a=waypoints[i],b=waypoints[i+1],yaw=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const a=waypoints[i],b=waypoints[i+1],yaw=datan2(b[1]-a[1],b[0]-a[0]);
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-9)continue;
     if(previousYaw===null)shapes.push({disk:[a,outline.reachMetres],where:'turn',index:i});
     else shapes.push(...turnShapes(a,previousYaw,shorterTurn(previousYaw,yaw),outline,i));
@@ -156,7 +157,7 @@ export function bodyTurnClearance(grid:ClearanceGrid,at:Point2,fromYaw:number,to
 }
 /** Clearance of one forward leg from `a` to `b`, facing along it (roadmap C4). */
 export function bodyLegClearance(grid:ClearanceGrid,a:Point2,b:Point2,outline:BodyOutline,margin=BODY_CLEARANCE_MARGIN){
-  return firstBlocked(grid,[legShape(a,b,Math.atan2(b[1]-a[1],b[0]-a[0]),outline,0)],margin);
+  return firstBlocked(grid,[legShape(a,b,datan2(b[1]-a[1],b[0]-a[0]),outline,0)],margin);
 }
 
 /**
@@ -167,7 +168,7 @@ export function bodyRouteHit(ranges:readonly (number|null)[],pose:{x:number;y:nu
   const shapes=routeShapes([[pose.x,pose.y],...waypoints],outline,pose.yaw);
   for(const [i,range] of ranges.entries()){
     if(range===null)continue;
-    const angle=pose.yaw+2*Math.PI*i/ranges.length,hit:Point2=[pose.x+range*Math.cos(angle),pose.y+range*Math.sin(angle)];
+    const angle=pose.yaw+2*Math.PI*i/ranges.length,hit:Point2=[pose.x+range*dcos(angle),pose.y+range*dsin(angle)];
     const dot:Point2[]=[hit,[hit[0]+1e-9,hit[1]],[hit[0],hit[1]+1e-9]];
     if(shapes.some(s=>s.poly&&convexDistance(s.poly,dot)<=margin+(s.extra??0)))return hit;
   }

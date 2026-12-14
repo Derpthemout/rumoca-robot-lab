@@ -29,7 +29,8 @@
     "return to Rumoca",
     "Go1 hashes, geometry and policy walk",
     "robot selector: interactive Go1 and unchanged Microduck",
-    "Go1 seeded push tests match the Node held-out record"
+    "Go1 seeded push tests match the Node held-out record",
+    "chosen-pose routes with the body-planner fallback match the Node reference"
   ],
   "browserErrors": [],
   "scope": "Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence."
