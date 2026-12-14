@@ -1,0 +1,875 @@
+{
+ "format": "microduck-combined-realism-rerun",
+ "version": 1,
+ "set": "routePush",
+ "imuModel": {
+  "latencySteps": 1,
+  "gyroNoiseRadPerSecond": 0.02,
+  "gyroBiasRadPerSecond": 0.01,
+  "attitudeOffsetRad": 0.008726646259971648,
+  "attitudeNoiseRad": 0.005235987755982988
+ },
+ "seeds": {
+  "missionSeedBase": 12000000,
+  "traceSeed": 12000100
+ },
+ "mountLink": "trunk_base",
+ "phases": {
+  "nominal": {
+   "passed": 49,
+   "replan-refused": 1
+  },
+  "occlusionOnly": {
+   "passed": 49,
+   "replan-refused": 1
+  },
+  "both": {
+   "passed": 49,
+   "fallen": 1
+  }
+ },
+ "trace": {
+  "both": {
+   "scans": 21,
+   "occludedRays": 1,
+   "finalLocalizationErrorMetres": 0
+  },
+  "imuOnly": {
+   "scans": 21,
+   "occludedRays": null,
+   "finalLocalizationErrorMetres": 0
+  }
+ },
+ "cases": [
+  {
+   "name": "seed-5000000",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.74,
+   "trueGoalErrorMetres": 0.0177,
+   "triggeredAtSeconds": 1.86,
+   "resumedAtSeconds": 2.82,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 79,
+    "occludedRays": 34,
+    "maxOccludedRays": 21
+   }
+  },
+  {
+   "name": "seed-5000001",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.44,
+   "trueGoalErrorMetres": 0.0187,
+   "triggeredAtSeconds": 2.26,
+   "resumedAtSeconds": 2.9,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 76,
+    "occludedRays": 61,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000002",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.24,
+   "trueGoalErrorMetres": 0.0219,
+   "triggeredAtSeconds": 3.44,
+   "resumedAtSeconds": 4.16,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 74,
+    "occludedRays": 24,
+    "maxOccludedRays": 21
+   }
+  },
+  {
+   "name": "seed-5000003",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.44,
+   "trueGoalErrorMetres": 0.0101,
+   "triggeredAtSeconds": 1.28,
+   "resumedAtSeconds": 2.06,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 76,
+    "occludedRays": 18,
+    "maxOccludedRays": 18
+   }
+  },
+  {
+   "name": "seed-5000004",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.54,
+   "trueGoalErrorMetres": 0.0204,
+   "triggeredAtSeconds": 4,
+   "resumedAtSeconds": 4.68,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 87,
+    "occludedRays": 57,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000005",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.64,
+   "trueGoalErrorMetres": 0.0227,
+   "triggeredAtSeconds": 3.32,
+   "resumedAtSeconds": 4.26,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 78,
+    "occludedRays": 26,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000006",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.54,
+   "trueGoalErrorMetres": 0.0245,
+   "triggeredAtSeconds": 2.72,
+   "resumedAtSeconds": 3.4,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 87,
+    "occludedRays": 35,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000007",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.0103,
+   "triggeredAtSeconds": 2,
+   "resumedAtSeconds": 2.82,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 44,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000008",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.34,
+   "trueGoalErrorMetres": 0.0137,
+   "triggeredAtSeconds": 2.14,
+   "resumedAtSeconds": 3.06,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 75,
+    "occludedRays": 53,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000009",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.64,
+   "trueGoalErrorMetres": 0.01,
+   "triggeredAtSeconds": 3.84,
+   "resumedAtSeconds": 4.84,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 78,
+    "occludedRays": 93,
+    "maxOccludedRays": 23
+   }
+  },
+  {
+   "name": "seed-5000010",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 6.84,
+   "trueGoalErrorMetres": 0.0185,
+   "triggeredAtSeconds": 2.76,
+   "resumedAtSeconds": 3.48,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 70,
+    "occludedRays": 49,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000011",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.54,
+   "trueGoalErrorMetres": 0.0225,
+   "triggeredAtSeconds": 3.24,
+   "resumedAtSeconds": 4,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 77,
+    "occludedRays": 81,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000012",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.44,
+   "trueGoalErrorMetres": 0.012,
+   "triggeredAtSeconds": 2.74,
+   "resumedAtSeconds": 3.9,
+   "relocalization": "relocalized",
+   "selfOcclusion": {
+    "scans": 76,
+    "occludedRays": 42,
+    "maxOccludedRays": 15
+   }
+  },
+  {
+   "name": "seed-5000013",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.14,
+   "trueGoalErrorMetres": 0.0172,
+   "triggeredAtSeconds": 3.04,
+   "resumedAtSeconds": 3.7,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 83,
+    "occludedRays": 60,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000014",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.54,
+   "trueGoalErrorMetres": 0.0171,
+   "triggeredAtSeconds": 2.22,
+   "resumedAtSeconds": 2.9,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 87,
+    "occludedRays": 51,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000015",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.04,
+   "trueGoalErrorMetres": 0.012,
+   "triggeredAtSeconds": 1.32,
+   "resumedAtSeconds": 2.04,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 72,
+    "occludedRays": 37,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000016",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.14,
+   "trueGoalErrorMetres": 0.0169,
+   "triggeredAtSeconds": 1.28,
+   "resumedAtSeconds": 2,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 73,
+    "occludedRays": 44,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000017",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.54,
+   "trueGoalErrorMetres": 0.0178,
+   "triggeredAtSeconds": 2.14,
+   "resumedAtSeconds": 3,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 87,
+    "occludedRays": 39,
+    "maxOccludedRays": 20
+   }
+  },
+  {
+   "name": "seed-5000018",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.94,
+   "trueGoalErrorMetres": 0.0288,
+   "triggeredAtSeconds": 3.78,
+   "resumedAtSeconds": 4.48,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 81,
+    "occludedRays": 43,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000019",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.0236,
+   "triggeredAtSeconds": 1.18,
+   "resumedAtSeconds": 2.16,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 42,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000020",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.94,
+   "trueGoalErrorMetres": 0.0162,
+   "triggeredAtSeconds": 2.06,
+   "resumedAtSeconds": 2.62,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 81,
+    "occludedRays": 65,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000021",
+   "phase": "fallen",
+   "detail": null,
+   "endSeconds": 2.08,
+   "trueGoalErrorMetres": 0.084,
+   "triggeredAtSeconds": 1.5,
+   "resumedAtSeconds": null,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 22,
+    "occludedRays": 62,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000022",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.64,
+   "trueGoalErrorMetres": 0.0229,
+   "triggeredAtSeconds": 2.78,
+   "resumedAtSeconds": 3.62,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 78,
+    "occludedRays": 11,
+    "maxOccludedRays": 11
+   }
+  },
+  {
+   "name": "seed-5000023",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.74,
+   "trueGoalErrorMetres": 0.0161,
+   "triggeredAtSeconds": 3.96,
+   "resumedAtSeconds": 4.68,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 79,
+    "occludedRays": 21,
+    "maxOccludedRays": 20
+   }
+  },
+  {
+   "name": "seed-5000024",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.94,
+   "trueGoalErrorMetres": 0.0175,
+   "triggeredAtSeconds": 3.24,
+   "resumedAtSeconds": 4.12,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 81,
+    "occludedRays": 0,
+    "maxOccludedRays": 0
+   }
+  },
+  {
+   "name": "seed-5000025",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 6.44,
+   "trueGoalErrorMetres": 0.0071,
+   "triggeredAtSeconds": 1.1,
+   "resumedAtSeconds": 1.96,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 66,
+    "occludedRays": 38,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000026",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 9.44,
+   "trueGoalErrorMetres": 0.0191,
+   "triggeredAtSeconds": 1.7,
+   "resumedAtSeconds": 2.58,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 96,
+    "occludedRays": 9,
+    "maxOccludedRays": 7
+   }
+  },
+  {
+   "name": "seed-5000027",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.64,
+   "trueGoalErrorMetres": 0.0127,
+   "triggeredAtSeconds": 1.68,
+   "resumedAtSeconds": 2.28,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 78,
+    "occludedRays": 41,
+    "maxOccludedRays": 19
+   }
+  },
+  {
+   "name": "seed-5000028",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.14,
+   "trueGoalErrorMetres": 0.0307,
+   "triggeredAtSeconds": 2.88,
+   "resumedAtSeconds": 3.62,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 73,
+    "occludedRays": 19,
+    "maxOccludedRays": 19
+   }
+  },
+  {
+   "name": "seed-5000029",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.44,
+   "trueGoalErrorMetres": 0.0131,
+   "triggeredAtSeconds": 2.62,
+   "resumedAtSeconds": 3.46,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 86,
+    "occludedRays": 24,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000030",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 6.74,
+   "trueGoalErrorMetres": 0.0237,
+   "triggeredAtSeconds": 1.14,
+   "resumedAtSeconds": 2.06,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 69,
+    "occludedRays": 21,
+    "maxOccludedRays": 21
+   }
+  },
+  {
+   "name": "seed-5000031",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.14,
+   "trueGoalErrorMetres": 0.0265,
+   "triggeredAtSeconds": 3.36,
+   "resumedAtSeconds": 4.24,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 83,
+    "occludedRays": 32,
+    "maxOccludedRays": 21
+   }
+  },
+  {
+   "name": "seed-5000032",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.94,
+   "trueGoalErrorMetres": 0.0158,
+   "triggeredAtSeconds": 3.1,
+   "resumedAtSeconds": 3.68,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 81,
+    "occludedRays": 43,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000033",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.019,
+   "triggeredAtSeconds": 2.66,
+   "resumedAtSeconds": 3.32,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 5,
+    "maxOccludedRays": 5
+   }
+  },
+  {
+   "name": "seed-5000034",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.0187,
+   "triggeredAtSeconds": 3.66,
+   "resumedAtSeconds": 4.56,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 57,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000035",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.14,
+   "trueGoalErrorMetres": 0.0176,
+   "triggeredAtSeconds": 1.3,
+   "resumedAtSeconds": 2.12,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 73,
+    "occludedRays": 39,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000036",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.04,
+   "trueGoalErrorMetres": 0.0189,
+   "triggeredAtSeconds": 1.34,
+   "resumedAtSeconds": 2.4,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 72,
+    "occludedRays": 83,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000037",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.44,
+   "trueGoalErrorMetres": 0.013,
+   "triggeredAtSeconds": 3.24,
+   "resumedAtSeconds": 3.88,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 76,
+    "occludedRays": 47,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000038",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.04,
+   "trueGoalErrorMetres": 0.0214,
+   "triggeredAtSeconds": 2.32,
+   "resumedAtSeconds": 3.48,
+   "relocalization": "relocalized",
+   "selfOcclusion": {
+    "scans": 82,
+    "occludedRays": 38,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000039",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.014,
+   "triggeredAtSeconds": 3.04,
+   "resumedAtSeconds": 3.66,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 22,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000040",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.94,
+   "trueGoalErrorMetres": 0.0292,
+   "triggeredAtSeconds": 3.8,
+   "resumedAtSeconds": 4.62,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 81,
+    "occludedRays": 39,
+    "maxOccludedRays": 19
+   }
+  },
+  {
+   "name": "seed-5000041",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.14,
+   "trueGoalErrorMetres": 0.0262,
+   "triggeredAtSeconds": 3.12,
+   "resumedAtSeconds": 3.84,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 73,
+    "occludedRays": 49,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000042",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.54,
+   "trueGoalErrorMetres": 0.0202,
+   "triggeredAtSeconds": 2.92,
+   "resumedAtSeconds": 3.7,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 77,
+    "occludedRays": 35,
+    "maxOccludedRays": 21
+   }
+  },
+  {
+   "name": "seed-5000043",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.86,
+   "trueGoalErrorMetres": 0.0213,
+   "triggeredAtSeconds": 3.78,
+   "resumedAtSeconds": 4.48,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 80,
+    "occludedRays": 61,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000044",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.44,
+   "trueGoalErrorMetres": 0.017,
+   "triggeredAtSeconds": 2.86,
+   "resumedAtSeconds": 3.64,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 76,
+    "occludedRays": 38,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000045",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.34,
+   "trueGoalErrorMetres": 0.0139,
+   "triggeredAtSeconds": 2.72,
+   "resumedAtSeconds": 3.72,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 85,
+    "occludedRays": 71,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000046",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.84,
+   "trueGoalErrorMetres": 0.028,
+   "triggeredAtSeconds": 2.32,
+   "resumedAtSeconds": 2.96,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 80,
+    "occludedRays": 20,
+    "maxOccludedRays": 17
+   }
+  },
+  {
+   "name": "seed-5000047",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 7.84,
+   "trueGoalErrorMetres": 0.0169,
+   "triggeredAtSeconds": 2.08,
+   "resumedAtSeconds": 2.66,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 80,
+    "occludedRays": 44,
+    "maxOccludedRays": 22
+   }
+  },
+  {
+   "name": "seed-5000048",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.04,
+   "trueGoalErrorMetres": 0.0335,
+   "triggeredAtSeconds": 1.38,
+   "resumedAtSeconds": 2.26,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 82,
+    "occludedRays": 20,
+    "maxOccludedRays": 20
+   }
+  },
+  {
+   "name": "seed-5000049",
+   "phase": "passed",
+   "detail": null,
+   "endSeconds": 8.64,
+   "trueGoalErrorMetres": 0.0251,
+   "triggeredAtSeconds": 2.12,
+   "resumedAtSeconds": 3.06,
+   "relocalization": null,
+   "selfOcclusion": {
+    "scans": 88,
+    "occludedRays": 44,
+    "maxOccludedRays": 22
+   }
+  }
+ ],
+ "changed": [
+  {
+   "name": "seed-5000021",
+   "nominal": {
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 6.94
+   },
+   "occlusionOnly": {
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 6.94
+   },
+   "imuOnly": {
+    "name": "seed-5000021",
+    "phase": "fallen",
+    "detail": null,
+    "endSeconds": 2.08,
+    "trueGoalErrorMetres": 0.0841,
+    "triggeredAtSeconds": 1.5,
+    "resumedAtSeconds": null,
+    "relocalization": null,
+    "selfOcclusion": null
+   },
+   "both": {
+    "name": "seed-5000021",
+    "phase": "fallen",
+    "detail": null,
+    "endSeconds": 2.08,
+    "trueGoalErrorMetres": 0.084,
+    "triggeredAtSeconds": 1.5,
+    "resumedAtSeconds": null,
+    "relocalization": null,
+    "selfOcclusion": {
+     "scans": 22,
+     "occludedRays": 62,
+     "maxOccludedRays": 22
+    }
+   }
+  },
+  {
+   "name": "seed-5000048",
+   "nominal": {
+    "phase": "replan-refused",
+    "detail": "Stopped position lacks observed footprint clearance.",
+    "endSeconds": 2.52
+   },
+   "occlusionOnly": {
+    "phase": "replan-refused",
+    "detail": "Stopped position lacks observed footprint clearance.",
+    "endSeconds": 2.52
+   },
+   "imuOnly": {
+    "name": "seed-5000048",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 8.04,
+    "trueGoalErrorMetres": 0.0297,
+    "triggeredAtSeconds": 1.38,
+    "resumedAtSeconds": 2.26,
+    "relocalization": null,
+    "selfOcclusion": null
+   },
+   "both": {
+    "name": "seed-5000048",
+    "phase": "passed",
+    "detail": null,
+    "endSeconds": 8.04,
+    "trueGoalErrorMetres": 0.0335,
+    "triggeredAtSeconds": 1.38,
+    "resumedAtSeconds": 2.26,
+    "relocalization": null,
+    "selfOcclusion": {
+     "scans": 82,
+     "occludedRays": 20,
+     "maxOccludedRays": 20
+    }
+   }
+  }
+ ]
+}

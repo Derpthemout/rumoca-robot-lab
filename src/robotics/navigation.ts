@@ -1,3 +1,4 @@
+import type {ImuErrorModel} from './imu-model';
 import {VirtualLidar,type VirtualLidarConfig} from './virtual-lidar';
 import type {ReplayRoute} from './lidar-replay';
 import {BoxGeometry, Mesh, MeshBasicMaterial} from 'three';
@@ -116,7 +117,7 @@ export function followWaypoint(estimate:Pose2,waypoint:Point2,turning:boolean){
   if(Math.abs(error)<.19)turning=false;
   return {forward:turning?0:.35,yaw:turning?.85*Math.sign(error):.5*error,turning,distance:Math.hypot(dx,dy)};
 }
-interface NavigationOptions {
+export interface NavigationOptions {
   initial?: StandingPlacement & {roll: number};
   rangeError?: () => number;
   replayRoute?: ReplayRoute;
@@ -133,6 +134,11 @@ interface NavigationOptions {
   selfOcclusion?:SelfOcclusion;
   /** Count non-sole scene contacts for the whole trial and report them as replay.sceneContactSubsteps (roadmap C5). */
   auditSceneContacts?:boolean;
+  /**
+   * Roadmap B5: a seeded IMU error model (B3a). The gait, LiDAR levelling, the push-recovery trigger and calm test, and the
+   * brake-hold and goal-hold tests read it; the fall test keeps the true sensor.
+   */
+  imu?:{model:ImuErrorModel;seed:number};
 }
 
 export class NavigationTrial {
@@ -183,6 +189,7 @@ export class NavigationTrial {
       throw Error('Invalid push schedule');
     }
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
+    if(options.imu)this.gait.sync(sim.configureImu(options.imu.model,options.imu.seed));
     if(push||options.auditSceneContacts)sim.auditProhibitedContacts(true);
     const goals=options.missionGoals;
     if(goals&&(!options.replayRoute||goals.length<1||goals.length>2||!goals.every(g=>g.length===2&&g.every(Number.isFinite)))){
@@ -299,8 +306,9 @@ export class NavigationTrial {
     }
 
     const {tilt} = readOrientation(state);
+    const trueTilt=this.options.imu?readOrientation({...state,imu:this.sim.trueImu()}).tilt:tilt;
     if(this.recovery&&this.recovery.resumedAtSeconds!==null)this.recovery.sceneContactSubstepsAfterResume=this.sim.sceneContactEvidence().sceneContactSubsteps-this.contactsAtResume;
-    if (tilt > .78 || state.root.position[2] < .06){
+    if (trueTilt > .78 || state.root.position[2] < .06){
       if(this.recovery&&this.recovery.resumedAtSeconds!==null)this.recovery.fellAfterResume=true;
       return this.finish(state, 'fallen');
     }

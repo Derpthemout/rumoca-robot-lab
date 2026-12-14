@@ -1,3 +1,4 @@
+import type {ImuErrorModel} from './imu-model';
 import {COUPLED_STEP, type CoupledMicroduck, type CoupledSnapshot, type StandingPlacement} from './coupled';
 import type {RobotProfile} from './model';
 import {readOrientation} from './standing';
@@ -119,12 +120,15 @@ export class WalkingTrial {
   private readonly airborneTicks = [0, 0];
   private stoppingSince: number | undefined;
   private stableTicks = 0;
+  private readonly trueTilt: (() => number) | undefined;
 
   constructor(
     sim: CoupledMicroduck,
     profile: RobotProfile,
     infer: GaitInference,
     private readonly kind: TrialKind = 'walk',
+    /** Roadmap B5: a seeded IMU error model the gait reads; the fall test keeps the true sensor. */
+    imu?: {model: ImuErrorModel; seed: number},
   ) {
     this.feet = ['left_foot', 'right_foot'].map(name => profile.sites.findIndex(site => site.name === name));
     if (this.feet.includes(-1)) {
@@ -132,6 +136,8 @@ export class WalkingTrial {
     }
     this.feet = this.feet.map(id => id + profile.links.length);
     this.gait = new ReferenceGait(sim, profile, infer);
+    if (imu) this.gait.sync(sim.configureImu(imu.model, imu.seed));
+    this.trueTilt = imu ? () => readOrientation({...this.gait.snapshot(), imu: sim.trueImu()}).tilt : undefined;
     const initial = this.gait.snapshot();
     this.origin = [initial.root.position[0], initial.root.position[1]];
     this.current = {...initial, walking: {kind, heading: 0, peakDrift: 0, phase: 'settling', done: false, landings: [], forward: 0, lateral: 0, holdTime: 0}};
@@ -169,7 +175,7 @@ export class WalkingTrial {
     } else if (next.time >= WARMUP_TIME + WALK_LIMIT) {
       phase = 'timed-out';
     }
-    if (tilt >= Math.PI / 4 || next.root.position[2] < .06) phase = 'fallen';
+    if ((this.trueTilt?.() ?? tilt) >= Math.PI / 4 || next.root.position[2] < .06) phase = 'fallen';
     const done = phase === 'passed' || phase === 'timed-out' || phase === 'fallen';
     this.current = {...next, walking: {kind: this.kind, heading, peakDrift, phase, done, landings, forward, lateral, holdTime: this.stableTicks * COUPLED_STEP}};
     return this.current;
