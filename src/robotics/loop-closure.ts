@@ -1,3 +1,4 @@
+import {atan2 as datan2,cos as dcos,sin as dsin} from './det-math';
 import {replayLidarTrace} from './lidar-replay';
 import {OccupancyMap,type PlanarScan,type Point2} from './mapping';
 import type {Pose2} from './odometry';
@@ -16,18 +17,18 @@ export const LOOP_CLOSURE={
   falseClosureMetres:.05,falseClosureRadians:5*Math.PI/180,
 } as const;
 
-const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
-const apply=(t:Pose2,p:Point2):Point2=>[t.x+Math.cos(t.yaw)*p[0]-Math.sin(t.yaw)*p[1],t.y+Math.sin(t.yaw)*p[0]+Math.cos(t.yaw)*p[1]];
+const wrap=(a:number)=>datan2(dsin(a),dcos(a));
+const apply=(t:Pose2,p:Point2):Point2=>[t.x+dcos(t.yaw)*p[0]-dsin(t.yaw)*p[1],t.y+dsin(t.yaw)*p[0]+dcos(t.yaw)*p[1]];
 /** Pose of b expressed in a's frame. */
 export function relative(a:Pose2,b:Pose2):Pose2{
-  const c=Math.cos(a.yaw),s=Math.sin(a.yaw),dx=b.x-a.x,dy=b.y-a.y;
+  const c=dcos(a.yaw),s=dsin(a.yaw),dx=b.x-a.x,dy=b.y-a.y;
   return {x:c*dx+s*dy,y:-s*dx+c*dy,yaw:wrap(b.yaw-a.yaw)};
 }
 export function compose(a:Pose2,b:Pose2):Pose2{const [x,y]=apply(a,[b.x,b.y]);return {x,y,yaw:wrap(a.yaw+b.yaw)};}
 
 function scanPoints(scan:PlanarScan):Point2[]{
   const n=scan.ranges.length;
-  return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*Math.cos(2*Math.PI*i/n),v*Math.sin(2*Math.PI*i/n)] as Point2]);
+  return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*dcos(2*Math.PI*i/n),v*dsin(2*Math.PI*i/n)] as Point2]);
 }
 function spread(p:Point2[]){
   if(!p.length)return 0;
@@ -51,7 +52,7 @@ export function alignScan(reference:Point2[],points:Point2[],guess:Pose2){
     const ac:Point2=[0,0],bc:Point2=[0,0];
     for(const {a,b} of pairs){ac[0]+=a[0]/pairs.length;ac[1]+=a[1]/pairs.length;bc[0]+=b[0]/pairs.length;bc[1]+=b[1]/pairs.length;}
     let dot=0,cross=0;for(const {a,b} of pairs){const x=a[0]-ac[0],y=a[1]-ac[1],u=b[0]-bc[0],v=b[1]-bc[1];dot+=x*u+y*v;cross+=x*v-y*u;}
-    const yaw=Math.atan2(cross,dot),c=Math.cos(yaw),s=Math.sin(yaw),dx=bc[0]-c*ac[0]+s*ac[1],dy=bc[1]-s*ac[0]-c*ac[1];
+    const yaw=datan2(cross,dot),c=dcos(yaw),s=dsin(yaw),dx=bc[0]-c*ac[0]+s*ac[1],dy=bc[1]-s*ac[0]-c*ac[1];
     pose={x:c*pose.x-s*pose.y+dx,y:s*pose.x+c*pose.y+dy,yaw:wrap(pose.yaw+yaw)};
     if(Math.hypot(dx,dy)<1e-7&&Math.abs(yaw)<1e-7)break;
   }
@@ -68,7 +69,7 @@ export function optimizePoseGraph(initial:Pose2[],edges:{from:number;to:number;m
   for(let it=0;it<iterations;it++){
     const H=new Float64Array(dim*dim),g=new Float64Array(dim);
     for(const {from:i,to:j,measured:z} of edges){
-      const a=poses[i],b=poses[j],c=Math.cos(a.yaw),s=Math.sin(a.yaw),dx=b.x-a.x,dy=b.y-a.y;
+      const a=poses[i],b=poses[j],c=dcos(a.yaw),s=dsin(a.yaw),dx=b.x-a.x,dy=b.y-a.y;
       const e=[c*dx+s*dy-z.x,-s*dx+c*dy-z.y,wrap(b.yaw-a.yaw-z.yaw)];
       // Jacobians of the error with respect to (x,y,yaw) of a and b.
       const A=[[-c,-s,-s*dx+c*dy],[s,-c,-c*dx-s*dy],[0,0,-1]],B=[[c,s,0],[-s,c,0],[0,0,1]];
@@ -160,7 +161,7 @@ export function closeReplayLoops(trace:unknown,perturbScan?:(scan:PlanarScan)=>P
   let k=0;
   const corrected=mapped.map((entry,i)=>{while(k+1<keys.length&&keys[k+1]<=i)k++;return compose(optimized[k],relative(keyEstimates[k],entry.estimate));});
   const map=new OccupancyMap();
-  mapped.forEach((entry,i)=>{const p=corrected[i],c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+  mapped.forEach((entry,i)=>{const p=corrected[i],c=dcos(p.yaw),s=dsin(p.yaw);
     map.integrate({...entry.scan,frame:{position:[p.x,p.y,entry.scan.frame.position[2]],rotation:[c,-s,0,s,c,0,0,0,1]}});});
   const error=(p:Pose2,t:Pose2)=>({metres:Math.hypot(p.x-t.x,p.y-t.y),radians:Math.abs(wrap(p.yaw-t.yaw))});
   const accepted=attempts.filter(a=>a.verdict==='accepted');

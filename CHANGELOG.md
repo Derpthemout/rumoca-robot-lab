@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- The browser now reproduces loop closure and relocalization exactly. The mapping code uses its own sin, cos and atan2, ported from fdlibm, so every JavaScript engine computes the same bits. Node's results are unchanged, and in Edge every one of the previously differing numbers now matches Node (roadmap B4a, which also closes B4).
+
 ## 2026-12-13
 
 - Added seeded push testing for Go1 (roadmap E4). With a zero command, Go1 recovered all 100 held-out pushes from 0.5 to 2.5 m/s and 92 of 100 from 2.5 to 4.0 m/s. The Go1 lab has a "Push test" button that plays a seeded episode back, and the Edge check confirms the browser matches the Node record.

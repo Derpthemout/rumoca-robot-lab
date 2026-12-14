@@ -1,3 +1,4 @@
+import {atan2 as datan2,cos as dcos,sin as dsin} from './det-math';
 import {relative} from './loop-closure';
 import {LidarOdometry,type Pose2} from './odometry';
 import {replayLidarTrace} from './lidar-replay';
@@ -22,11 +23,11 @@ export const RELOCALIZATION={
   attemptScans:10,
 } as const;
 
-const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
-const apply=(t:Pose2,p:Point2):Point2=>[t.x+Math.cos(t.yaw)*p[0]-Math.sin(t.yaw)*p[1],t.y+Math.sin(t.yaw)*p[0]+Math.cos(t.yaw)*p[1]];
+const wrap=(a:number)=>datan2(dsin(a),dcos(a));
+const apply=(t:Pose2,p:Point2):Point2=>[t.x+dcos(t.yaw)*p[0]-dsin(t.yaw)*p[1],t.y+dsin(t.yaw)*p[0]+dcos(t.yaw)*p[1]];
 function scanPoints(scan:PlanarScan):Point2[]{
   const n=scan.ranges.length;
-  return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*Math.cos(2*Math.PI*i/n),v*Math.sin(2*Math.PI*i/n)] as Point2]);
+  return scan.ranges.flatMap((v,i)=>v===null?[]:[[v*dcos(2*Math.PI*i/n),v*dsin(2*Math.PI*i/n)] as Point2]);
 }
 
 function spread(p:Point2[]){
@@ -57,7 +58,7 @@ class DistanceField {
   }
   /** Scan points within `within` of the stored map, their RMS distance and their world positions. */
   inliers(points:Point2[],pose:Pose2,within:number){
-    const c=Math.cos(pose.yaw),s=Math.sin(pose.yaw),hits:Point2[]=[];let sum=0;
+    const c=dcos(pose.yaw),s=dsin(pose.yaw),hits:Point2[]=[];let sum=0;
     for(const [u,v] of points){
       const wx=pose.x+c*u-s*v,wy=pose.y+s*u+c*v,x=Math.floor((wx-this.origin[0])/this.resolution),y=Math.floor((wy-this.origin[1])/this.resolution);
       const d=x>=0&&y>=0&&x<this.width&&y<this.height?this.distance[y*this.width+x]:this.cutoff;
@@ -67,7 +68,7 @@ class DistanceField {
   }
   /** Mean squared truncated distance of the scan points placed at the pose. */
   score(points:Point2[],pose:Pose2){
-    const c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);let sum=0;
+    const c=dcos(pose.yaw),s=dsin(pose.yaw);let sum=0;
     for(const [u,v] of points){
       const x=Math.floor((pose.x+c*u-s*v-this.origin[0])/this.resolution),y=Math.floor((pose.y+s*u+c*v-this.origin[1])/this.resolution);
       const d=x>=0&&y>=0&&x<this.width&&y<this.height?this.distance[y*this.width+x]:this.cutoff;sum+=d*d;

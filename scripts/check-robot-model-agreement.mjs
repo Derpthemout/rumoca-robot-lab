@@ -290,9 +290,8 @@ try {
     await ui(button).click();
     return JSON.parse(await readFile(await (await download).path(),'utf8'));
   };
-  // Edge's Math.sin, cos, atan2 and similar round differently from Node's in the last bit, so poses cannot be
-  // bit-identical (roadmap B4 missed its exact bar; B4a). Every non-numeric value and every key must match, and
-  // the largest numeric difference is recorded. The 1e-12 absolute guard catches regressions; it is not B4's bar.
+  // Roadmap B4 with B4a: the mapping path uses engine-independent sin, cos and atan2 (det-math.ts), so every key,
+  // every value and every number must equal the Node reference exactly. Differences are still counted for the report.
   const compareToNode=(got,want,path='',acc={maxAbs:0,maxRel:0,numbers:0,differing:0})=>{
     if(typeof want==='number'&&typeof got==='number'){
       acc.numbers++;
@@ -313,14 +312,14 @@ try {
     await ui('#closeLoops').click();
     const closure=await exportLoopLab('#exportLoopClosure');
     const closureDiff=compareToNode(closure,reference.loopClosure,reference.name+' loop closure');
-    assert.ok(closureDiff.maxAbs<1e-12,JSON.stringify(closureDiff));
+    assert.equal(closureDiff.differing,0,JSON.stringify(closureDiff));
     const relocalized=[],relocalizationDiff={maxAbs:0,maxRel:0,numbers:0,differing:0};
     for(const expected of reference.relocalization){
       await ui('#lossSeed').fill(String(expected.seed));
       await ui('#relocalize').click();
       const result=await exportLoopLab('#exportRelocalization');
       compareToNode(result,expected,`${reference.name} relocalization seed ${expected.seed}`,relocalizationDiff);
-      assert.ok(relocalizationDiff.maxAbs<1e-12,JSON.stringify(relocalizationDiff));
+      assert.equal(relocalizationDiff.differing,0,JSON.stringify(relocalizationDiff));
       relocalized.push(result.status);
     }
     assert.match(await ui('#loopClosureStatus').innerText(),new RegExp(`${closure.accepted} accepted`));
@@ -479,7 +478,7 @@ try {
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward, pushes: go1Pushes};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference in every discrete result', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,
