@@ -1,0 +1,50 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "body-watch-held-out",
+  "objective": "C4b",
+  "description": "Seeded test-block insertions along C4's body-planned routes: held-out seeds, checked against the declared bar (the step also rechecks the development record).",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 11000000,
+      "count": 60
+    }
+  ],
+  "policies": [
+    {
+      "path": "public/robots/velstand-v8.onnx",
+      "sha256": "2fc7f8ee6acd7d0d3f66a99927b5d5a56589aeed02ec714de329b252d5ccf492"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "@cognipilot/rumoca": "0.10.3",
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-body-watch.test.ts",
+          "-t",
+          "coupled simulation"
+        ],
+        "env": {
+          "UPDATE_BODY_WATCH_HELD_OUT": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/body-watch/held-out.json",
+      "contentSha256": "4aa29e151c95c9b683e2f5ad0319fd1b92c6d5107db6256262a79b5da7d1f42b"
+    }
+  ]
+}
