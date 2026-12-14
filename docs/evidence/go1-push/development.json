@@ -1,0 +1,3712 @@
+{
+ "contract": {
+  "format": "go1-push-record",
+  "version": 1,
+  "contract": {
+   "format": "go1-push",
+   "version": 1,
+   "episodeSeconds": 4,
+   "pushAtSeconds": 1,
+   "command": [
+    0,
+    0,
+    0
+   ],
+   "contractRange": [
+    0.5,
+    2.5
+   ],
+   "stressRange": [
+    2.5,
+    4
+   ],
+   "developmentSeeds": {
+    "first": 8000000,
+    "count": 100
+   },
+   "heldOutSeeds": {
+    "first": 9000000,
+    "count": 100
+   },
+   "success": "not fallen; final 0.5 s: trunk tilt below 5 degrees and horizontal root speed below 0.05 m/s",
+   "fall": "trunk tilt at least 45 degrees or root height below 0.15 m (terminates)",
+   "settle": "the first time after the push from which tilt stays below 5 degrees and horizontal root speed below 0.05 m/s to the end",
+   "limitViolation": "a step where any measured joint exceeds its limit by more than 0.001 rad"
+  },
+  "range": "contract",
+  "speedRange": [
+   0.5,
+   2.5
+  ],
+  "seeds": {
+   "first": 8000000,
+   "count": 100
+  },
+  "summary": {
+   "successes": 100,
+   "falls": 0,
+   "unsettled": 0,
+   "limitViolationSteps": 0,
+   "medianSettleSecondsAfterPush": 0.5000000000000011,
+   "fastestRecoveredPush": 2.4709557481110096,
+   "slowestFallingPush": null
+  },
+  "episodes": [
+   {
+    "seed": 8000000,
+    "push": {
+     "speed": 1.2360815983265638,
+     "headingRad": 4.409950551478738
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.56379997037575,
+    "minHeightMetres": 0.2717903939244427,
+    "driftMetres": 0.24445835627917964,
+    "finalTiltDeg": 0.16582845175850036,
+    "finalSpeed": 0.0010542305337130364
+   },
+   {
+    "seed": 8000001,
+    "push": {
+     "speed": 1.8765455270186067,
+     "headingRad": 0.3278745849268056
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.3920255536025525,
+    "minHeightMetres": 0.2806019100912407,
+    "driftMetres": 0.32474036545473584,
+    "finalTiltDeg": 0.1579554460412586,
+    "finalSpeed": 0.0005147810990126482
+   },
+   {
+    "seed": 8000002,
+    "push": {
+     "speed": 1.03015351947397,
+     "headingRad": 0.3738116345721675
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.6523733543629322,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.07480893772962477,
+    "finalTiltDeg": 0.30138659408661184,
+    "finalSpeed": 0.0005380550749327984
+   },
+   {
+    "seed": 8000003,
+    "push": {
+     "speed": 1.3954541068524122,
+     "headingRad": 3.941970982548409
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5600000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.40396912766963,
+    "minHeightMetres": 0.2592912363398853,
+    "driftMetres": 0.25649734966543386,
+    "finalTiltDeg": 0.159325531837064,
+    "finalSpeed": 0.00024761800037751227
+   },
+   {
+    "seed": 8000004,
+    "push": {
+     "speed": 2.407657422591001,
+     "headingRad": 0.5718220862965628
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.737077569007768,
+    "minHeightMetres": 0.2456495897744529,
+    "driftMetres": 0.5079966079989793,
+    "finalTiltDeg": 0.15753204014210306,
+    "finalSpeed": 0.000477376267122318
+   },
+   {
+    "seed": 8000005,
+    "push": {
+     "speed": 0.7248623329214752,
+     "headingRad": 4.65204172830227
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.380000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.5540764212492117,
+    "minHeightMetres": 0.28522936243333263,
+    "driftMetres": 0.09843705458810775,
+    "finalTiltDeg": 0.2439103425000072,
+    "finalSpeed": 0.0005374589706043302
+   },
+   {
+    "seed": 8000006,
+    "push": {
+     "speed": 1.540263846050948,
+     "headingRad": 3.6298533346469917
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.0758052824072304,
+    "minHeightMetres": 0.2586586414396128,
+    "driftMetres": 0.25693002903796175,
+    "finalTiltDeg": 0.16491956187379278,
+    "finalSpeed": 0.00012055610772336627
+   },
+   {
+    "seed": 8000007,
+    "push": {
+     "speed": 2.0441215466707945,
+     "headingRad": 0.3613352079532053
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5600000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.544197018348414,
+    "minHeightMetres": 0.2710235431628899,
+    "driftMetres": 0.36039923405437824,
+    "finalTiltDeg": 0.24931942202357862,
+    "finalSpeed": 0.000497149971533901
+   },
+   {
+    "seed": 8000008,
+    "push": {
+     "speed": 1.416440929286182,
+     "headingRad": 4.2097547576175
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.603138941754729,
+    "minHeightMetres": 0.2543571369807823,
+    "driftMetres": 0.23531543524781787,
+    "finalTiltDeg": 0.16514521390269823,
+    "finalSpeed": 0.000022964890992105615
+   },
+   {
+    "seed": 8000009,
+    "push": {
+     "speed": 1.5047920662909746,
+     "headingRad": 4.963593456585149
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.173007463466355,
+    "minHeightMetres": 0.25353733612237034,
+    "driftMetres": 0.270075184624475,
+    "finalTiltDeg": 0.1435766934858984,
+    "finalSpeed": 0.0005748923405376521
+   },
+   {
+    "seed": 8000010,
+    "push": {
+     "speed": 1.0831177607178688,
+     "headingRad": 6.214549203684663
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.07123080846087,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.10158117164404643,
+    "finalTiltDeg": 0.20501654437230277,
+    "finalSpeed": 0.00025577541809202646
+   },
+   {
+    "seed": 8000011,
+    "push": {
+     "speed": 1.5717743765562773,
+     "headingRad": 4.381338931347058
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.536820068171108,
+    "minHeightMetres": 0.253406532876575,
+    "driftMetres": 0.3685422644739443,
+    "finalTiltDeg": 0.19153108630896937,
+    "finalSpeed": 0.00011815448931183861
+   },
+   {
+    "seed": 8000012,
+    "push": {
+     "speed": 2.167449976783246,
+     "headingRad": 2.1153921763808454
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.467624475171959,
+    "minHeightMetres": 0.22886685876750548,
+    "driftMetres": 0.5044295902819996,
+    "finalTiltDeg": 0.14822706624468526,
+    "finalSpeed": 0.00009822973728869796
+   },
+   {
+    "seed": 8000013,
+    "push": {
+     "speed": 1.0311172930523753,
+     "headingRad": 4.389080942518613
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.384388936489062,
+    "minHeightMetres": 0.2770827721835686,
+    "driftMetres": 0.18210985198427865,
+    "finalTiltDeg": 0.14386422781934824,
+    "finalSpeed": 0.0006153208867405891
+   },
+   {
+    "seed": 8000014,
+    "push": {
+     "speed": 1.7636598041281104,
+     "headingRad": 3.954448222549823
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7400000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.872922632342812,
+    "minHeightMetres": 0.24057924241426112,
+    "driftMetres": 0.3468602341480984,
+    "finalTiltDeg": 0.16631795322748755,
+    "finalSpeed": 0.00005825151863725081
+   },
+   {
+    "seed": 8000015,
+    "push": {
+     "speed": 0.9036699216812849,
+     "headingRad": 1.827445507594871
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.360000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.087080745194452,
+    "minHeightMetres": 0.28200440786493114,
+    "driftMetres": 0.1320868571916921,
+    "finalTiltDeg": 0.1854626500495598,
+    "finalSpeed": 0.0000896616641469695
+   },
+   {
+    "seed": 8000016,
+    "push": {
+     "speed": 0.8674096870236099,
+     "headingRad": 4.1803606328456455
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.320000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.385043435323816,
+    "minHeightMetres": 0.282223294244183,
+    "driftMetres": 0.12436753914827346,
+    "finalTiltDeg": 0.2440721641930591,
+    "finalSpeed": 0.0006650013522280712
+   },
+   {
+    "seed": 8000017,
+    "push": {
+     "speed": 1.2768499827943742,
+     "headingRad": 5.579108089983104
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.228051433465624,
+    "minHeightMetres": 0.2870070877181664,
+    "driftMetres": 0.19469601090577077,
+    "finalTiltDeg": 0.23067541176338388,
+    "finalSpeed": 0.00012446238396679024
+   },
+   {
+    "seed": 8000018,
+    "push": {
+     "speed": 0.602374296169728,
+     "headingRad": 1.201099923204332
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.098275105386413,
+    "minHeightMetres": 0.2942411831643157,
+    "driftMetres": 0.018146151780307717,
+    "finalTiltDeg": 0.17158725115580153,
+    "finalSpeed": 0.00016479172768552543
+   },
+   {
+    "seed": 8000019,
+    "push": {
+     "speed": 1.6651917812414467,
+     "headingRad": 3.222146631340588
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.924456988396528,
+    "minHeightMetres": 0.25599584571939665,
+    "driftMetres": 0.22586098822780298,
+    "finalTiltDeg": 0.23918564902278922,
+    "finalSpeed": 0.00032484675505583903
+   },
+   {
+    "seed": 8000020,
+    "push": {
+     "speed": 0.7182761612348258,
+     "headingRad": 0.9423863528713899
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.576856805678533,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.03964633186782891,
+    "finalTiltDeg": 0.1858531767662805,
+    "finalSpeed": 0.000051804128080557296
+   },
+   {
+    "seed": 8000021,
+    "push": {
+     "speed": 2.383874433580786,
+     "headingRad": 4.728669934666072
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 15.485078170837328,
+    "minHeightMetres": 0.2474778141688337,
+    "driftMetres": 0.6300022011530112,
+    "finalTiltDeg": 0.16193131317018364,
+    "finalSpeed": 0.0004352867576825388
+   },
+   {
+    "seed": 8000022,
+    "push": {
+     "speed": 0.9652782934717834,
+     "headingRad": 5.840296234523423
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.3696848926551481,
+    "minHeightMetres": 0.2927674030431104,
+    "driftMetres": 0.07417615785878254,
+    "finalTiltDeg": 0.20397784157705484,
+    "finalSpeed": 0.0002931384500849569
+   },
+   {
+    "seed": 8000023,
+    "push": {
+     "speed": 0.8008031235076487,
+     "headingRad": 2.7850951723587527
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.280000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.5772330941023964,
+    "minHeightMetres": 0.2853683022664758,
+    "driftMetres": 0.07973977482005044,
+    "finalTiltDeg": 0.18504478817143657,
+    "finalSpeed": 0.0001779171768451245
+   },
+   {
+    "seed": 8000024,
+    "push": {
+     "speed": 1.047393980436027,
+     "headingRad": 2.22033824161142
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.340000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.0309853387039647,
+    "minHeightMetres": 0.27214378519766347,
+    "driftMetres": 0.15327268477379813,
+    "finalTiltDeg": 0.17479148323955015,
+    "finalSpeed": 0.0002865672692669854
+   },
+   {
+    "seed": 8000025,
+    "push": {
+     "speed": 2.430149225052446,
+     "headingRad": 5.467331465672327
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.045686276835612,
+    "minHeightMetres": 0.23458299086764184,
+    "driftMetres": 0.5549653243690312,
+    "finalTiltDeg": 0.14847869931330515,
+    "finalSpeed": 0.0007985633674450124
+   },
+   {
+    "seed": 8000026,
+    "push": {
+     "speed": 1.2491003666073084,
+     "headingRad": 0.2798822904493898
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.1943566318304426,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.1413094131524417,
+    "finalTiltDeg": 0.23176978464723685,
+    "finalSpeed": 0.0003392853477111903
+   },
+   {
+    "seed": 8000027,
+    "push": {
+     "speed": 1.0390739529393613,
+     "headingRad": 5.732229946431614
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.7016947847341306,
+    "minHeightMetres": 0.29530613330274835,
+    "driftMetres": 0.09630897578666352,
+    "finalTiltDeg": 0.2063305799689448,
+    "finalSpeed": 0.0002615827074531281
+   },
+   {
+    "seed": 8000028,
+    "push": {
+     "speed": 1.4166996590793133,
+     "headingRad": 3.4224304709264275
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.8750924091786696,
+    "minHeightMetres": 0.25597446044189637,
+    "driftMetres": 0.19606884976431357,
+    "finalTiltDeg": 0.17834386764590063,
+    "finalSpeed": 0.00005831700216226451
+   },
+   {
+    "seed": 8000029,
+    "push": {
+     "speed": 1.8784877047874033,
+     "headingRad": 2.9658040679296014
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5600000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.253962479847961,
+    "minHeightMetres": 0.2325769413638626,
+    "driftMetres": 0.2887681393931148,
+    "finalTiltDeg": 0.15340237726181208,
+    "finalSpeed": 0.0003085625478832848
+   },
+   {
+    "seed": 8000030,
+    "push": {
+     "speed": 1.0260219108313322,
+     "headingRad": 3.1395213195847034
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.480000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.0980858960450774,
+    "minHeightMetres": 0.2728745968469113,
+    "driftMetres": 0.04533629695970099,
+    "finalTiltDeg": 0.17550436140763911,
+    "finalSpeed": 0.000312235982838509
+   },
+   {
+    "seed": 8000031,
+    "push": {
+     "speed": 0.9730886933393776,
+     "headingRad": 1.8684551770464983
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.7696346667649205,
+    "minHeightMetres": 0.26910192688396417,
+    "driftMetres": 0.1567928440296153,
+    "finalTiltDeg": 0.15099847392621363,
+    "finalSpeed": 0.00029677187265703695
+   },
+   {
+    "seed": 8000032,
+    "push": {
+     "speed": 1.208900182042271,
+     "headingRad": 3.996221282154
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.38312488482209,
+    "minHeightMetres": 0.2614153234597555,
+    "driftMetres": 0.1973475733729686,
+    "finalTiltDeg": 0.1763760461544678,
+    "finalSpeed": 0.0001617963784550693
+   },
+   {
+    "seed": 8000033,
+    "push": {
+     "speed": 0.9114732537418604,
+     "headingRad": 4.424788840318742
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.283586725463705,
+    "minHeightMetres": 0.2745550473946221,
+    "driftMetres": 0.13860504411732244,
+    "finalTiltDeg": 0.15156348250279522,
+    "finalSpeed": 0.00029620946780253447
+   },
+   {
+    "seed": 8000034,
+    "push": {
+     "speed": 2.408689863514155,
+     "headingRad": 0.22295891767099993
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.058010369393487,
+    "minHeightMetres": 0.26992940287653316,
+    "driftMetres": 0.45049960239959785,
+    "finalTiltDeg": 0.203348205686055,
+    "finalSpeed": 0.00029569306137880745
+   },
+   {
+    "seed": 8000035,
+    "push": {
+     "speed": 1.6844380307011306,
+     "headingRad": 1.0299425294918743
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.289449586648642,
+    "minHeightMetres": 0.2575461984465673,
+    "driftMetres": 0.3090489716296992,
+    "finalTiltDeg": 0.1554747034369862,
+    "finalSpeed": 0.0005076350297610648
+   },
+   {
+    "seed": 8000036,
+    "push": {
+     "speed": 1.781195833813399,
+     "headingRad": 0.009841556088885609
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.266584564601044,
+    "minHeightMetres": 0.291023343664152,
+    "driftMetres": 0.2325817595068431,
+    "finalTiltDeg": 0.20027430372670396,
+    "finalSpeed": 0.00011863515135574927
+   },
+   {
+    "seed": 8000037,
+    "push": {
+     "speed": 1.4059326923452318,
+     "headingRad": 1.5196573394165194
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5200000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.484566507539724,
+    "minHeightMetres": 0.25883754861449915,
+    "driftMetres": 0.2496594545736404,
+    "finalTiltDeg": 0.14505771961106928,
+    "finalSpeed": 0.00019663464796526332
+   },
+   {
+    "seed": 8000038,
+    "push": {
+     "speed": 2.349612399470061,
+     "headingRad": 3.336761192377107
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8000000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.845625449353182,
+    "minHeightMetres": 0.23234035405264505,
+    "driftMetres": 0.48180238090578487,
+    "finalTiltDeg": 0.1968690697459954,
+    "finalSpeed": 0.0001794288237762131
+   },
+   {
+    "seed": 8000039,
+    "push": {
+     "speed": 2.381482825614512,
+     "headingRad": 3.431169659725862
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.9544140053780215,
+    "minHeightMetres": 0.24857979128787486,
+    "driftMetres": 0.47852138907947384,
+    "finalTiltDeg": 0.3020070181591878,
+    "finalSpeed": 0.0008791743529692752
+   },
+   {
+    "seed": 8000040,
+    "push": {
+     "speed": 0.9743878440931439,
+     "headingRad": 4.122401263908143
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.066502917791331,
+    "minHeightMetres": 0.27146409121805415,
+    "driftMetres": 0.14378694626379415,
+    "finalTiltDeg": 0.18505426598274524,
+    "finalSpeed": 0.000020841568939115603
+   },
+   {
+    "seed": 8000041,
+    "push": {
+     "speed": 0.6378067820332944,
+     "headingRad": 2.3937607664756824
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.718011750010602,
+    "minHeightMetres": 0.2891840244445579,
+    "driftMetres": 0.031218451829378612,
+    "finalTiltDeg": 0.18364227218500617,
+    "finalSpeed": 0.00016631603643538966
+   },
+   {
+    "seed": 8000042,
+    "push": {
+     "speed": 0.8198632332496345,
+     "headingRad": 1.7449315663294427
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.380000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.870585092933785,
+    "minHeightMetres": 0.2910962906226584,
+    "driftMetres": 0.12682173153246987,
+    "finalTiltDeg": 0.16974492790817117,
+    "finalSpeed": 0.00012030228820210654
+   },
+   {
+    "seed": 8000043,
+    "push": {
+     "speed": 2.1553874677047133,
+     "headingRad": 5.281368432525558
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.659024126275472,
+    "minHeightMetres": 0.23606043926234435,
+    "driftMetres": 0.49490174803506615,
+    "finalTiltDeg": 0.14246893192407392,
+    "finalSpeed": 0.000565289096894869
+   },
+   {
+    "seed": 8000044,
+    "push": {
+     "speed": 1.0539215602912009,
+     "headingRad": 3.212139685048251
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.380000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.9826186415842826,
+    "minHeightMetres": 0.26861170571803883,
+    "driftMetres": 0.06970271730432014,
+    "finalTiltDeg": 0.19108157717992885,
+    "finalSpeed": 0.00023238197318779067
+   },
+   {
+    "seed": 8000045,
+    "push": {
+     "speed": 1.1355617209337652,
+     "headingRad": 2.4541340511853234
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.886739061343803,
+    "minHeightMetres": 0.26730740769174693,
+    "driftMetres": 0.1787137622186514,
+    "finalTiltDeg": 0.16333418003594638,
+    "finalSpeed": 0.00032451507982993573
+   },
+   {
+    "seed": 8000046,
+    "push": {
+     "speed": 0.791398256085813,
+     "headingRad": 3.9081833344258157
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.6921044285255062,
+    "minHeightMetres": 0.27888869965984076,
+    "driftMetres": 0.10869928265434156,
+    "finalTiltDeg": 0.19712886427008725,
+    "finalSpeed": 0.00017212107056691696
+   },
+   {
+    "seed": 8000047,
+    "push": {
+     "speed": 1.083629167638719,
+     "headingRad": 3.365008747789745
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.166081184705196,
+    "minHeightMetres": 0.2624106095852515,
+    "driftMetres": 0.09464855652996539,
+    "finalTiltDeg": 0.2161443891986048,
+    "finalSpeed": 0.00033402842126342664
+   },
+   {
+    "seed": 8000048,
+    "push": {
+     "speed": 1.7361640352755785,
+     "headingRad": 5.446290531450103
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.126610276710092,
+    "minHeightMetres": 0.2549873082080595,
+    "driftMetres": 0.35475621216676695,
+    "finalTiltDeg": 0.1572654612531196,
+    "finalSpeed": 0.0011249000767716683
+   },
+   {
+    "seed": 8000049,
+    "push": {
+     "speed": 1.1065164096653461,
+     "headingRad": 4.952074495219886
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5800000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.37327389072056,
+    "minHeightMetres": 0.26068868495226016,
+    "driftMetres": 0.2105361057642205,
+    "finalTiltDeg": 0.23636164076765304,
+    "finalSpeed": 0.0006022835571778434
+   },
+   {
+    "seed": 8000050,
+    "push": {
+     "speed": 1.4989531389437616,
+     "headingRad": 3.2161462241424004
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.2005290899458325,
+    "minHeightMetres": 0.266024326754094,
+    "driftMetres": 0.19595223759635697,
+    "finalTiltDeg": 0.22346800452899443,
+    "finalSpeed": 0.0002587743925504459
+   },
+   {
+    "seed": 8000051,
+    "push": {
+     "speed": 2.0645830049179494,
+     "headingRad": 5.293518956106494
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9200000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.638021534724689,
+    "minHeightMetres": 0.24135096812506612,
+    "driftMetres": 0.3900505547093401,
+    "finalTiltDeg": 0.23002673730845632,
+    "finalSpeed": 0.00034940074176204375
+   },
+   {
+    "seed": 8000052,
+    "push": {
+     "speed": 2.098168063443154,
+     "headingRad": 3.764406342657001
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.039745972127594,
+    "minHeightMetres": 0.23594053599622797,
+    "driftMetres": 0.46651964140871355,
+    "finalTiltDeg": 0.14396052752468158,
+    "finalSpeed": 0.0005307695130293133
+   },
+   {
+    "seed": 8000053,
+    "push": {
+     "speed": 1.6436064881272614,
+     "headingRad": 4.90664385953727
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.499961547670923,
+    "minHeightMetres": 0.24107837435942434,
+    "driftMetres": 0.30868197165287536,
+    "finalTiltDeg": 0.24261129607039067,
+    "finalSpeed": 0.0005922171347307505
+   },
+   {
+    "seed": 8000054,
+    "push": {
+     "speed": 1.4965796410106122,
+     "headingRad": 2.2106604401835734
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.5276485638924955,
+    "minHeightMetres": 0.24418307821207053,
+    "driftMetres": 0.2893861129086794,
+    "finalTiltDeg": 0.1833417777989346,
+    "finalSpeed": 0.0003995250869087589
+   },
+   {
+    "seed": 8000055,
+    "push": {
+     "speed": 2.021094335708767,
+     "headingRad": 1.985401121868796
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.618057815945244,
+    "minHeightMetres": 0.2334958769267658,
+    "driftMetres": 0.46124812549226246,
+    "finalTiltDeg": 0.1345871654772616,
+    "finalSpeed": 0.0007157345218303161
+   },
+   {
+    "seed": 8000056,
+    "push": {
+     "speed": 0.796811131760478,
+     "headingRad": 2.3245959424431404
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.380000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.6137813419076448,
+    "minHeightMetres": 0.28161419543341143,
+    "driftMetres": 0.10803934051623765,
+    "finalTiltDeg": 0.15433026153008278,
+    "finalSpeed": 0.00026391200675298764
+   },
+   {
+    "seed": 8000057,
+    "push": {
+     "speed": 1.5136388968676329,
+     "headingRad": 5.044841262733825
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6800000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.231055000380987,
+    "minHeightMetres": 0.2394027488629266,
+    "driftMetres": 0.3359123282228824,
+    "finalTiltDeg": 0.15958595318425128,
+    "finalSpeed": 0.00040364969105977224
+   },
+   {
+    "seed": 8000058,
+    "push": {
+     "speed": 2.1938061020337045,
+     "headingRad": 5.919276368431591
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8000000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 9.310828416220675,
+    "minHeightMetres": 0.24361062422245627,
+    "driftMetres": 0.5076817554427859,
+    "finalTiltDeg": 0.30844615206319076,
+    "finalSpeed": 0.0011549171719157697
+   },
+   {
+    "seed": 8000059,
+    "push": {
+     "speed": 0.8632125197909772,
+     "headingRad": 2.361373893135267
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.8735324447492472,
+    "minHeightMetres": 0.283757519808434,
+    "driftMetres": 0.11668880089991276,
+    "finalTiltDeg": 0.1689058053667168,
+    "finalSpeed": 0.00009108140794592778
+   },
+   {
+    "seed": 8000060,
+    "push": {
+     "speed": 1.5833796197548509,
+     "headingRad": 4.178274387316574
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.875453472382099,
+    "minHeightMetres": 0.24135778582295112,
+    "driftMetres": 0.2834582820838323,
+    "finalTiltDeg": 0.1440403876848675,
+    "finalSpeed": 0.0002062855014902133
+   },
+   {
+    "seed": 8000061,
+    "push": {
+     "speed": 1.8861308563500643,
+     "headingRad": 1.8994452620565017
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.977799764094534,
+    "minHeightMetres": 0.23782156145430924,
+    "driftMetres": 0.3976058307952635,
+    "finalTiltDeg": 0.21161876741146493,
+    "finalSpeed": 0.00039946370382290596
+   },
+   {
+    "seed": 8000062,
+    "push": {
+     "speed": 0.8004384781233966,
+     "headingRad": 6.256370852649924
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.480000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.3478346995998671,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.03600569554355118,
+    "finalTiltDeg": 0.2566148898442466,
+    "finalSpeed": 0.0005874910239340672
+   },
+   {
+    "seed": 8000063,
+    "push": {
+     "speed": 0.5748025486245751,
+     "headingRad": 4.3739204825446025
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.650100284333309,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.024230015365623338,
+    "finalTiltDeg": 0.2718097268238636,
+    "finalSpeed": 0.0006361223191942154
+   },
+   {
+    "seed": 8000064,
+    "push": {
+     "speed": 1.1496369233354926,
+     "headingRad": 3.3423475162242045
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.320000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.3429103339736588,
+    "minHeightMetres": 0.26596487040961203,
+    "driftMetres": 0.14169857230522387,
+    "finalTiltDeg": 0.1657048664479733,
+    "finalSpeed": 0.00008404714358063725
+   },
+   {
+    "seed": 8000065,
+    "push": {
+     "speed": 0.5179642890579998,
+     "headingRad": 1.8860437665047054
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.3447184086943467,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.015131046431830919,
+    "finalTiltDeg": 0.19361929952718,
+    "finalSpeed": 0.00011553589208612341
+   },
+   {
+    "seed": 8000066,
+    "push": {
+     "speed": 1.8395068510435522,
+     "headingRad": 6.177344034100011
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.480000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.272159275080854,
+    "minHeightMetres": 0.2759826137232597,
+    "driftMetres": 0.2574814289716656,
+    "finalTiltDeg": 0.20078642164390062,
+    "finalSpeed": 0.00032220880203126626
+   },
+   {
+    "seed": 8000067,
+    "push": {
+     "speed": 1.411182732321322,
+     "headingRad": 0.03272027237068033
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.525272696272045,
+    "minHeightMetres": 0.2925388389650459,
+    "driftMetres": 0.1430807236825304,
+    "finalTiltDeg": 0.19946590902722838,
+    "finalSpeed": 0.00037761458891348966
+   },
+   {
+    "seed": 8000068,
+    "push": {
+     "speed": 0.6955291903577745,
+     "headingRad": 0.4004805229012699
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.5450630090484827,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.02406472641682598,
+    "finalTiltDeg": 0.22317247708677673,
+    "finalSpeed": 0.00010022214083932373
+   },
+   {
+    "seed": 8000069,
+    "push": {
+     "speed": 1.8345686574466527,
+     "headingRad": 0.2434455829542691
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.886809980172563,
+    "minHeightMetres": 0.29060596035782665,
+    "driftMetres": 0.3075979009994894,
+    "finalTiltDeg": 0.18119575660912818,
+    "finalSpeed": 0.00022536004284180736
+   },
+   {
+    "seed": 8000070,
+    "push": {
+     "speed": 0.7238547010347247,
+     "headingRad": 3.4167382610687533
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.380000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.7000500637405092,
+    "minHeightMetres": 0.27471050575133527,
+    "driftMetres": 0.050540488537847386,
+    "finalTiltDeg": 0.19328664841756255,
+    "finalSpeed": 0.0002658024243987814
+   },
+   {
+    "seed": 8000071,
+    "push": {
+     "speed": 0.98731833929196,
+     "headingRad": 3.675043589482495
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.621145101429033,
+    "minHeightMetres": 0.26642007020729364,
+    "driftMetres": 0.1171262661767115,
+    "finalTiltDeg": 0.17903783372636953,
+    "finalSpeed": 0.00014728721671407517
+   },
+   {
+    "seed": 8000072,
+    "push": {
+     "speed": 2.055777283385396,
+     "headingRad": 3.4975142805256194
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.192522682406291,
+    "minHeightMetres": 0.24383734711624255,
+    "driftMetres": 0.39169536853270553,
+    "finalTiltDeg": 0.18056137210537557,
+    "finalSpeed": 0.00018592635084792696
+   },
+   {
+    "seed": 8000073,
+    "push": {
+     "speed": 1.5859857150353491,
+     "headingRad": 3.55944609817727
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5200000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.500535488754471,
+    "minHeightMetres": 0.2656610365501738,
+    "driftMetres": 0.27992899576068847,
+    "finalTiltDeg": 0.17550098054823454,
+    "finalSpeed": 0.00012552775061473438
+   },
+   {
+    "seed": 8000074,
+    "push": {
+     "speed": 1.381404978223145,
+     "headingRad": 5.4542116067203965
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.480000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.5115541936387897,
+    "minHeightMetres": 0.2737185891945207,
+    "driftMetres": 0.22882222790924647,
+    "finalTiltDeg": 0.20678180098076893,
+    "finalSpeed": 0.00017753770557141728
+   },
+   {
+    "seed": 8000075,
+    "push": {
+     "speed": 1.7681479058228433,
+     "headingRad": 2.3740393273071523
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.9204152295375,
+    "minHeightMetres": 0.24494240428225345,
+    "driftMetres": 0.39357004235397863,
+    "finalTiltDeg": 0.17210240852501446,
+    "finalSpeed": 0.0002981608185204058
+   },
+   {
+    "seed": 8000076,
+    "push": {
+     "speed": 1.8076237197965384,
+     "headingRad": 2.4460935154875947
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5600000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.6866942140478502,
+    "minHeightMetres": 0.24496907022330022,
+    "driftMetres": 0.3769949663513157,
+    "finalTiltDeg": 0.1571592377597046,
+    "finalSpeed": 0.000042791832577838816
+   },
+   {
+    "seed": 8000077,
+    "push": {
+     "speed": 0.8860939149744809,
+     "headingRad": 1.9732834832233646
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.9738611430992117,
+    "minHeightMetres": 0.27539916678009563,
+    "driftMetres": 0.14579707930027627,
+    "finalTiltDeg": 0.1532436047112421,
+    "finalSpeed": 0.0006411084862214918
+   },
+   {
+    "seed": 8000078,
+    "push": {
+     "speed": 1.1455008313059807,
+     "headingRad": 4.028821086146689
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.613171904096572,
+    "minHeightMetres": 0.26135432765239724,
+    "driftMetres": 0.18310963191047686,
+    "finalTiltDeg": 0.1609941031062136,
+    "finalSpeed": 0.00026850712455325646
+   },
+   {
+    "seed": 8000079,
+    "push": {
+     "speed": 2.3747757910750806,
+     "headingRad": 1.7713301834692368
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7200000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.648942606205727,
+    "minHeightMetres": 0.21882402861648856,
+    "driftMetres": 0.624823578673245,
+    "finalTiltDeg": 0.18104281238664546,
+    "finalSpeed": 0.00008323605688032331
+   },
+   {
+    "seed": 8000080,
+    "push": {
+     "speed": 0.8279072535224259,
+     "headingRad": 1.4271863622348644
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 2.8832707510029425,
+    "minHeightMetres": 0.27982224642422404,
+    "driftMetres": 0.11936751305857897,
+    "finalTiltDeg": 0.14827405019279663,
+    "finalSpeed": 0.0007398486683182865
+   },
+   {
+    "seed": 8000081,
+    "push": {
+     "speed": 2.0801367228850722,
+     "headingRad": 6.1523513338994436
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.741068144895378,
+    "minHeightMetres": 0.27689977649860703,
+    "driftMetres": 0.32291543496427383,
+    "finalTiltDeg": 0.20947045614179666,
+    "finalSpeed": 0.0003915527697182235
+   },
+   {
+    "seed": 8000082,
+    "push": {
+     "speed": 1.3432293832302094,
+     "headingRad": 3.312833499464083
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.400000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.058273071177839,
+    "minHeightMetres": 0.2667762253042403,
+    "driftMetres": 0.16278701617198435,
+    "finalTiltDeg": 0.26671023361032115,
+    "finalSpeed": 0.0006943888574057457
+   },
+   {
+    "seed": 8000083,
+    "push": {
+     "speed": 1.9755238257348537,
+     "headingRad": 1.519335908519061
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.867649469118391,
+    "minHeightMetres": 0.2564836502211824,
+    "driftMetres": 0.4170862769212389,
+    "finalTiltDeg": 0.17817994040509205,
+    "finalSpeed": 0.0003357173969628902
+   },
+   {
+    "seed": 8000084,
+    "push": {
+     "speed": 1.6063227355480194,
+     "headingRad": 6.053360917888422
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.105532500954308,
+    "minHeightMetres": 0.28300638968081876,
+    "driftMetres": 0.1984282319373621,
+    "finalTiltDeg": 0.24838094662509563,
+    "finalSpeed": 0.0007064644210089467
+   },
+   {
+    "seed": 8000085,
+    "push": {
+     "speed": 0.895941152703017,
+     "headingRad": 5.121581597379648
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.420000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.841844944607508,
+    "minHeightMetres": 0.27284145792706693,
+    "driftMetres": 0.13243102329423198,
+    "finalTiltDeg": 0.24109596513532935,
+    "finalSpeed": 0.0002753913940848378
+   },
+   {
+    "seed": 8000086,
+    "push": {
+     "speed": 1.0753277954645455,
+     "headingRad": 3.6739210075910247
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.440000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.9431549691847798,
+    "minHeightMetres": 0.2619679841441004,
+    "driftMetres": 0.12808989515178248,
+    "finalTiltDeg": 0.18518736295650434,
+    "finalSpeed": 0.00016145963069544623
+   },
+   {
+    "seed": 8000087,
+    "push": {
+     "speed": 0.7688614833168685,
+     "headingRad": 4.648772924166313
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.480000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.624733306859242,
+    "minHeightMetres": 0.28134102726300564,
+    "driftMetres": 0.11601926840055315,
+    "finalTiltDeg": 0.23155638140788837,
+    "finalSpeed": 0.0004827701636178171
+   },
+   {
+    "seed": 8000088,
+    "push": {
+     "speed": 0.5161039493978024,
+     "headingRad": 5.628257394666068
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.1400000000000008,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.3311442492168486,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.02181151461564346,
+    "finalTiltDeg": 0.21144907380396838,
+    "finalSpeed": 0.00031271992345778267
+   },
+   {
+    "seed": 8000089,
+    "push": {
+     "speed": 1.3055441663600504,
+     "headingRad": 6.198201992380553
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.068276376680954,
+    "minHeightMetres": 0.29513244501500435,
+    "driftMetres": 0.139786949338595,
+    "finalTiltDeg": 0.23351659698736726,
+    "finalSpeed": 0.0006591043190840377
+   },
+   {
+    "seed": 8000090,
+    "push": {
+     "speed": 1.382001165766269,
+     "headingRad": 0.03801466945214141
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.530483089437343,
+    "minHeightMetres": 0.2951519602395879,
+    "driftMetres": 0.142885819636651,
+    "finalTiltDeg": 0.24535206838108134,
+    "finalSpeed": 0.0002601525847812131
+   },
+   {
+    "seed": 8000091,
+    "push": {
+     "speed": 1.2829022742807865,
+     "headingRad": 2.617282947105988
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.592518568496021,
+    "minHeightMetres": 0.2553047895237495,
+    "driftMetres": 0.18564154148751574,
+    "finalTiltDeg": 0.18810842475736708,
+    "finalSpeed": 0.0004527564664536434
+   },
+   {
+    "seed": 8000092,
+    "push": {
+     "speed": 2.4709557481110096,
+     "headingRad": 2.3727523470706884
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.579289467996344,
+    "minHeightMetres": 0.21664167032448997,
+    "driftMetres": 0.5586942924345178,
+    "finalTiltDeg": 0.16135342792375776,
+    "finalSpeed": 0.00013579551611137483
+   },
+   {
+    "seed": 8000093,
+    "push": {
+     "speed": 0.9187517883256078,
+     "headingRad": 0.31446466589270883
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.3371065304383416,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.053268694688904925,
+    "finalTiltDeg": 0.25409414725016116,
+    "finalSpeed": 0.00029379918830226237
+   },
+   {
+    "seed": 8000094,
+    "push": {
+     "speed": 0.6431989492848516,
+     "headingRad": 1.9547869585288675
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.500000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 3.329988118257462,
+    "minHeightMetres": 0.2954695935726062,
+    "driftMetres": 0.023320063255950263,
+    "finalTiltDeg": 0.21402566802105658,
+    "finalSpeed": 0.0001864391028304043
+   },
+   {
+    "seed": 8000095,
+    "push": {
+     "speed": 1.6126040518283844,
+     "headingRad": 0.7411051206087137
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.460000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.470851059660229,
+    "minHeightMetres": 0.25925411875354243,
+    "driftMetres": 0.265996323285912,
+    "finalTiltDeg": 0.16100412420900043,
+    "finalSpeed": 0.00022443025398960058
+   },
+   {
+    "seed": 8000096,
+    "push": {
+     "speed": 0.8002910246141255,
+     "headingRad": 2.1414769566309304
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.260000000000001,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 1.3974696075361464,
+    "minHeightMetres": 0.2891689639762068,
+    "driftMetres": 0.09284786801579553,
+    "finalTiltDeg": 0.2037120224692247,
+    "finalSpeed": 0.0004099789343308543
+   },
+   {
+    "seed": 8000097,
+    "push": {
+     "speed": 2.232792233582586,
+     "headingRad": 5.380731364533367
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.988680838373842,
+    "minHeightMetres": 0.22810495195491678,
+    "driftMetres": 0.5327635413216408,
+    "finalTiltDeg": 0.1534346592301771,
+    "finalSpeed": 0.00019147359828100942
+   },
+   {
+    "seed": 8000098,
+    "push": {
+     "speed": 2.1184420990757644,
+     "headingRad": 0.35227540602751845
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.9628424565020905,
+    "minHeightMetres": 0.2708250953405386,
+    "driftMetres": 0.3608318173131208,
+    "finalTiltDeg": 0.28177657737711287,
+    "finalSpeed": 0.0007954077835110155
+   },
+   {
+    "seed": 8000099,
+    "push": {
+     "speed": 0.7086203265935183,
+     "headingRad": 1.01438790525934
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.068861509306858,
+    "minHeightMetres": 0.2952828676003058,
+    "driftMetres": 0.030594978089741168,
+    "finalTiltDeg": 0.18426183566772425,
+    "finalSpeed": 0.00005631811133550326
+   }
+  ]
+ },
+ "stress": {
+  "format": "go1-push-record",
+  "version": 1,
+  "contract": {
+   "format": "go1-push",
+   "version": 1,
+   "episodeSeconds": 4,
+   "pushAtSeconds": 1,
+   "command": [
+    0,
+    0,
+    0
+   ],
+   "contractRange": [
+    0.5,
+    2.5
+   ],
+   "stressRange": [
+    2.5,
+    4
+   ],
+   "developmentSeeds": {
+    "first": 8000000,
+    "count": 100
+   },
+   "heldOutSeeds": {
+    "first": 9000000,
+    "count": 100
+   },
+   "success": "not fallen; final 0.5 s: trunk tilt below 5 degrees and horizontal root speed below 0.05 m/s",
+   "fall": "trunk tilt at least 45 degrees or root height below 0.15 m (terminates)",
+   "settle": "the first time after the push from which tilt stays below 5 degrees and horizontal root speed below 0.05 m/s to the end",
+   "limitViolation": "a step where any measured joint exceeds its limit by more than 0.001 rad"
+  },
+  "range": "stress",
+  "speedRange": [
+   2.5,
+   4
+  ],
+  "seeds": {
+   "first": 8000000,
+   "count": 100
+  },
+  "summary": {
+   "successes": 88,
+   "falls": 12,
+   "unsettled": 0,
+   "limitViolationSteps": 2,
+   "medianSettleSecondsAfterPush": 0.8400000000000014,
+   "fastestRecoveredPush": 3.978216811083257,
+   "slowestFallingPush": 3.1615008743247017
+  },
+  "episodes": [
+   {
+    "seed": 8000000,
+    "push": {
+     "speed": 3.052061198744923,
+     "headingRad": 4.409950551478738
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 27.62113218374501,
+    "minHeightMetres": 0.18899817252477522,
+    "driftMetres": 0.9316144041070443,
+    "finalTiltDeg": 0.18380901483810594,
+    "finalSpeed": 0.0003503826420316545
+   },
+   {
+    "seed": 8000001,
+    "push": {
+     "speed": 3.532409145263955,
+     "headingRad": 0.3278745849268056
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.331583332338262,
+    "minHeightMetres": 0.2174040244018379,
+    "driftMetres": 1.1616801974091013,
+    "finalTiltDeg": 0.16399756120491246,
+    "finalSpeed": 0.0003948720112185447
+   },
+   {
+    "seed": 8000002,
+    "push": {
+     "speed": 2.8976151396054775,
+     "headingRad": 0.3738116345721675
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.122977671850698,
+    "minHeightMetres": 0.24400233843543087,
+    "driftMetres": 0.6875631676842975,
+    "finalTiltDeg": 0.18156175206060138,
+    "finalSpeed": 0.0001116405856732102
+   },
+   {
+    "seed": 8000003,
+    "push": {
+     "speed": 3.171590580139309,
+     "headingRad": 3.941970982548409
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.728234462924215,
+    "minHeightMetres": 0.2133522845986852,
+    "driftMetres": 0.9403469179692651,
+    "finalTiltDeg": 0.22152391861977955,
+    "finalSpeed": 0.0003547847793151012
+   },
+   {
+    "seed": 8000004,
+    "push": {
+     "speed": 3.9307430669432506,
+     "headingRad": 0.5718220862965628
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9800000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.740611864887028,
+    "minHeightMetres": 0.2011734528671246,
+    "driftMetres": 1.3781983578687445,
+    "finalTiltDeg": 0.15061909124713962,
+    "finalSpeed": 0.0009026257966499653
+   },
+   {
+    "seed": 8000005,
+    "push": {
+     "speed": 2.6686467496911064,
+     "headingRad": 4.65204172830227
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 24.599137399765883,
+    "minHeightMetres": 0.22192485180983657,
+    "driftMetres": 0.8167211999136286,
+    "finalTiltDeg": 0.1606578679856916,
+    "finalSpeed": 0.00008870817172320904
+   },
+   {
+    "seed": 8000006,
+    "push": {
+     "speed": 3.280197884538211,
+     "headingRad": 3.6298533346469917
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.569858272962518,
+    "minHeightMetres": 0.20172973489241897,
+    "driftMetres": 0.8240092973523138,
+    "finalTiltDeg": 0.13877074199491246,
+    "finalSpeed": 0.0003521981301079713
+   },
+   {
+    "seed": 8000007,
+    "push": {
+     "speed": 3.658091160003096,
+     "headingRad": 0.3613352079532053
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0200000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.28895671879962,
+    "minHeightMetres": 0.2268454949129306,
+    "driftMetres": 1.047731396391703,
+    "finalTiltDeg": 0.15481823530707453,
+    "finalSpeed": 0.000464407817541575
+   },
+   {
+    "seed": 8000008,
+    "push": {
+     "speed": 3.1873306969646364,
+     "headingRad": 4.2097547576175
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.637402084093027,
+    "minHeightMetres": 0.20772096435244103,
+    "driftMetres": 1.0949217347226659,
+    "finalTiltDeg": 0.2122420207281749,
+    "finalSpeed": 0.0005178963108145744
+   },
+   {
+    "seed": 8000009,
+    "push": {
+     "speed": 3.253594049718231,
+     "headingRad": 4.963593456585149
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7200000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.782327486234996,
+    "minHeightMetres": 0.18310909722798288,
+    "driftMetres": 0.8802549684568376,
+    "finalTiltDeg": 0.25375696871162157,
+    "finalSpeed": 0.000904008273188715
+   },
+   {
+    "seed": 8000010,
+    "push": {
+     "speed": 2.9373383205384016,
+     "headingRad": 6.214549203684663
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1200000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 35.665190206001135,
+    "minHeightMetres": 0.28102305602805483,
+    "driftMetres": 1.1759172480069409,
+    "finalTiltDeg": 0.18691261712049995,
+    "finalSpeed": 0.0014840159363099968
+   },
+   {
+    "seed": 8000011,
+    "push": {
+     "speed": 3.303830782417208,
+     "headingRad": 4.381338931347058
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.300000000000001,
+    "settledAtSeconds": null,
+    "steps": 65,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 45.25149099993386,
+    "minHeightMetres": 0.21074586721735458,
+    "driftMetres": 0.8932937761911164,
+    "finalTiltDeg": 45.25149099993386,
+    "finalSpeed": 2.8174217782563913
+   },
+   {
+    "seed": 8000012,
+    "push": {
+     "speed": 3.7505874825874344,
+     "headingRad": 2.1153921763808454
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.790645634374762,
+    "minHeightMetres": 0.18894218203614774,
+    "driftMetres": 1.5058647079617111,
+    "finalTiltDeg": 0.14152563747865193,
+    "finalSpeed": 0.0006748256304722936
+   },
+   {
+    "seed": 8000013,
+    "push": {
+     "speed": 2.8983379697892815,
+     "headingRad": 4.389080942518613
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 25.970666666781923,
+    "minHeightMetres": 0.19894052767226672,
+    "driftMetres": 0.8595934588069896,
+    "finalTiltDeg": 0.2107441593811173,
+    "finalSpeed": 0.00033245050679409527
+   },
+   {
+    "seed": 8000014,
+    "push": {
+     "speed": 3.447744853096083,
+     "headingRad": 3.954448222549823
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9200000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.949050359542003,
+    "minHeightMetres": 0.20188343360644848,
+    "driftMetres": 0.9543906048345656,
+    "finalTiltDeg": 0.2071327156044554,
+    "finalSpeed": 0.00022514291937502355
+   },
+   {
+    "seed": 8000015,
+    "push": {
+     "speed": 2.8027524412609637,
+     "headingRad": 1.827445507594871
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9000000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.784065846065204,
+    "minHeightMetres": 0.20548922690935942,
+    "driftMetres": 0.8365620081332866,
+    "finalTiltDeg": 0.22077845467794452,
+    "finalSpeed": 0.0002928454451327816
+   },
+   {
+    "seed": 8000016,
+    "push": {
+     "speed": 2.7755572652677074,
+     "headingRad": 4.1803606328456455
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.362712718259873,
+    "minHeightMetres": 0.20469830495953992,
+    "driftMetres": 0.7816764853174403,
+    "finalTiltDeg": 0.1922003434652052,
+    "finalSpeed": 0.000421666256771455
+   },
+   {
+    "seed": 8000017,
+    "push": {
+     "speed": 3.0826374870957807,
+     "headingRad": 5.579108089983104
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.798819479291451,
+    "minHeightMetres": 0.20496578934488321,
+    "driftMetres": 0.8602127580983117,
+    "finalTiltDeg": 0.1422505465842486,
+    "finalSpeed": 0.0004364265930776573
+   },
+   {
+    "seed": 8000018,
+    "push": {
+     "speed": 2.576780722127296,
+     "headingRad": 1.201099923204332
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6800000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.47994863622043,
+    "minHeightMetres": 0.22286729535117655,
+    "driftMetres": 0.5830672992771209,
+    "finalTiltDeg": 0.19664913553953678,
+    "finalSpeed": 0.00022628291726025233
+   },
+   {
+    "seed": 8000019,
+    "push": {
+     "speed": 3.373893835931085,
+     "headingRad": 3.222146631340588
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.51313002130592,
+    "minHeightMetres": 0.2142081760165586,
+    "driftMetres": 0.8631971711869124,
+    "finalTiltDeg": 0.23772615498720157,
+    "finalSpeed": 0.0002616599002161861
+   },
+   {
+    "seed": 8000020,
+    "push": {
+     "speed": 2.6637071209261194,
+     "headingRad": 0.9423863528713899
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5800000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.47130735728912,
+    "minHeightMetres": 0.23012112381601185,
+    "driftMetres": 0.6250953121772126,
+    "finalTiltDeg": 0.16894399720015302,
+    "finalSpeed": 0.00009756038918802884
+   },
+   {
+    "seed": 8000021,
+    "push": {
+     "speed": 3.9129058251855895,
+     "headingRad": 4.728669934666072
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.320000000000001,
+    "settledAtSeconds": null,
+    "steps": 66,
+    "limitViolationSteps": 1,
+    "peakTiltDeg": 52.27595590230129,
+    "minHeightMetres": 0.2047807402934079,
+    "driftMetres": 1.065104904064091,
+    "finalTiltDeg": 52.27595590230129,
+    "finalSpeed": 3.2844285036710046
+   },
+   {
+    "seed": 8000022,
+    "push": {
+     "speed": 2.8489587201038375,
+     "headingRad": 5.840296234523423
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.328789410072709,
+    "minHeightMetres": 0.22278253606160295,
+    "driftMetres": 0.7008660023755996,
+    "finalTiltDeg": 0.26363237410931417,
+    "finalSpeed": 0.0010289673040131456
+   },
+   {
+    "seed": 8000023,
+    "push": {
+     "speed": 2.7256023426307365,
+     "headingRad": 2.7850951723587527
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.142227913654569,
+    "minHeightMetres": 0.21671092531568656,
+    "driftMetres": 0.60092321573228,
+    "finalTiltDeg": 0.17009757748223175,
+    "finalSpeed": 0.00004094243187064456
+   },
+   {
+    "seed": 8000024,
+    "push": {
+     "speed": 2.9105454853270203,
+     "headingRad": 2.22033824161142
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9000000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.74522256431153,
+    "minHeightMetres": 0.2187644280847958,
+    "driftMetres": 0.9323906194496965,
+    "finalTiltDeg": 0.22949527192457328,
+    "finalSpeed": 0.0006686582644626717
+   },
+   {
+    "seed": 8000025,
+    "push": {
+     "speed": 3.9476119187893346,
+     "headingRad": 5.467331465672327
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.320000000000001,
+    "settledAtSeconds": null,
+    "steps": 66,
+    "limitViolationSteps": 1,
+    "peakTiltDeg": 48.419144799832964,
+    "minHeightMetres": 0.1928798651280119,
+    "driftMetres": 1.056023689405758,
+    "finalTiltDeg": 48.419144799832964,
+    "finalSpeed": 2.5346519131820764
+   },
+   {
+    "seed": 8000026,
+    "push": {
+     "speed": 3.0618252749554813,
+     "headingRad": 0.2798822904493898
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.82614449815173,
+    "minHeightMetres": 0.24720645643603684,
+    "driftMetres": 0.7877985393105356,
+    "finalTiltDeg": 0.21083782471887036,
+    "finalSpeed": 0.000554290047413402
+   },
+   {
+    "seed": 8000027,
+    "push": {
+     "speed": 2.904305464704521,
+     "headingRad": 5.732229946431614
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7200000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.588246809282655,
+    "minHeightMetres": 0.22631443862295364,
+    "driftMetres": 0.7541700576173712,
+    "finalTiltDeg": 0.26206714495327754,
+    "finalSpeed": 0.0009172639419474752
+   },
+   {
+    "seed": 8000028,
+    "push": {
+     "speed": 3.187524744309485,
+     "headingRad": 3.4224304709264275
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 9.753823118983155,
+    "minHeightMetres": 0.21339974025896885,
+    "driftMetres": 0.8124628775838433,
+    "finalTiltDeg": 0.16211768301953486,
+    "finalSpeed": 0.00040938496390593244
+   },
+   {
+    "seed": 8000029,
+    "push": {
+     "speed": 3.5338657785905525,
+     "headingRad": 2.9658040679296014
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.300000000000001,
+    "settledAtSeconds": null,
+    "steps": 65,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 49.472819166329614,
+    "minHeightMetres": 0.1554223510844594,
+    "driftMetres": 0.7778508364566558,
+    "finalTiltDeg": 49.472819166329614,
+    "finalSpeed": 1.5922043648704929
+   },
+   {
+    "seed": 8000030,
+    "push": {
+     "speed": 2.894516433123499,
+     "headingRad": 3.1395213195847034
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5800000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.452690887629242,
+    "minHeightMetres": 0.2000386545268924,
+    "driftMetres": 0.542144820779486,
+    "finalTiltDeg": 0.20120508650643046,
+    "finalSpeed": 0.0002331528407874391
+   },
+   {
+    "seed": 8000031,
+    "push": {
+     "speed": 2.8548165200045332,
+     "headingRad": 1.8684551770464983
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.74774611339242,
+    "minHeightMetres": 0.2124966687890442,
+    "driftMetres": 0.8786092220622402,
+    "finalTiltDeg": 0.1464251888390608,
+    "finalSpeed": 0.0005203848319528378
+   },
+   {
+    "seed": 8000032,
+    "push": {
+     "speed": 3.031675136531703,
+     "headingRad": 3.996221282154
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.121225580789002,
+    "minHeightMetres": 0.21801436890895495,
+    "driftMetres": 0.9808849550000208,
+    "finalTiltDeg": 0.1369086477041226,
+    "finalSpeed": 0.0004971087074429625
+   },
+   {
+    "seed": 8000033,
+    "push": {
+     "speed": 2.8086049403063953,
+     "headingRad": 4.424788840318742
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 29.244312380316668,
+    "minHeightMetres": 0.2257875726256492,
+    "driftMetres": 0.9305378645290012,
+    "finalTiltDeg": 0.185280952882687,
+    "finalSpeed": 0.00020433707776281435
+   },
+   {
+    "seed": 8000034,
+    "push": {
+     "speed": 3.9315173976356164,
+     "headingRad": 0.22295891767099993
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.400000000000001,
+    "settledAtSeconds": null,
+    "steps": 70,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 49.20892044308822,
+    "minHeightMetres": 0.22156967938181446,
+    "driftMetres": 1.0906232146732202,
+    "finalTiltDeg": 49.20892044308822,
+    "finalSpeed": 1.947857354014618
+   },
+   {
+    "seed": 8000035,
+    "push": {
+     "speed": 3.388328523025848,
+     "headingRad": 1.0299425294918743
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 9.755794861612218,
+    "minHeightMetres": 0.1780218698750298,
+    "driftMetres": 0.9052493476562068,
+    "finalTiltDeg": 0.15648196841234932,
+    "finalSpeed": 0.0002448947310338953
+   },
+   {
+    "seed": 8000036,
+    "push": {
+     "speed": 3.4608968753600493,
+     "headingRad": 0.009841556088885609
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.380000000000001,
+    "settledAtSeconds": null,
+    "steps": 69,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 46.833843925335046,
+    "minHeightMetres": 0.269022800787848,
+    "driftMetres": 0.9314926210528034,
+    "finalTiltDeg": 46.833843925335046,
+    "finalSpeed": 2.032346474876987
+   },
+   {
+    "seed": 8000037,
+    "push": {
+     "speed": 3.179449519258924,
+     "headingRad": 1.5196573394165194
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9800000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 26.405635252087635,
+    "minHeightMetres": 0.20739460685799407,
+    "driftMetres": 0.9447534534436642,
+    "finalTiltDeg": 0.1632502206516201,
+    "finalSpeed": 0.000140832785483614
+   },
+   {
+    "seed": 8000038,
+    "push": {
+     "speed": 3.887209299602546,
+     "headingRad": 3.336761192377107
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 17.76629871685114,
+    "minHeightMetres": 0.18344634389834497,
+    "driftMetres": 1.0246879016721262,
+    "finalTiltDeg": 0.18687481902682435,
+    "finalSpeed": 0.00026685341438949966
+   },
+   {
+    "seed": 8000039,
+    "push": {
+     "speed": 3.911112119210884,
+     "headingRad": 3.431169659725862
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9200000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 18.816810126658268,
+    "minHeightMetres": 0.18396194371580685,
+    "driftMetres": 1.0589283337748963,
+    "finalTiltDeg": 0.16664518522782473,
+    "finalSpeed": 0.0012018012047999732
+   },
+   {
+    "seed": 8000040,
+    "push": {
+     "speed": 2.855790883069858,
+     "headingRad": 4.122401263908143
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9800000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.87230330236933,
+    "minHeightMetres": 0.2293194733880539,
+    "driftMetres": 0.9417632258404621,
+    "finalTiltDeg": 0.19184951719087934,
+    "finalSpeed": 0.00016085426822864962
+   },
+   {
+    "seed": 8000041,
+    "push": {
+     "speed": 2.603355086524971,
+     "headingRad": 2.3937607664756824
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6200000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 5.019089477348104,
+    "minHeightMetres": 0.2170120872658793,
+    "driftMetres": 0.6105297776025939,
+    "finalTiltDeg": 0.1911608919427339,
+    "finalSpeed": 0.00012690118706571184
+   },
+   {
+    "seed": 8000042,
+    "push": {
+     "speed": 2.739897424937226,
+     "headingRad": 1.7449315663294427
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 25.136762190469348,
+    "minHeightMetres": 0.2236985416729588,
+    "driftMetres": 1.1431571506145928,
+    "finalTiltDeg": 0.2452143066364393,
+    "finalSpeed": 0.0010382464453488293
+   },
+   {
+    "seed": 8000043,
+    "push": {
+     "speed": 3.741540600778535,
+     "headingRad": 5.281368432525558
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9200000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.20643366302584,
+    "minHeightMetres": 0.1912616708170527,
+    "driftMetres": 1.2458093993347081,
+    "finalTiltDeg": 0.14588938958615744,
+    "finalSpeed": 0.0008877900085823088
+   },
+   {
+    "seed": 8000044,
+    "push": {
+     "speed": 2.9154411702184007,
+     "headingRad": 3.212139685048251
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.816541470281194,
+    "minHeightMetres": 0.206169508626282,
+    "driftMetres": 0.5786818056782329,
+    "finalTiltDeg": 0.16894776306686538,
+    "finalSpeed": 0.0002680983394533829
+   },
+   {
+    "seed": 8000045,
+    "push": {
+     "speed": 2.976671290700324,
+     "headingRad": 2.4541340511853234
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5400000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.352712961138866,
+    "minHeightMetres": 0.18893167425379825,
+    "driftMetres": 0.815951725717879,
+    "finalTiltDeg": 0.20619352334334884,
+    "finalSpeed": 0.0005848019362183327
+   },
+   {
+    "seed": 8000046,
+    "push": {
+     "speed": 2.71854869206436,
+     "headingRad": 3.9081833344258157
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7400000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.69974528999559,
+    "minHeightMetres": 0.2162617168965412,
+    "driftMetres": 0.7485757749243256,
+    "finalTiltDeg": 0.1374760512607509,
+    "finalSpeed": 0.00020356971458293578
+   },
+   {
+    "seed": 8000047,
+    "push": {
+     "speed": 2.9377218757290393,
+     "headingRad": 3.365008747789745
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.760473225091589,
+    "minHeightMetres": 0.21175367656823563,
+    "driftMetres": 0.6919834636410302,
+    "finalTiltDeg": 0.14741848252165116,
+    "finalSpeed": 0.00020325865998869547
+   },
+   {
+    "seed": 8000048,
+    "push": {
+     "speed": 3.427123026456684,
+     "headingRad": 5.446290531450103
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7400000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 15.745590308016862,
+    "minHeightMetres": 0.1960867178417814,
+    "driftMetres": 1.0434830812160198,
+    "finalTiltDeg": 0.3042462040784868,
+    "finalSpeed": 0.0010238387511803696
+   },
+   {
+    "seed": 8000049,
+    "push": {
+     "speed": 2.9548873072490096,
+     "headingRad": 4.952074495219886
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.15006100528621,
+    "minHeightMetres": 0.2153809713457447,
+    "driftMetres": 0.8494595355822675,
+    "finalTiltDeg": 0.17960022781922005,
+    "finalSpeed": 0.00020313581097038003
+   },
+   {
+    "seed": 8000050,
+    "push": {
+     "speed": 3.249214854207821,
+     "headingRad": 3.2161462241424004
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.280000000000001,
+    "settledAtSeconds": null,
+    "steps": 64,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 48.97825228255804,
+    "minHeightMetres": 0.14621139501989683,
+    "driftMetres": 0.7132560087856703,
+    "finalTiltDeg": 48.97825228255804,
+    "finalSpeed": 1.837952020751254
+   },
+   {
+    "seed": 8000051,
+    "push": {
+     "speed": 3.673437253688462,
+     "headingRad": 5.293518956106494
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.191973161025642,
+    "minHeightMetres": 0.19597166874712993,
+    "driftMetres": 1.3021710917570388,
+    "finalTiltDeg": 0.22977047546361432,
+    "finalSpeed": 0.00047420630930008074
+   },
+   {
+    "seed": 8000052,
+    "push": {
+     "speed": 3.6986260475823656,
+     "headingRad": 3.764406342657001
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9000000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.967998979148604,
+    "minHeightMetres": 0.2035419119049318,
+    "driftMetres": 1.1775238451009398,
+    "finalTiltDeg": 0.16960910420114392,
+    "finalSpeed": 0.000152122264018691
+   },
+   {
+    "seed": 8000053,
+    "push": {
+     "speed": 3.357704866095446,
+     "headingRad": 4.90664385953727
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9600000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 17.758891476599594,
+    "minHeightMetres": 0.18823491421808441,
+    "driftMetres": 0.9717856846401778,
+    "finalTiltDeg": 0.2084094067080743,
+    "finalSpeed": 0.0002548369965154441
+   },
+   {
+    "seed": 8000054,
+    "push": {
+     "speed": 3.247434730757959,
+     "headingRad": 2.2106604401835734
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9200000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.158424072453695,
+    "minHeightMetres": 0.19639266222832272,
+    "driftMetres": 0.9880420236920817,
+    "finalTiltDeg": 0.13688052702091552,
+    "finalSpeed": 0.0004430206842496697
+   },
+   {
+    "seed": 8000055,
+    "push": {
+     "speed": 3.6408207517815754,
+     "headingRad": 1.985401121868796
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.99843232266376,
+    "minHeightMetres": 0.20211567741007605,
+    "driftMetres": 1.2625156587795971,
+    "finalTiltDeg": 0.17381771379134495,
+    "finalSpeed": 0.00034022066957849233
+   },
+   {
+    "seed": 8000056,
+    "push": {
+     "speed": 2.7226083488203585,
+     "headingRad": 2.3245959424431404
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.9285327886208,
+    "minHeightMetres": 0.19262167228287067,
+    "driftMetres": 0.7267501182304323,
+    "finalTiltDeg": 0.17322659186003633,
+    "finalSpeed": 0.0002942616529513591
+   },
+   {
+    "seed": 8000057,
+    "push": {
+     "speed": 3.2602291726507246,
+     "headingRad": 5.044841262733825
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.574116358354157,
+    "minHeightMetres": 0.1998289050641958,
+    "driftMetres": 0.9070918080598762,
+    "finalTiltDeg": 0.1424583891351561,
+    "finalSpeed": 0.0001672394131892878
+   },
+   {
+    "seed": 8000058,
+    "push": {
+     "speed": 3.7703545765252784,
+     "headingRad": 5.919276368431591
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 18.808128574245586,
+    "minHeightMetres": 0.2382336120639324,
+    "driftMetres": 1.3406593226320724,
+    "finalTiltDeg": 0.22391104642548734,
+    "finalSpeed": 0.0003861674188291917
+   },
+   {
+    "seed": 8000059,
+    "push": {
+     "speed": 2.772409389843233,
+     "headingRad": 2.361373893135267
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.948425133062551,
+    "minHeightMetres": 0.2215000906674374,
+    "driftMetres": 0.7764180112558916,
+    "finalTiltDeg": 0.21786156559019798,
+    "finalSpeed": 0.0006959689014904572
+   },
+   {
+    "seed": 8000060,
+    "push": {
+     "speed": 3.312534714816138,
+     "headingRad": 4.178274387316574
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0200000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 15.926232770564996,
+    "minHeightMetres": 0.20983358237241856,
+    "driftMetres": 1.0933308318765098,
+    "finalTiltDeg": 0.1819221127972126,
+    "finalSpeed": 0.00033571736039874673
+   },
+   {
+    "seed": 8000061,
+    "push": {
+     "speed": 3.539598142262548,
+     "headingRad": 1.8994452620565017
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.345991508853652,
+    "minHeightMetres": 0.1936342239559041,
+    "driftMetres": 1.1679203231671493,
+    "finalTiltDeg": 0.14660096694325087,
+    "finalSpeed": 0.0003049130555422587
+   },
+   {
+    "seed": 8000062,
+    "push": {
+     "speed": 2.7253288585925475,
+     "headingRad": 6.256370852649924
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7600000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 14.352286226936126,
+    "minHeightMetres": 0.25719409915037744,
+    "driftMetres": 0.5772316575967142,
+    "finalTiltDeg": 0.2932334558526582,
+    "finalSpeed": 0.0011746645509448867
+   },
+   {
+    "seed": 8000063,
+    "push": {
+     "speed": 2.5561019114684314,
+     "headingRad": 4.3739204825446025
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8600000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 22.45848010579906,
+    "minHeightMetres": 0.2229951491517603,
+    "driftMetres": 0.6824968531285632,
+    "finalTiltDeg": 0.22728060449369442,
+    "finalSpeed": 0.0002131435304302199
+   },
+   {
+    "seed": 8000064,
+    "push": {
+     "speed": 2.9872276925016195,
+     "headingRad": 3.3423475162242045
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.024476713575531,
+    "minHeightMetres": 0.20503089975588154,
+    "driftMetres": 0.7096285561705431,
+    "finalTiltDeg": 0.14406392412465724,
+    "finalSpeed": 0.0007753988001220096
+   },
+   {
+    "seed": 8000065,
+    "push": {
+     "speed": 2.5134732167935,
+     "headingRad": 1.8860437665047054
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7200000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.237716879184395,
+    "minHeightMetres": 0.22051112988699675,
+    "driftMetres": 0.6651609572708306,
+    "finalTiltDeg": 0.1455142594188901,
+    "finalSpeed": 0.00011078555001973455
+   },
+   {
+    "seed": 8000066,
+    "push": {
+     "speed": 3.504630138282664,
+     "headingRad": 6.177344034100011
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.460000000000001,
+    "settledAtSeconds": null,
+    "steps": 73,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 47.34114290951492,
+    "minHeightMetres": 0.2548829362160151,
+    "driftMetres": 0.8921524610498383,
+    "finalTiltDeg": 47.34114290951492,
+    "finalSpeed": 1.179299230562934
+   },
+   {
+    "seed": 8000067,
+    "push": {
+     "speed": 3.1833870492409915,
+     "headingRad": 0.03272027237068033
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.5400000000000011,
+    "settledAtSeconds": null,
+    "steps": 77,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 45.79835926257971,
+    "minHeightMetres": 0.2511262132501621,
+    "driftMetres": 1.0578344291476558,
+    "finalTiltDeg": 45.79835926257971,
+    "finalSpeed": 1.4124934256521922
+   },
+   {
+    "seed": 8000068,
+    "push": {
+     "speed": 2.646646892768331,
+     "headingRad": 0.4004805229012699
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.098851202401262,
+    "minHeightMetres": 0.2499376387797262,
+    "driftMetres": 0.5681982143699995,
+    "finalTiltDeg": 0.14694594010623313,
+    "finalSpeed": 0.0006528756919616975
+   },
+   {
+    "seed": 8000069,
+    "push": {
+     "speed": 3.5009264930849895,
+     "headingRad": 0.2434455829542691
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.886972558257051,
+    "minHeightMetres": 0.23823284735666694,
+    "driftMetres": 0.9707229738132805,
+    "finalTiltDeg": 0.17474231463219164,
+    "finalSpeed": 0.00020159937880160654
+   },
+   {
+    "seed": 8000070,
+    "push": {
+     "speed": 2.6678910257760435,
+     "headingRad": 3.4167382610687533
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.514612974195562,
+    "minHeightMetres": 0.22539656779812373,
+    "driftMetres": 0.5677118564843475,
+    "finalTiltDeg": 0.1748131942482562,
+    "finalSpeed": 0.00005468347569993205
+   },
+   {
+    "seed": 8000071,
+    "push": {
+     "speed": 2.86548875446897,
+     "headingRad": 3.675043589482495
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5200000000000011,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.227361481113968,
+    "minHeightMetres": 0.21992061822057868,
+    "driftMetres": 0.6160026115728996,
+    "finalTiltDeg": 0.15572819085945389,
+    "finalSpeed": 0.00015207196572853958
+   },
+   {
+    "seed": 8000072,
+    "push": {
+     "speed": 3.666832962539047,
+     "headingRad": 3.4975142805256194
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1800000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.542635458696928,
+    "minHeightMetres": 0.1930245594552076,
+    "driftMetres": 1.0529394148431475,
+    "finalTiltDeg": 0.22572012918476209,
+    "finalSpeed": 0.00022401203920562228
+   },
+   {
+    "seed": 8000073,
+    "push": {
+     "speed": 3.314489286276512,
+     "headingRad": 3.55944609817727
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.9377375836455,
+    "minHeightMetres": 0.20828060278646776,
+    "driftMetres": 0.7092027281737003,
+    "finalTiltDeg": 0.24593770259854422,
+    "finalSpeed": 0.00025673188252389544
+   },
+   {
+    "seed": 8000074,
+    "push": {
+     "speed": 3.1610537336673588,
+     "headingRad": 5.4542116067203965
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.942459426371181,
+    "minHeightMetres": 0.20690352830104008,
+    "driftMetres": 0.9310374387831625,
+    "finalTiltDeg": 0.1979046075953023,
+    "finalSpeed": 0.0004097682979630346
+   },
+   {
+    "seed": 8000075,
+    "push": {
+     "speed": 3.4511109293671325,
+     "headingRad": 2.3740393273071523
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.3000000000000016,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 39.244091358143045,
+    "minHeightMetres": 0.20148449600650212,
+    "driftMetres": 1.9398332483978198,
+    "finalTiltDeg": 0.16880453072761312,
+    "finalSpeed": 0.0007388535701652375
+   },
+   {
+    "seed": 8000076,
+    "push": {
+     "speed": 3.4807177898474038,
+     "headingRad": 2.4460935154875947
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8000000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 8.934030609676052,
+    "minHeightMetres": 0.1865798882989566,
+    "driftMetres": 1.1388563017134348,
+    "finalTiltDeg": 0.1946620226807603,
+    "finalSpeed": 0.0006561341893700535
+   },
+   {
+    "seed": 8000077,
+    "push": {
+     "speed": 2.7895704362308607,
+     "headingRad": 1.9732834832233646
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.9400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.889723171321032,
+    "minHeightMetres": 0.21149595809662156,
+    "driftMetres": 0.86266084750709,
+    "finalTiltDeg": 0.1745151283835861,
+    "finalSpeed": 0.0004237843932325069
+   },
+   {
+    "seed": 8000078,
+    "push": {
+     "speed": 2.9841256234794855,
+     "headingRad": 4.028821086146689
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8200000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.528820709738257,
+    "minHeightMetres": 0.21500653542011094,
+    "driftMetres": 1.0310814423036538,
+    "finalTiltDeg": 0.21359827758640196,
+    "finalSpeed": 0.0003119377646485433
+   },
+   {
+    "seed": 8000079,
+    "push": {
+     "speed": 3.9060818433063105,
+     "headingRad": 1.7713301834692368
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.2000000000000008,
+    "settledAtSeconds": null,
+    "steps": 60,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 48.59803200376483,
+    "minHeightMetres": 0.24223632871151848,
+    "driftMetres": 0.714516053390249,
+    "finalTiltDeg": 48.59803200376483,
+    "finalSpeed": 3.433169414044229
+   },
+   {
+    "seed": 8000080,
+    "push": {
+     "speed": 2.7459304401418194,
+     "headingRad": 1.4271863622348644
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.924866701088298,
+    "minHeightMetres": 0.2013680964660914,
+    "driftMetres": 0.6717257825668697,
+    "finalTiltDeg": 0.15274233785910254,
+    "finalSpeed": 0.00044213063238328164
+   },
+   {
+    "seed": 8000081,
+    "push": {
+     "speed": 3.685102542163804,
+     "headingRad": 6.1523513338994436
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.0400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.984136657440295,
+    "minHeightMetres": 0.20735086584609605,
+    "driftMetres": 1.0003128966800763,
+    "finalTiltDeg": 0.17262439704227908,
+    "finalSpeed": 0.00024063129429680353
+   },
+   {
+    "seed": 8000082,
+    "push": {
+     "speed": 3.132422037422657,
+     "headingRad": 3.312833499464083
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 6.93216691378652,
+    "minHeightMetres": 0.2099220493424902,
+    "driftMetres": 0.7082732395206776,
+    "finalTiltDeg": 0.15244143964989643,
+    "finalSpeed": 0.0002972582835257585
+   },
+   {
+    "seed": 8000083,
+    "push": {
+     "speed": 3.6066428693011403,
+     "headingRad": 1.519335908519061
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7000000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 16.64903313252055,
+    "minHeightMetres": 0.17987124652685876,
+    "driftMetres": 1.0635905699576484,
+    "finalTiltDeg": 0.14874732229416235,
+    "finalSpeed": 0.0002659049327524001
+   },
+   {
+    "seed": 8000084,
+    "push": {
+     "speed": 3.3297420516610146,
+     "headingRad": 6.053360917888422
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1600000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 19.919340804761056,
+    "minHeightMetres": 0.24731234009527023,
+    "driftMetres": 0.8075660659881543,
+    "finalTiltDeg": 0.21205631135276073,
+    "finalSpeed": 0.0002412050750355772
+   },
+   {
+    "seed": 8000085,
+    "push": {
+     "speed": 2.7969558645272627,
+     "headingRad": 5.121581597379648
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6800000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.632347137327248,
+    "minHeightMetres": 0.2054651086902946,
+    "driftMetres": 0.6884029181394118,
+    "finalTiltDeg": 0.15942497960451696,
+    "finalSpeed": 0.00039086390348504413
+   },
+   {
+    "seed": 8000086,
+    "push": {
+     "speed": 2.931495846598409,
+     "headingRad": 3.6739210075910247
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.5800000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.333322555614497,
+    "minHeightMetres": 0.21571561119192637,
+    "driftMetres": 0.750801952747942,
+    "finalTiltDeg": 0.14013153262674463,
+    "finalSpeed": 0.000594813237794667
+   },
+   {
+    "seed": 8000087,
+    "push": {
+     "speed": 2.7016461124876514,
+     "headingRad": 4.648772924166313
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 21.473222008211128,
+    "minHeightMetres": 0.21611025953172358,
+    "driftMetres": 0.821272084906907,
+    "finalTiltDeg": 0.14298255074030658,
+    "finalSpeed": 0.0001613743614296679
+   },
+   {
+    "seed": 8000088,
+    "push": {
+     "speed": 2.5120779620483518,
+     "headingRad": 5.628257394666068
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6000000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 4.460817868133468,
+    "minHeightMetres": 0.2171117306125287,
+    "driftMetres": 0.5462337162931494,
+    "finalTiltDeg": 0.14985883085138707,
+    "finalSpeed": 0.00014306656768411704
+   },
+   {
+    "seed": 8000089,
+    "push": {
+     "speed": 3.104158124770038,
+     "headingRad": 6.198201992380553
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1600000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 27.385060609654595,
+    "minHeightMetres": 0.26560272893262044,
+    "driftMetres": 1.1712565991939208,
+    "finalTiltDeg": 0.210737199234131,
+    "finalSpeed": 0.0001972843243569396
+   },
+   {
+    "seed": 8000090,
+    "push": {
+     "speed": 3.1615008743247017,
+     "headingRad": 0.03801466945214141
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.360000000000001,
+    "settledAtSeconds": null,
+    "steps": 68,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 45.711021905377514,
+    "minHeightMetres": 0.2593952103941245,
+    "driftMetres": 0.7681696744521048,
+    "finalTiltDeg": 45.711021905377514,
+    "finalSpeed": 1.4905441538179713
+   },
+   {
+    "seed": 8000091,
+    "push": {
+     "speed": 3.08717670571059,
+     "headingRad": 2.617282947105988
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6800000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.019290494825015,
+    "minHeightMetres": 0.1856416406044819,
+    "driftMetres": 0.7854272299707011,
+    "finalTiltDeg": 0.18610790177088268,
+    "finalSpeed": 0.00022194485644164621
+   },
+   {
+    "seed": 8000092,
+    "push": {
+     "speed": 3.978216811083257,
+     "headingRad": 2.3727523470706884
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.3200000000000016,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 13.461415268624497,
+    "minHeightMetres": 0.1812499066123915,
+    "driftMetres": 1.6715269557541976,
+    "finalTiltDeg": 0.18050897376942765,
+    "finalSpeed": 0.0004787810838634195
+   },
+   {
+    "seed": 8000093,
+    "push": {
+     "speed": 2.814063841244206,
+     "headingRad": 0.31446466589270883
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.8400000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 12.82486974261191,
+    "minHeightMetres": 0.2567112122398627,
+    "driftMetres": 0.6641306213317325,
+    "finalTiltDeg": 0.15497992347792378,
+    "finalSpeed": 0.0004190351408672825
+   },
+   {
+    "seed": 8000094,
+    "push": {
+     "speed": 2.6073992119636387,
+     "headingRad": 1.9547869585288675
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6400000000000012,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 11.346763436878852,
+    "minHeightMetres": 0.22405866613482314,
+    "driftMetres": 0.7184389125373035,
+    "finalTiltDeg": 0.1512678915640265,
+    "finalSpeed": 0.00041342196051534215
+   },
+   {
+    "seed": 8000095,
+    "push": {
+     "speed": 3.3344530388712883,
+     "headingRad": 0.7411051206087137
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7800000000000014,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 7.698933570435685,
+    "minHeightMetres": 0.20658409762687413,
+    "driftMetres": 0.8075941770536529,
+    "finalTiltDeg": 0.16961599169371636,
+    "finalSpeed": 0.00021947123757452193
+   },
+   {
+    "seed": 8000096,
+    "push": {
+     "speed": 2.725218268460594,
+     "headingRad": 2.1414769566309304
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.7400000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 10.36572009931532,
+    "minHeightMetres": 0.20742822271580352,
+    "driftMetres": 0.7527937340098672,
+    "finalTiltDeg": 0.20227258159300956,
+    "finalSpeed": 0.0004531941936099651
+   },
+   {
+    "seed": 8000097,
+    "push": {
+     "speed": 3.7995941751869395,
+     "headingRad": 5.380731364533367
+    },
+    "success": false,
+    "fallen": true,
+    "fellAtSeconds": 1.360000000000001,
+    "settledAtSeconds": null,
+    "steps": 68,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 53.80323756927637,
+    "minHeightMetres": 0.17714026529370044,
+    "driftMetres": 1.0891535953008473,
+    "finalTiltDeg": 53.80323756927637,
+    "finalSpeed": 2.3942678548958076
+   },
+   {
+    "seed": 8000098,
+    "push": {
+     "speed": 3.7138315743068233,
+     "headingRad": 0.35227540602751845
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 2.1400000000000015,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 15.979264474694824,
+    "minHeightMetres": 0.20935017809656117,
+    "driftMetres": 1.3495450406704732,
+    "finalTiltDeg": 0.247794019691717,
+    "finalSpeed": 0.0008339716407608045
+   },
+   {
+    "seed": 8000099,
+    "push": {
+     "speed": 2.6564652449451387,
+     "headingRad": 1.01438790525934
+    },
+    "success": true,
+    "fallen": false,
+    "fellAtSeconds": null,
+    "settledAtSeconds": 1.6800000000000013,
+    "steps": 200,
+    "limitViolationSteps": 0,
+    "peakTiltDeg": 9.130865406237788,
+    "minHeightMetres": 0.221371528529355,
+    "driftMetres": 0.603197606849514,
+    "finalTiltDeg": 0.1872283034522735,
+    "finalSpeed": 0.0002027850930910362
+   }
+  ]
+ }
+}

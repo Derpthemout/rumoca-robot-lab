@@ -89,8 +89,36 @@ validation notes before that run.
 | --- | --- | --- |
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
-| E4 | **Go1 push testing.** New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
+| E4 | **Go1 push testing.** Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**E4 thresholds (declared 2026-12-13, after a development probe and before any seeded run).**
+
+- *Episode* (`src/robotics/go1-push.ts`, `GO1_PUSH`):
+  - Go1 under Playground's joystick policy with a zero command, through `RobotEpisode`; 4 s long, 20 ms control steps.
+  - At 1.0 s a horizontal velocity is added to the trunk (`MujocoArticulatedRobot.pushRoot`), as the Push Lab does for Microduck.
+  - The push lands after that step's observation is taken, so the policy first sees it one step (20 ms) later.
+- *Pushes:* `go1PushForSeed(seed, range)` gives a speed uniform in the range and a heading uniform over 360°.
+  - *Contract range: 0.5–2.5 m/s.* The development probe recovered every push in it (seed 8,000,000; 0–2 m/s at 4 headings, 2.5 m/s at 8).
+  - *Stress range: 2.5–4.0 m/s.* The probe began to fall at 3.0 m/s (one of 8 headings) and fell on half the headings at 3.5–4 m/s, with diagonal pushes recovered best.
+- *Definitions:*
+  - **Fall:** trunk tilt at least 45° or root height below 0.15 m. A fall ends the episode.
+  - **Settle time:** the first time after the push from which tilt stays below 5° and horizontal root speed below 0.05 m/s until the end.
+  - **Success:** no fall, and settled by 3.5 s, so the final 0.5 s is quiet.
+  - **Limit violation:** a step where any measured joint exceeds its limit by more than 0.001 rad.
+- *Seeds:*
+  - Development: 8,000,000–8,000,099, run first, on both ranges.
+  - Held out: 9,000,000–9,000,099, run once the development record is committed. Neither set has been run as of this declaration.
+- *Bar on held-out seeds:*
+  - Contract range: at least 95/100 successes and 0 limit-violation steps.
+  - Stress range: recorded with no bar.
+  - Each record reproduces exactly when rerun.
+- *Browser:*
+  - The Go1 lab gets a seeded push test that plays back the episode.
+  - The Edge check runs held-out contract seeds 9,000,000–9,000,002 in the lab. Success, fall and settle time must equal the Node record exactly.
+  - Differences in continuous values (peak tilt, drift) are measured and reported. Exact equality is not required, because Edge and Node compute `Math.cos` and `sin` differently (B4).
+- *Unchanged:* existing Microduck and Go1 tests and the Edge checks.
+- *Claims:* this is the simulated Go1 model with Playground's policy only. Nothing is claimed about hardware, or about the push range the policy was trained on.
 
 **C4 thresholds (declared 2026-12-11, after development probes and before the committed fixture run).**
 
