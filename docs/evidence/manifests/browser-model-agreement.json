@@ -56,7 +56,7 @@
       "ignore": [
         "date"
       ],
-      "contentSha256": "5de942642f9ff994a25385c0c910e1913157139ff636e377f5cecc743d5c8fb1"
+      "contentSha256": "34d22b0061537473119dec6fa5bc20da5efacb510c7eac417345e00b7bff16cc"
     }
   ],
   "notes": "Needs Microsoft Edge. date is the day of the run and is left out of the comparison."

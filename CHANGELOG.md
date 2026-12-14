@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- The lab's route preview can start from a chosen pose (position and heading). When the circle planner refuses, it falls back to the body planner and draws the robot's outline along the route (roadmap C5). In Edge, plans and a run match Node exactly.
 - Tested the body-shaped obstacle watch on seeded test-block insertions along the body-planned routes (roadmap C4b). All 60 held-out insertions stopped the robot with no contact.
 - Re-planned the roadmap. The next objectives, in order: C4b (body-watch stops), C5 (body planning in the lab), B5 (combined sensor realism), E5 (Go1 on terrain), E6 (Go1 route following) and B6 (depth camera noise).
 - The browser now reproduces loop closure and relocalization exactly. The mapping code uses its own sin, cos and atan2, ported from fdlibm, so every JavaScript engine computes the same bits. Node's results are unchanged, and in Edge every one of the previously differing numbers now matches Node (roadmap B4a, which also closes B4).

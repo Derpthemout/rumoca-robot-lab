@@ -1,0 +1,180 @@
+{
+ "format": "microduck-lab-route-reference",
+ "version": 1,
+ "trace": "docs/evidence/body-planner/reference-walk-trace.json",
+ "routes": [
+  {
+   "id": "away-west",
+   "plan": {
+    "planner": "body",
+    "route": {
+     "startAt": "chosen",
+     "startTimeSeconds": 0,
+     "requestedStart": [
+      0.225,
+      0.025
+     ],
+     "requestedGoal": [
+      -0.125,
+      0.025
+     ],
+     "footprintRadiusMetres": 0.1,
+     "distanceMetres": 0.35,
+     "points": [
+      [
+       0.225,
+       0.025
+      ],
+      [
+       -0.125,
+       0.025000000000000355
+      ]
+     ],
+     "bodyPlanned": {
+      "initialYaw": 3.141592653589793
+     }
+    },
+    "initial": {
+     "x": 0.225,
+     "y": 0.025,
+     "yaw": 3.141592653589793,
+     "roll": 0
+    },
+    "circleRefusal": "Start or goal lacks observed clearance. Capture more scans or choose a free location."
+   },
+   "execution": {
+    "phase": "passed",
+    "elapsedSeconds": 6.459999999999511,
+    "trueGoalErrorMetres": 0.012404741098438294,
+    "holdSeconds": 2,
+    "sceneContactSubsteps": 0,
+    "finalRoot": [
+     -0.11261835095125834,
+     0.0257565504299645,
+     0.11557291147383751
+    ]
+   }
+  },
+  {
+   "id": "away-then-south",
+   "plan": {
+    "planner": "body",
+    "route": {
+     "startAt": "chosen",
+     "startTimeSeconds": 0,
+     "requestedStart": [
+      0.225,
+      -0.075
+     ],
+     "requestedGoal": [
+      -0.075,
+      -0.325
+     ],
+     "footprintRadiusMetres": 0.1,
+     "distanceMetres": 0.40355339059327355,
+     "points": [
+      [
+       0.225,
+       -0.075
+      ],
+      [
+       0.17500000000000027,
+       -0.07499999999999973
+      ],
+      [
+       -0.07499999999999973,
+       -0.32499999999999973
+      ]
+     ],
+     "bodyPlanned": {
+      "initialYaw": 3.141592653589793
+     }
+    },
+    "initial": {
+     "x": 0.225,
+     "y": -0.075,
+     "yaw": 3.141592653589793,
+     "roll": 0
+    },
+    "circleRefusal": "Start or goal lacks observed clearance. Capture more scans or choose a free location."
+   },
+   "execution": {
+    "phase": "passed",
+    "elapsedSeconds": 8.359999999999461,
+    "trueGoalErrorMetres": 0.019601733048231543,
+    "holdSeconds": 2,
+    "sceneContactSubsteps": 0,
+    "finalRoot": [
+     -0.06984797124895042,
+     -0.3060874502448109,
+     0.11557043321666827
+    ]
+   }
+  },
+  {
+   "id": "open-floor",
+   "plan": {
+    "planner": "circle",
+    "route": {
+     "startAt": "chosen",
+     "startTimeSeconds": 0,
+     "requestedStart": [
+      0.025,
+      0.025
+     ],
+     "requestedGoal": [
+      -0.225,
+      0.025
+     ],
+     "footprintRadiusMetres": 0.1,
+     "distanceMetres": 0.25,
+     "points": [
+      [
+       0.025000000000000355,
+       0.025000000000000355
+      ],
+      [
+       -0.02499999999999991,
+       0.025000000000000355
+      ],
+      [
+       -0.07499999999999973,
+       0.025000000000000355
+      ],
+      [
+       -0.125,
+       0.025000000000000355
+      ],
+      [
+       -0.17499999999999982,
+       0.025000000000000355
+      ],
+      [
+       -0.22499999999999964,
+       0.025000000000000355
+      ]
+     ]
+    },
+    "initial": {
+     "x": 0.025,
+     "y": 0.025,
+     "yaw": 0,
+     "roll": 0
+    },
+    "circleRefusal": null
+   },
+   "execution": {
+    "phase": "passed",
+    "elapsedSeconds": 9.659999999999895,
+    "trueGoalErrorMetres": 0.02296092832245974,
+    "holdSeconds": 2,
+    "sceneContactSubsteps": 0,
+    "finalRoot": [
+     -0.20957315635750226,
+     0.0420063730600938,
+     0.11555954245072085
+    ]
+   }
+  }
+ ]
+}

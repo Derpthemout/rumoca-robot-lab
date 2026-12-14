@@ -203,10 +203,22 @@ async function execute(data:any){
     try {return await runDetourScenarios(candidate,runtime.profile,infer,setup,await getBodyOutline());}
     finally {candidate.free();}
   }
+  if(data.type==='planLabRoute'){
+    if(!lastLidarReplay)throw Error('Replay a trace first');
+    const {planLabRoute}=await import('./body-planner');
+    const outline=await getBodyOutline();
+    return {...planLabRoute(lastLidarReplay,data.start,data.goal,data.radius,outline),outline:outline.hull};
+  }
   if(data.type==='startReplayRoute'){
     if(!coupled||!lastLidarReplay)throw Error('Open the coupled simulation and replay a trace first');
     if(!Array.isArray(data.goal)||data.goal.length!==2)throw Error('Invalid replay goal');
-    const {route,initial,lidarConfig}=prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
+    // Roadmap C5: chosen-pose starts and body-planned routes run without the configured LiDAR, as in the C4 tests.
+    const {planLabRoute,labRouteTrialOptions}=await import('./body-planner');
+    const lab=data.start?planLabRoute(lastLidarReplay,data.start,data.goal,data.radius,await getBodyOutline()):undefined;
+    const labPath=lab&&!(lab.planner==='circle'&&lab.route.startAt==='first');
+    if(lab?.route.startAt==='last')throw Error('Run routes from the first estimated position or a chosen pose.');
+    const {route,initial,lidarConfig}=labPath?{...labRouteTrialOptions(lab!,await getBodyOutline()),route:lab!.route,lidarConfig:undefined}:
+      prepareReplayNavigation(lastLidarReplay,data.goal,data.radius);
     const injectObstacle=data.injectObstacle===true;
     if(injectObstacle&&route.distanceMetres<.199999)throw Error('Preview a route of at least 0.20 m for the test block.');
     const infer=await getReferencePolicy();
@@ -216,7 +228,8 @@ async function execute(data:any){
       const obstacle=injectObstacle?{position:route.points.at(-1)!,appearAtSeconds:.8}:undefined;
       const push=data.push?{atSeconds:Number(data.push.atSeconds),speed:Number(data.push.speed),headingRad:Number(data.push.headingDeg)*Math.PI/180}:undefined;
       if(push&&!([push.atSeconds,push.speed,push.headingRad].every(Number.isFinite)&&push.atSeconds>0&&push.speed>=0&&push.speed<=.8))throw Error('Route push needs a time after 0 s and a speed of 0 to 0.8 m/s');
-      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true,bodyOutline:await getBodyOutline(),push});
+      trial=new NavigationTrial(candidate,runtime.profile,infer,{initial,replayRoute:route,obstacle,lidarConfig,resumeAfterObstacle:data.resumeAfterObstacle===true,bodyOutline:await getBodyOutline(),push,
+        ...(labPath?{auditSceneContacts:true}:{})});
     } catch(error) {candidate.free();throw error;}
     coupled.free();
     coupled=candidate;

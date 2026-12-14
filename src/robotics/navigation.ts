@@ -96,7 +96,7 @@ export interface NavigationStatus {
   detail?: string;
   replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
     brakingHoldSeconds:number; insertionClearanceMetres?:number; insertionBodyClearanceMetres?:number;
-    detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number;
+    detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number; sceneContactSubsteps?:number;
     lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null};
     recovery?:RouteRecovery;
     mission?:{goals:Point2[];legs:MissionLeg[];blockedLeg?:{index:number;goal:Point2;reason:string}}};
@@ -131,6 +131,8 @@ interface NavigationOptions {
   missionGoals?:Point2[];
   /** The robot's own body blocks LiDAR rays; blocked rays report no return (roadmap B3b). */
   selfOcclusion?:SelfOcclusion;
+  /** Count non-sole scene contacts for the whole trial and report them as replay.sceneContactSubsteps (roadmap C5). */
+  auditSceneContacts?:boolean;
 }
 
 export class NavigationTrial {
@@ -181,7 +183,7 @@ export class NavigationTrial {
       throw Error('Invalid push schedule');
     }
     this.gait = new ReferenceGait(sim, profile, infer, options.initial);
-    if(push)sim.auditProhibitedContacts(true);
+    if(push||options.auditSceneContacts)sim.auditProhibitedContacts(true);
     const goals=options.missionGoals;
     if(goals&&(!options.replayRoute||goals.length<1||goals.length>2||!goals.every(g=>g.length===2&&g.every(Number.isFinite)))){
       throw Error('A mission needs a replay route and one or two further goals.');
@@ -513,6 +515,7 @@ export class NavigationTrial {
         brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres,
         ...(this.insertionBodyClearanceMetres===undefined?{}:{insertionBodyClearanceMetres:this.insertionBodyClearanceMetres}),
         contactSubsteps:this.sim.obstacleSubstepEvidence().contactSubsteps,detour:this.detour,
+        ...(this.options.auditSceneContacts?{sceneContactSubsteps:this.sim.sceneContactEvidence().sceneContactSubsteps}:{}),
         liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined,
         lidar:this.lidar?{config:this.lidar.config,scansUsed:this.lidarScansUsed,
           lastCaptureSeconds:this.lidarTiming?.lastCaptureSeconds??null,lastDeliverySeconds:this.lidarTiming?.lastDeliverySeconds??null}:undefined,

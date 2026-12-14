@@ -1528,3 +1528,38 @@ The criteria were declared in the roadmap before implementation and before any s
 - `npm run test:robot`: 113 passed, 1 expected failure, 14 deferred, in 200 s. That is up from 142–154 s on earlier runs, within the 240 s budget; the new fast test takes under a second, so the rise is probably machine load.
 - TypeScript and the production build passed.
 - The browser is unaffected, so no Edge check was run.
+
+## Body planning in the lab (roadmap C5) — met — 2026-12-14
+
+The criteria were declared in the roadmap before implementation.
+
+**Change.**
+- The LiDAR replay's route preview has a **Chosen pose** start, with x, y and heading.
+- `planLabRoute` (`src/robotics/body-planner.ts`) runs the circle planner first. Trace-pose circle previews keep their original main-thread path.
+- When the circle refuses, `planBodyRoute` plans from the start position and heading in the worker. The status names the planner and the circle's refusal. Body routes draw the outline at the start and at each waypoint.
+- Chosen-pose and body routes run through `labRouteTrialOptions`: placed start, body outline, no configured LiDAR, and `auditSceneContacts`. With that option the trial reports `replay.sceneContactSubsteps`.
+- `body-outline.ts` and `body-planner.ts` now use the B4a `det-math` functions. No Node record changed.
+
+**Node reference** (`docs/evidence/body-planner/`, manifest `lab-route-reference`): the reference walk trace is committed, and `planLabRoute` plans from its replay.
+
+| Route | Planner | Waypoints | Coupled run |
+| --- | --- | --- | --- |
+| `away-west` (chosen 0.225, 0.025, 180°) | body (circle refused at the start) | 1, as C4 fixture 1 | passed: 1.24 cm true goal error, 0 scene-contact substeps |
+| `away-then-south` (chosen 0.225, −0.075, 180°) | body | 2, as C4 fixture 2 | passed: 1.96 cm, 0 |
+| `open-floor` (chosen 0.025, 0.025, 0°) | circle | 5 | passed: 2.30 cm, 0 |
+
+**Edge.**
+- The lab loaded the committed trace and previewed all three routes from chosen poses. Planner, status and route matched the Node reference exactly.
+- Running `away-west` in the lab ended `Passed` with 0 scene-contact substeps. Its true goal error and final root position equal the Node run exactly (difference 0).
+- One existing check changed: the unmapped-goal preview now waits for the refusal message before reading it. A circle refusal now also tries the body planner in the worker, so the message arrives asynchronously. The expected text is unchanged, and the message now also reports the body planner's refusal.
+- The browser agreement record lists the new check (22 checks).
+- In the browser pane, the `away-then-south` preview reported "Body planner (circle refused: …) · 2 waypoints from heading 180° · 0.40 m" and drew the route with its outlines.
+
+**Checks.**
+- `npm run test:robot:full`: 143 passed, 1 expected failure, 1 skipped, in 1,005 s. No earlier evidence file changed.
+- `npm run test:robot`: 114 passed, 1 expected failure, 15 deferred, in **247 s, over the 240 s budget**. Games and a chat client were using the CPU during this run, and the full suite slowed from 470 s to 1,005 s at the same time. The new fast test takes about 13 s on its own. This run was over budget; a quiet-machine timing is still to be done.
+- TypeScript, the production build and the Edge check passed. The `lab-route-reference` manifest reproduces.
+
+**Limits.**
+- Chosen-pose and body routes run without the configured LiDAR (as in the C4 tests), so the trial's start-of-route clearance check on a fresh scan does not apply to them.
+- Starting from the trace's last pose still cannot be run.
