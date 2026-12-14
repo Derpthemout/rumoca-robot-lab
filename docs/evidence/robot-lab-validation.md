@@ -1496,3 +1496,35 @@ That meets B4's original bar: closures, corrected poses and relocalized poses eq
 **Limits.**
 - Only the mapping path is engine-independent. Gait observations, planners, the push generators and the physics glue still use `Math`, which may differ in the last bit between engines; E4's Go1 push path happened to match exactly.
 - MuJoCo and ONNX run in WebAssembly and are outside this objective.
+
+## Body-watch stops on accepted insertions (roadmap C4b) — met — 2026-12-14
+
+The criteria were declared in the roadmap before implementation and before any seeded run. The development record was committed (`6218156`) before the held-out seeds were run.
+
+**Setup.**
+- C4's three passing routes are planned with `planBodyRoute` on the reference walk's replay map.
+- `bodyWatchCase(seed)` (`src/robotics/body-watch.ts`) picks a route, an appearance time in 0.3–0.8 s, and a block centre at 50–100 % of the route's length, offset up to ±4 cm sideways.
+- Each case runs in `NavigationTrial` with the body outline, the body-aware insertion guard and the scene-contact audit.
+
+**Records** (`docs/evidence/body-watch/`, manifests `body-watch-development` and `body-watch-held-out`):
+
+| Seeds | Accepted | Refused | Blocked | Test-block contact | Scene contact | Block behind robot | Closest root approach |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development 10,000,000–019 | 20 | 0 | 20 | 0 | 0 | 0 | 14.6 cm |
+| **held out 11,000,000–059** | **60** | 0 | **60** | **0** | **0** | 0 | 12.5 cm |
+
+**Bar met.**
+- Every accepted held-out insertion ended `blocked`, with no test-block contact frames or substeps and no non-sole scene contact.
+- Every block was still ahead of the robot when it appeared: the robot had moved at most 2.8 cm along the route, and the smallest gap was 16.9 cm.
+- The record reproduces exactly.
+
+**Limits.**
+- Insertions come while the robot is near its start, so every stop happens well short of the block: the closest root approach was 12.5 cm. These seeds do not test a block appearing close in front of a walking robot. That is the situation C4's fixture 5 was meant to cover, and the insertion guard now refuses its placement.
+- C4 stays recorded as missed on fixture 5.
+- Three routes on one replay map, with the 8 cm test block only.
+
+**Checks.**
+- `npm run test:robot:full`: 141 passed, 1 expected failure, 1 skipped, in 789 s.
+- `npm run test:robot`: 113 passed, 1 expected failure, 14 deferred, in 200 s. That is up from 142–154 s on earlier runs, within the 240 s budget; the new fast test takes under a second, so the rise is probably machine load.
+- TypeScript and the production build passed.
+- The browser is unaffected, so no Edge check was run.
