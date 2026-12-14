@@ -75,7 +75,7 @@ validation notes before that run.
 | C1 | **Full-body clearance.** Done 2026-12-09 as a gate; heading-aware planning remains. Check routes against the robot's swept geometry, using Rumoca FK of the collision shapes, instead of a point radius. | Obstacle and detour scenarios still match. New fixtures where the radius model passes but the body would collide, or the reverse, are classified correctly. |
 | C2 | **Recovery during navigation.** Done 2026-12-10 (49/50 frozen cases, 0 unsafe resumes). Push the robot mid-route; it steps, hands back and resumes the route. | On frozen route-plus-push seeds: reaches the goal within the existing goal tolerance in ≥ 90% of cases, with no unsafe resumes. |
 | C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. A body-aware insertion guard (2026-12-13) now refuses that insertion without contact; fixture 5's declared `blocked` bar stays missed. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
-| C4b | **Body-watch stops on accepted insertions.** New 2026-12-14. C4's fixture 5 failed as declared and cannot be rerun to pass, because the guard now refuses that insertion. Test the body-shaped obstacle watch on a frozen set of seeded block insertions along body-planned routes. | Declared before the frozen run: a seed set of insertion times and positions on the C4 routes. Every insertion the body-aware guard accepts ends `blocked`, with no test-block contact and no scene contact; refused insertions are counted and reported. C4 stays recorded as missed on fixture 5. |
+| C4b | **Body-watch stops on accepted insertions.** Criteria declared 2026-12-14 below. New 2026-12-14. C4's fixture 5 failed as declared and cannot be rerun to pass, because the guard now refuses that insertion. Test the body-shaped obstacle watch on a frozen set of seeded block insertions along body-planned routes. | Declared before the frozen run: a seed set of insertion times and positions on the C4 routes. Every insertion the body-aware guard accepts ends `blocked`, with no test-block contact and no scene contact; refused insertions are counted and reported. C4 stays recorded as missed on fixture 5. |
 | C5 | **Body planning in the lab.** New 2026-12-14. When the circle planner refuses a replay route, the lab's route preview falls back to `planBodyRoute`, from the robot's current heading, and draws the swept body. | Circle-planned previews and every existing Edge check are unchanged; a C4 fixture start planned in the lab equals the Node plan exactly and executes without scene contact in Edge. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
@@ -97,6 +97,25 @@ validation notes before that run.
 | E5 | **Go1 on terrain.** New 2026-12-14. Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**C4b thresholds (declared 2026-12-14, before implementation and before any seeded run).**
+
+- *Routes:* C4's three passing fixtures (`away-west`, `away-then-south`, `away-then-north`), planned with `planBodyRoute` on the reference walk's replay map, exactly as in `tests/robot-body-planner.test.ts`.
+- *Insertions* (`bodyWatchCase(seed)`). Each seed picks one of the three routes uniformly, then:
+  - an appearance time uniform in 0.3–0.8 s, while the robot is still near its start;
+  - a block centre at a fraction of the route's length uniform in 0.5–1.0, measured along the planned polyline from the start;
+  - a sideways offset uniform within ±4 cm of the route.
+  
+  With the 8 cm block, every placement overlaps the route centre line, so it lies inside the swept body of the remaining route as long as the robot has not passed it.
+- *Run:* `NavigationTrial` with the body outline, the body-planned route and the test block, with the scene-contact audit on.
+- *Seeds:* development 10,000,000–10,000,019, run and committed first; held out 11,000,000–11,000,059.
+- *Bar on held-out seeds:*
+  - Every insertion the guards accept ends `blocked`, with zero test-block contact frames and substeps and zero non-sole scene-contact substeps.
+  - Every accepted block was still ahead of the robot at insertion: its distance along the route exceeds the robot root's projected distance.
+  - Insertions refused by the root or body guard are counted and reported, with no bar on their number. If every insertion were refused, the bar would be unmeasured and therefore missed.
+  - The record reproduces exactly.
+- *Wording.* The C4b row says "every insertion the body-aware guard accepts"; this means insertions accepted by both guards.
+- *C4 stays recorded as missed on fixture 5.* C4b tests the same body watch on a seeded set; it does not rerun fixture 5.
 
 **B4a thresholds (declared 2026-12-14, after a comparison probe and before switching any module).**
 

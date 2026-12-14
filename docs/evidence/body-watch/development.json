@@ -1,0 +1,567 @@
+{
+ "format": "body-watch-insertions",
+ "version": 1,
+ "contract": {
+  "format": "body-watch-insertions",
+  "version": 1,
+  "appearSeconds": [
+   0.3,
+   0.8
+  ],
+  "routeFraction": [
+   0.5,
+   1
+  ],
+  "sidewaysMetres": 0.04,
+  "developmentSeeds": {
+   "first": 10000000,
+   "count": 20
+  },
+  "heldOutSeeds": {
+   "first": 11000000,
+   "count": 60
+  }
+ },
+ "seeds": {
+  "first": 10000000,
+  "count": 20
+ },
+ "routes": [
+  {
+   "id": "away-west",
+   "start": [
+    0.225,
+    0.025
+   ],
+   "yaw": 3.141592653589793,
+   "goal": [
+    -0.125,
+    0.025
+   ],
+   "waypoints": [
+    [
+     -0.125,
+     0.025
+    ]
+   ]
+  },
+  {
+   "id": "away-then-south",
+   "start": [
+    0.225,
+    -0.075
+   ],
+   "yaw": 3.141592653589793,
+   "goal": [
+    -0.075,
+    -0.325
+   ],
+   "waypoints": [
+    [
+     0.175,
+     -0.075
+    ],
+    [
+     -0.075,
+     -0.325
+    ]
+   ]
+  },
+  {
+   "id": "away-then-north",
+   "start": [
+    0.225,
+    0.025
+   ],
+   "yaw": 3.141592653589793,
+   "goal": [
+    -0.075,
+    0.325
+   ],
+   "waypoints": [
+    [
+     0.175,
+     0.025
+    ],
+    [
+     -0.075,
+     0.325
+    ]
+   ]
+  }
+ ],
+ "summary": {
+  "accepted": 20,
+  "refused": 0,
+  "blocked": 20,
+  "phases": {
+   "blocked": 20
+  },
+  "testBlockContactEpisodes": 0,
+  "sceneContactEpisodes": 0,
+  "blockBehindRobotAtInsertion": 0,
+  "minimumRootClearanceMetres": 0.145645
+ },
+ "episodes": [
+  {
+   "seed": 10000000,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.449285,
+   "position": [
+    -0.062454,
+    0.33088
+   ],
+   "blockRouteDistanceMetres": 0.436998,
+   "sidewaysMetres": -0.013402,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "insertionRootClearanceMetres": 0.363086,
+   "insertionBodyClearanceMetres": 0.283949,
+   "robotRouteDistanceAtInsertionMetres": 0.000358,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.360326,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000001,
+   "route": "away-then-south",
+   "appearAtSeconds": 0.46524,
+   "position": [
+    0.01217,
+    -0.182652
+   ],
+   "blockRouteDistanceMetres": 0.241259,
+   "sidewaysMetres": -0.039017,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "insertionRootClearanceMetres": 0.185325,
+   "insertionBodyClearanceMetres": 0.104059,
+   "robotRouteDistanceAtInsertionMetres": 0.001091,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.183109,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000002,
+   "route": "away-west",
+   "appearAtSeconds": 0.732403,
+   "position": [
+    -0.085778,
+    0.039303
+   ],
+   "blockRouteDistanceMetres": 0.310778,
+   "sidewaysMetres": -0.014303,
+   "phase": "blocked",
+   "elapsedSeconds": 1.58,
+   "insertionRootClearanceMetres": 0.251932,
+   "insertionBodyClearanceMetres": 0.176586,
+   "robotRouteDistanceAtInsertionMetres": 0.021671,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.237899,
+   "sceneContact": {
+    "checkedSubsteps": 790,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000003,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.783025,
+   "position": [
+    -0.05814,
+    0.250676
+   ],
+   "blockRouteDistanceMetres": 0.372622,
+   "sidewaysMetres": 0.034629,
+   "phase": "blocked",
+   "elapsedSeconds": 1.5,
+   "insertionRootClearanceMetres": 0.300122,
+   "insertionBodyClearanceMetres": 0.218645,
+   "robotRouteDistanceAtInsertionMetres": 0.020011,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.294272,
+   "sceneContact": {
+    "checkedSubsteps": 750,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000004,
+   "route": "away-west",
+   "appearAtSeconds": 0.677077,
+   "position": [
+    0.010013,
+    0.051344
+   ],
+   "blockRouteDistanceMetres": 0.214987,
+   "sidewaysMetres": -0.026344,
+   "phase": "blocked",
+   "elapsedSeconds": 1.46,
+   "insertionRootClearanceMetres": 0.161449,
+   "insertionBodyClearanceMetres": 0.086158,
+   "robotRouteDistanceAtInsertionMetres": 0.014814,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.15485,
+   "sceneContact": {
+    "checkedSubsteps": 730,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000005,
+   "route": "away-west",
+   "appearAtSeconds": 0.663423,
+   "position": [
+    -0.049902,
+    0.02196
+   ],
+   "blockRouteDistanceMetres": 0.274902,
+   "sidewaysMetres": 0.00304,
+   "phase": "blocked",
+   "elapsedSeconds": 1.46,
+   "insertionRootClearanceMetres": 0.221364,
+   "insertionBodyClearanceMetres": 0.146073,
+   "robotRouteDistanceAtInsertionMetres": 0.014814,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.214764,
+   "sceneContact": {
+    "checkedSubsteps": 730,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000006,
+   "route": "away-then-south",
+   "appearAtSeconds": 0.631825,
+   "position": [
+    -0.032119,
+    -0.330471
+   ],
+   "blockRouteDistanceMetres": 0.377101,
+   "sidewaysMetres": 0.03419,
+   "phase": "blocked",
+   "elapsedSeconds": 1.46,
+   "insertionRootClearanceMetres": 0.302269,
+   "insertionBodyClearanceMetres": 0.223707,
+   "robotRouteDistanceAtInsertionMetres": 0.012297,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.281362,
+   "sceneContact": {
+    "checkedSubsteps": 730,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000007,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.457667,
+   "position": [
+    0.077127,
+    0.188002
+   ],
+   "blockRouteDistanceMetres": 0.237878,
+   "sidewaysMetres": -0.029163,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "insertionRootClearanceMetres": 0.163475,
+   "insertionBodyClearanceMetres": 0.087125,
+   "robotRouteDistanceAtInsertionMetres": 0.000358,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.160765,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000008,
+   "route": "away-west",
+   "appearAtSeconds": 0.685735,
+   "position": [
+    -0.03124,
+    -0.008482
+   ],
+   "blockRouteDistanceMetres": 0.25624,
+   "sidewaysMetres": 0.033482,
+   "phase": "blocked",
+   "elapsedSeconds": 1.46,
+   "insertionRootClearanceMetres": 0.201426,
+   "insertionBodyClearanceMetres": 0.126169,
+   "robotRouteDistanceAtInsertionMetres": 0.016357,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.196103,
+   "sceneContact": {
+    "checkedSubsteps": 730,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000009,
+   "route": "away-then-south",
+   "appearAtSeconds": 0.553758,
+   "position": [
+    -0.000193,
+    -0.218228
+   ],
+   "blockRouteDistanceMetres": 0.275158,
+   "sidewaysMetres": -0.022603,
+   "phase": "blocked",
+   "elapsedSeconds": 1.36,
+   "insertionRootClearanceMetres": 0.209015,
+   "insertionBodyClearanceMetres": 0.12618,
+   "robotRouteDistanceAtInsertionMetres": 0.007357,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.205231,
+   "sceneContact": {
+    "checkedSubsteps": 680,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000010,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.360821,
+   "position": [
+    -0.019952,
+    0.213346
+   ],
+   "blockRouteDistanceMetres": 0.319497,
+   "sidewaysMetres": 0.02919,
+   "phase": "blocked",
+   "elapsedSeconds": 0.88,
+   "insertionRootClearanceMetres": 0.252733,
+   "insertionBodyClearanceMetres": 0.170277,
+   "robotRouteDistanceAtInsertionMetres": 0.000245,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.252733,
+   "sceneContact": {
+    "checkedSubsteps": 440,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000011,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.723985,
+   "position": [
+    0.048146,
+    0.145501
+   ],
+   "blockRouteDistanceMetres": 0.223781,
+   "sidewaysMetres": 0.020309,
+   "phase": "blocked",
+   "elapsedSeconds": 1.5,
+   "insertionRootClearanceMetres": 0.150018,
+   "insertionBodyClearanceMetres": 0.067821,
+   "robotRouteDistanceAtInsertionMetres": 0.018883,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.145645,
+   "sceneContact": {
+    "checkedSubsteps": 750,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000012,
+   "route": "away-west",
+   "appearAtSeconds": 0.365873,
+   "position": [
+    -0.025132,
+    0.057318
+   ],
+   "blockRouteDistanceMetres": 0.250132,
+   "sidewaysMetres": -0.032318,
+   "phase": "blocked",
+   "elapsedSeconds": 0.88,
+   "insertionRootClearanceMetres": 0.209841,
+   "insertionBodyClearanceMetres": 0.13459,
+   "robotRouteDistanceAtInsertionMetres": 0.000245,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.209841,
+   "sceneContact": {
+    "checkedSubsteps": 440,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000013,
+   "route": "away-west",
+   "appearAtSeconds": 0.433606,
+   "position": [
+    0.016432,
+    -0.010533
+   ],
+   "blockRouteDistanceMetres": 0.208568,
+   "sidewaysMetres": 0.035533,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "insertionRootClearanceMetres": 0.168397,
+   "insertionBodyClearanceMetres": 0.093167,
+   "robotRouteDistanceAtInsertionMetres": 0.000141,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.165463,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000014,
+   "route": "away-then-south",
+   "appearAtSeconds": 0.735819,
+   "position": [
+    0.012902,
+    -0.18751
+   ],
+   "blockRouteDistanceMetres": 0.244177,
+   "sidewaysMetres": -0.035064,
+   "phase": "blocked",
+   "elapsedSeconds": 1.46,
+   "insertionRootClearanceMetres": 0.166106,
+   "insertionBodyClearanceMetres": 0.08453,
+   "robotRouteDistanceAtInsertionMetres": 0.018873,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.162802,
+   "sceneContact": {
+    "checkedSubsteps": 730,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000015,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.397779,
+   "position": [
+    -0.033575,
+    0.222301
+   ],
+   "blockRouteDistanceMetres": 0.335098,
+   "sidewaysMetres": 0.033923,
+   "phase": "blocked",
+   "elapsedSeconds": 0.88,
+   "insertionRootClearanceMetres": 0.269054,
+   "insertionBodyClearanceMetres": 0.186569,
+   "robotRouteDistanceAtInsertionMetres": 0.000206,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.269054,
+   "sceneContact": {
+    "checkedSubsteps": 440,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000016,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.398049,
+   "position": [
+    0.024372,
+    0.25925
+   ],
+   "blockRouteDistanceMetres": 0.326385,
+   "sidewaysMetres": -0.034247,
+   "phase": "blocked",
+   "elapsedSeconds": 0.88,
+   "insertionRootClearanceMetres": 0.25185,
+   "insertionBodyClearanceMetres": 0.175037,
+   "robotRouteDistanceAtInsertionMetres": 0.000206,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.25185,
+   "sceneContact": {
+    "checkedSubsteps": 440,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000017,
+   "route": "away-west",
+   "appearAtSeconds": 0.454459,
+   "position": [
+    0.021371,
+    0.047001
+   ],
+   "blockRouteDistanceMetres": 0.203629,
+   "sidewaysMetres": -0.022001,
+   "phase": "blocked",
+   "elapsedSeconds": 1.02,
+   "insertionRootClearanceMetres": 0.163488,
+   "insertionBodyClearanceMetres": 0.088233,
+   "robotRouteDistanceAtInsertionMetres": 0.000358,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.160524,
+   "sceneContact": {
+    "checkedSubsteps": 510,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000018,
+   "route": "away-then-north",
+   "appearAtSeconds": 0.664458,
+   "position": [
+    -0.03097,
+    0.214756
+   ],
+   "blockRouteDistanceMetres": 0.327633,
+   "sidewaysMetres": 0.036752,
+   "phase": "blocked",
+   "elapsedSeconds": 1.5,
+   "insertionRootClearanceMetres": 0.251287,
+   "insertionBodyClearanceMetres": 0.168812,
+   "robotRouteDistanceAtInsertionMetres": 0.014851,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.250514,
+   "sceneContact": {
+    "checkedSubsteps": 750,
+    "sceneContactSubsteps": 0
+   }
+  },
+  {
+   "seed": 10000019,
+   "route": "away-then-south",
+   "appearAtSeconds": 0.580205,
+   "position": [
+    -0.077953,
+    -0.315175
+   ],
+   "blockRouteDistanceMetres": 0.398694,
+   "sidewaysMetres": -0.009035,
+   "phase": "blocked",
+   "elapsedSeconds": 1.36,
+   "insertionRootClearanceMetres": 0.327277,
+   "insertionBodyClearanceMetres": 0.245564,
+   "robotRouteDistanceAtInsertionMetres": 0.009858,
+   "testBlockContactFrames": 0,
+   "testBlockContactSubsteps": 0,
+   "minimumRootClearanceMetres": 0.324909,
+   "sceneContact": {
+    "checkedSubsteps": 680,
+    "sceneContactSubsteps": 0
+   }
+  }
+ ]
+}
