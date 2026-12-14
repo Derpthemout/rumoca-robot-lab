@@ -118,7 +118,9 @@ it.skipIf(!FULL)('plans and executes the declared C4 fixtures in the coupled sim
         const nav=s.navigation,scene=sim.sceneContactEvidence(),block=sim.obstacleSubstepEvidence();
         Object.assign(row,{phase:nav.phase,elapsedSeconds:round(s.time),trueGoalErrorMetres:round(nav.replay!.trueGoalErrorMetres),
           goalHoldSeconds:round(nav.holdTime),sceneContact:scene,testBlockContactSubsteps:block.contactSubsteps,
-          testBlockContactFrames:nav.replay!.obstacleTrial?.robotContactFrames??0});
+          testBlockContactFrames:nav.replay!.obstacleTrial?.robotContactFrames??0,
+          ...(f.obstacle?{insertionRootClearanceMetres:round(nav.replay!.insertionClearanceMetres!),
+            insertionBodyClearanceMetres:round(nav.replay!.insertionBodyClearanceMetres!)}:{})});
         sim.auditProhibitedContacts(false);
       }
       results.push(row);
@@ -139,9 +141,12 @@ it.skipIf(!FULL)('plans and executes the declared C4 fixtures in the coupled sim
       expect(r.sceneContact.checkedSubsteps,id).toBe(Math.round(r.elapsedSeconds/sim.info.timestep));
     }
     expect(byId['facing-north'].bodyPlanned).toBe(false);
-    // Fixture 5 missed the declared bar: the block appeared touching the robot (root-distance insertion guard).
+    // Fixture 5 missed C4's declared bar (the block appeared touching the robot under the root-distance guard alone).
+    // With the body-aware insertion guard it is refused before the block appears.
     const late=byId['away-west-blocked'];
-    expect([late.phase,late.testBlockContactFrames]).toEqual(['stop-failed',1]);
+    expect([late.phase,late.testBlockContactSubsteps,late.testBlockContactFrames]).toEqual(['insertion-rejected',0,0]);
+    expect(late.insertionRootClearanceMetres).toBeGreaterThanOrEqual(.09);
+    expect(late.insertionBodyClearanceMetres).toBeLessThan(.02);
     const early=byId['away-west-blocked-early'];
     expect([early.phase,early.testBlockContactSubsteps,early.testBlockContactFrames]).toEqual(['blocked',0,0]);
   } finally {sim.free();await session.release();}

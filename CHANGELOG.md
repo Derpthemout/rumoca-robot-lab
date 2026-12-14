@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- The test block can no longer appear touching the robot when the route trial knows the robot's body outline. It must be at least 2 cm from the outline as well as 9 cm from the robot's centre. The C4 fixture that failed now refuses the insertion instead of making contact; C4 itself stays open.
+
 ## 2026-12-11
 
 - Added heading-aware route planning with the robot's swept body (roadmap C4, still open). With an obstacle close behind its start, the robot can now walk away and turn once its body fits, where the 10 cm planning circle refused. Three such routes ran in the coupled simulation with no scene contact. Routes planned this way are watched for obstacles with the body shape; circle-planned routes behave exactly as before. One declared fixture failed because its test block appeared touching the robot, so C4 is not closed.

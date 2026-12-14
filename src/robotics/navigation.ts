@@ -9,7 +9,7 @@ import type {Pose2} from './odometry';
 import type {RobotProfile} from './model';
 import {levelLidarFrame, sampleSensor} from './sensors';
 import {blockingRouteHit,planObservedDetour,smoothObservedDetour} from './replay-obstacle';
-import {bodyRouteClearance,bodyRouteHit,type BodyOutline} from './body-outline';
+import {BODY_CLEARANCE_MARGIN,bodyBoxClearance,bodyRouteClearance,bodyRouteHit,type BodyOutline} from './body-outline';
 import {readOrientation} from './standing';
 import {RELOCALIZATION,StoredMapLocalizer,type StoredKeyframe} from './relocalization';
 import {ReferenceGait, type GaitInference} from './walking';
@@ -95,7 +95,7 @@ export interface NavigationStatus {
   holdTime: number;
   detail?: string;
   replay?: {route:ReplayRoute;trueGoalErrorMetres:number;obstruction?:Obstruction;obstacleTrial?:ObstacleTrial;
-    brakingHoldSeconds:number; insertionClearanceMetres?:number;
+    brakingHoldSeconds:number; insertionClearanceMetres?:number; insertionBodyClearanceMetres?:number;
     detour?:Detour; liveScansDuringBrake?:number; contactSubsteps:number;
     lidar?:{config:VirtualLidarConfig;scansUsed:number;lastCaptureSeconds:number|null;lastDeliverySeconds:number|null};
     recovery?:RouteRecovery;
@@ -141,6 +141,7 @@ export class NavigationTrial {
   private detour:Detour|undefined;
   private scansAtDetection=0;
   private insertionClearanceMetres:number|undefined;
+  private insertionBodyClearanceMetres:number|undefined;
   private readonly mapping = new MappingSession(new OccupancyMap());
   private waypoints: Point2[];
   private current: NavigationSnapshot;
@@ -231,6 +232,14 @@ export class NavigationTrial {
       this.insertionClearanceMetres=this.obstacleClearance(state,obstacle.position);
       if(this.insertionClearanceMetres<.09){
         return this.finish(state,'insertion-rejected','The test block would appear too close to Microduck.');
+      }
+      // Roadmap C4: with the body outline, the block must also clear the outline at the true pose by the margin.
+      if(this.options.bodyOutline){
+        const [w,qx,qy,qz]=state.root.quaternion,yaw=Math.atan2(2*(w*qz+qx*qy),1-2*(qy*qy+qz*qz));
+        this.insertionBodyClearanceMetres=bodyBoxClearance(this.options.bodyOutline,{x:state.root.position[0],y:state.root.position[1],yaw},
+          obstacle.position,[replayObstacleSize[0],replayObstacleSize[1]]);
+        if(this.insertionBodyClearanceMetres<BODY_CLEARANCE_MARGIN)
+          return this.finish(state,'insertion-rejected','The test block would appear touching or too close to Microduck\'s body.');
       }
       state=this.sim.placeReplayObstacle(...obstacle.position);
       this.obstacleTrial={appearedAtSeconds:state.time,robotContactFrames:0,minimumRootClearanceMetres:this.insertionClearanceMetres};
@@ -502,6 +511,7 @@ export class NavigationTrial {
       ...(this.options.replayRoute ? {replay:{route:this.options.replayRoute,trueGoalErrorMetres:this.trueGoalError(state),
         obstruction:this.obstruction,obstacleTrial:this.obstacleTrial&&{...this.obstacleTrial},
         brakingHoldSeconds:this.brakeHoldTicks*COUPLED_STEP,insertionClearanceMetres:this.insertionClearanceMetres,
+        ...(this.insertionBodyClearanceMetres===undefined?{}:{insertionBodyClearanceMetres:this.insertionBodyClearanceMetres}),
         contactSubsteps:this.sim.obstacleSubstepEvidence().contactSubsteps,detour:this.detour,
         liveScansDuringBrake:this.obstruction?this.mapping.history.length-this.scansAtDetection:undefined,
         lidar:this.lidar?{config:this.lidar.config,scansUsed:this.lidarScansUsed,

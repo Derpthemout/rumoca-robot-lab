@@ -172,3 +172,10 @@ export function bodyRouteHit(ranges:readonly (number|null)[],pose:{x:number;y:nu
     if(shapes.some(s=>s.poly&&convexDistance(s.poly,dot)<=margin+(s.extra??0)))return hit;
   }
 }
+
+/** Ground-plane distance from the outline at a pose to an axis-aligned box footprint (roadmap C4 insertion guard). */
+export function bodyBoxClearance(outline:BodyOutline,pose:{x:number;y:number;yaw:number},centre:Point2,size:Point2){
+  const [hx,hy]=[size[0]/2,size[1]/2];
+  return convexDistance(place(outline.hull,[pose.x,pose.y],pose.yaw),
+    [[centre[0]-hx,centre[1]-hy],[centre[0]+hx,centre[1]-hy],[centre[0]+hx,centre[1]+hy],[centre[0]-hx,centre[1]+hy]]);
+}

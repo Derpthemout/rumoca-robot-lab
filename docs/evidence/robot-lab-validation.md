@@ -1393,3 +1393,26 @@ Fixture 5b was declared before it ran and is supplementary evidence only. With t
 - TypeScript and the production build passed.
 - The Edge check passed all 20 checks with no browser errors; the configured-LiDAR navigation goal error is unchanged at 1.27 cm.
 - `npm run reproduce` reproduced the fixture record.
+
+### Body-aware test-block insertion guard (roadmap C4) — 2026-12-13
+
+These criteria were declared in the roadmap after fixture 5 failed and before the guard was implemented.
+
+**The guard.** When `NavigationTrial` has the body outline, the test block may appear only if the outline, placed at the robot's true pose, is at least `BODY_CLEARANCE_MARGIN` (2 cm) from the block's footprint.
+- The root rule (at least 9 cm) still applies.
+- The trial reports the guard's body clearance as `insertionBodyClearanceMetres`.
+- Runs without the outline are unchanged.
+
+**Result.** Fixture 5 now ends `insertion-rejected` with no test-block contact, instead of `stop-failed`.
+- At insertion, the root was 9.26 cm from the block, which passes the root rule, but the standing outline was only 1.51 cm away.
+- The contact in the earlier run came from the swinging foot, which reaches beyond the standing outline. That is the reason for the 2 cm margin.
+- Fixtures 1–4 and 5b are unchanged: 5b still ends `blocked` with no contact, at a body clearance of 15.9 cm.
+
+**Checks.**
+- `npm run test:robot:full`: 133 passed, 1 expected failure, 1 skipped, in 639 s. No other evidence file changed, including the C1 gated obstacle and detour runs, which have the outline.
+- `npm run test:robot`: 108 passed, 1 expected failure, 11 deferred, in 166 s.
+- TypeScript and the production build passed.
+- The Edge check passed all 20 checks with no errors.
+- The fixture manifest reproduced.
+
+**Limits.** C4's fixture-5 bar, declared as "ends `blocked`", is still missed. The guard removes the failure mode behind it, but it does not turn that fixture into a pass, so C4 stays open.
