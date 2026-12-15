@@ -95,8 +95,44 @@ validation notes before that run.
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E4 | **Go1 push testing.** Done 2026-12-13: held-out contract pushes (0.5–2.5 m/s) 100/100 recovered with no limit violations; stress pushes (2.5–4.0 m/s) 92/100; Edge matches Node exactly on three seeds. Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E5 | **Go1 on terrain.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. Held-out pushes meet the bar on all five terrains (95–100/100, 0 limit steps), and walking meets its bar on all five. Standing misses only on the three slopes (5.8–6.0 cm downhill creep against a 5 cm limit). Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
-| E6 | **Go1 route following.** New 2026-12-14. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
+| E6 | **Go1 route following.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. In the Go1-scale lab, all three fixture routes passed (7.4–8.7 cm true goal error, no body contact), and Edge equals Node exactly. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**E6 thresholds (declared 2026-12-14, before implementation and before any Go1 route run).**
+
+- *Scene: a Go1-scale copy of the lab.*
+  - Every lab box except the floor is scaled ×3 about the origin, so the room is 4.68 × 4.08 m inside and block A is 0.45 × 0.6 m.
+  - Reason: Go1's collision geometry spans about 0.57 × 0.44 m, so a footprint radius of 0.35 m is needed. In the Microduck-sized room (1.56 × 1.36 m), that footprint leaves Go1 no room to plan around the blocks.
+  - The boxes are added to Playground's Go1 scene with the floor's contact settings. The vendored files are unchanged.
+- *Contact check:*
+  - In Playground's model only the feet collide. Go1's own body collision geometry (33 shapes) is present but disabled.
+  - So body contact is measured geometrically: every control step, `mj_geomDistance` from every Go1 collision shape, feet included, to every scaled lab box.
+  - Any distance ≤ 0 is a scene contact beyond the feet on the floor. The minimum body clearance is reported.
+- *Map:*
+  - A level virtual LiDAR at 0.30 m height, 128 rays, 6 m range, scans every 0.2 s while Go1 stands for 1 s, walks forward at 0.3 m/s for 2 s, then stands for 1 s, all from the start pose (0, 0, heading 0).
+  - *Amended 2026-12-14, before any route ran:* the first attempt's planner refused the fixtures because start or goal lacked observed clearance.
+    - With 128 rays, rays are about 10 cm apart at 2 m, wider than the 5 cm map cells, so distant cells stay unknown.
+    - The map sensor is now the lab's configured `VirtualLidar` with 256 rays (the sensor's maximum), at 5 Hz, with no noise, dropout or latency. Height and range are unchanged.
+    - The follower's per-step scans use the same 256 rays. The pass bars are unchanged.
+  - `replayLidarTrace` builds the replay map, with odometry anchored at the first pose.
+  - The robot's body does not occlude these virtual scans.
+- *Planning:* `planReplayRoute` from the first pose, with footprint radius 0.35 m, to three fixture goals:
+  - `around-block-a` (1.9, −1.0): the straight line passes 0.19 m from block A's corner, so the route must bend;
+  - `north-west` (−1.5, 1.2);
+  - `south-west` (−0.5, −1.6).
+- *Following:*
+  - Go1 restarts at the first pose and localizes with the same LiDAR at every control step, through `MappingSession` odometry from the anchored start.
+  - The follower is `followWaypoint`'s turn-or-walk law, driving the joystick command: walking 0.4 m/s forward with yaw 1.0 × bearing error; turning in place at 0.8 rad/s.
+  - Microduck's tolerances are scaled ×3: waypoint 0.114 m, final approach 0.075 m. After the last waypoint the command is zero.
+- *Pass, per route:*
+  - Holds for 1 s: tilt below 5° and horizontal speed below 0.05 m/s;
+  - true goal error ≤ 0.114 m;
+  - no fall (E4's definition);
+  - 0 scene contacts beyond the feet on the floor;
+  - done within 30 s.
+- *Bar:* all three fixture routes pass in Node. The record reproduces exactly.
+- *Edge:* the Go1 lab runs `north-west` (map, plan and route). Phase, true goal error and final root position must equal the Node record exactly.
+- *Limits:* simulation only; the map, planner and follower are the lab's, sized for Go1 by the declared scale and tolerances.
 
 **E5 thresholds (declared 2026-12-14, before implementation and before any Go1 terrain run).**
 
@@ -434,7 +470,7 @@ Re-plan at the end of each objective if its measurements change the picture.
 2. **C5, body planning in the lab.** Done 2026-12-14.
 3. **B5, combined sensor realism.** Done 2026-12-14.
 4. **E5, Go1 on terrain.** Done 2026-12-14; standing on slopes misses its drift bar.
-5. **E6, Go1 route following.** The largest item: Go1 on the navigation stack.
+5. **E6, Go1 route following.** Done 2026-12-14.
 6. **B6, depth camera noise.** The last sensor gap.
 
 **Parked.**

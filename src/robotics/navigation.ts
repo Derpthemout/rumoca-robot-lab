@@ -58,7 +58,7 @@ function scanAt(state: CoupledSnapshot, rangeError?: () => number,config?:Virtua
   return scan;
 }
 
-function corners(path: Point2[]) {
+export function corners(path: Point2[]) {
   return path.filter((point, i) => {
     if (i === 0) return false;
     if (i === path.length - 1) return true;

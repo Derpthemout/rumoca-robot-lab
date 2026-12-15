@@ -2,7 +2,8 @@ import type {MainModule,MjModel} from '@mujoco/mujoco';
 import {RobotEpisode,type ControllerAdapter,type RobotDescription} from './episode';
 import {MujocoArticulatedRobot,type MujocoRobotSpec,type MujocoRobotState} from './episode-robots';
 import {compareModelFrames,type ModelAgreement} from './model-agreement';
-import type {Frame,RobotProfile} from './model';
+import type {Frame,RobotProfile,Vec3} from './model';
+import {labBoxes} from './lab-scene';
 import {FLAT,slopeQuaternion,validateTerrain,type Terrain} from './terrain';
 
 /** Roadmap E2: Unitree Go1 (MuJoCo Menagerie, BSD-3-Clause) with MuJoCo Playground's joystick policy (Apache-2.0).
@@ -35,7 +36,7 @@ function inner(xml:string,file:string){
 /** Assemble the pinned scene into one MJCF string. The source files stay unchanged; only two things are rewritten here:
  * includes are inlined, and upstream's repository-relative mesh paths point at the vendored `assets/` copies.
  * The free joint is named so the generic backend can find the root. */
-export function go1SceneXml(files:Go1Xml,terrain:Terrain=FLAT){
+export function go1SceneXml(files:Go1Xml,terrain:Terrain=FLAT,lab=false){
   let robot=inner(files['go1_mjx_feetonly.xml'],'go1_mjx_feetonly.xml');
   const meshdir=/meshdir="[^"]*"/;
   if(!meshdir.test(robot))throw Error('Go1 MJCF has no meshdir');
@@ -55,8 +56,21 @@ export function go1SceneXml(files:Go1Xml,terrain:Terrain=FLAT){
     scene=scene.replace(tag,()=>body);
   }
   if(scene.includes('<include'))throw Error('Go1 scene has an unexpected include');
+  if(lab){
+    if(terrain.kind!=='flat')throw Error('The Go1 lab scene is flat');
+    // Roadmap E6: the lab's boxes at Go1 scale, with the floor's contact settings, so the feet can touch them.
+    const boxes=GO1_LAB_BOXES.map(b=>`<geom name="${GO1_LAB_PREFIX}${b.name}" type="box" size="${b.size.map(v=>v/2).join(' ')}" pos="${b.center.join(' ')}" `+
+      `rgba="0.25 0.35 0.42 1" contype="1" conaffinity="0" priority="1" friction="0.6" condim="3"/>`).join('');
+    return scene.replace('</worldbody>',()=>boxes+'\n  </worldbody>');
+  }
   return terrain.kind==='flat'?scene:withGo1Terrain(scene,terrain);
 }
+
+/** Roadmap E6: the lab's boxes, except the floor, scaled about the origin so Go1 fits (see "E6 thresholds"). */
+export const GO1_LAB_SCALE=3;
+export const GO1_LAB_PREFIX='go1_lab_';
+export const GO1_LAB_BOXES=labBoxes.filter(b=>b.name!=='floor').map(b=>({...b,size:b.size.map(v=>v*GO1_LAB_SCALE) as Vec3,
+  center:b.center.map(v=>v*GO1_LAB_SCALE) as Vec3}));
 
 /**
  * Roadmap E5: a slope tilts Playground's plane floor about the origin; a step adds a slab with the floor's contact settings,
@@ -97,8 +111,8 @@ export function compileGo1Model(engine:MainModule,files:Go1Xml,meshes:ReadonlyMa
   finally {vfs.delete();}
 }
 
-export function createGo1(engine:MainModule,files:Go1Xml,meshes:ReadonlyMap<string,Uint8Array>,terrain:Terrain=FLAT){
-  return MujocoArticulatedRobot.create(engine,go1SceneXml(files,terrain),GO1_SPEC,go1Assets(meshes),terrain);
+export function createGo1(engine:MainModule,files:Go1Xml,meshes:ReadonlyMap<string,Uint8Array>,terrain:Terrain=FLAT,lab=false){
+  return MujocoArticulatedRobot.create(engine,go1SceneXml(files,terrain,lab),GO1_SPEC,go1Assets(meshes),terrain);
 }
 
 /** Sites compared between Rumoca and MuJoCo: the IMU, the four foot centres and the head marker. */
@@ -266,6 +280,21 @@ export class Go1LabSession {
     if(views.at(-1)?.time!==last.time)views.push(this.viewOf(last,[0,0,0]));
     this.reset();
     return {outcome,views,pushAtSeconds:GO1_PUSH.pushAtSeconds,contractRange:GO1_PUSH.contractRange};
+  }
+  /**
+   * Roadmap E6: on `labRobot` (a Go1 in the Go1-scale lab scene), record the map walk, then follow one fixture route exactly as
+   * runGo1Route runs it, with every second state posed for playback. This session's own robot is reset afterwards.
+   */
+  async routeTest(labRobot:MujocoArticulatedRobot,id:string){
+    const {GO1_ROUTE,go1LabMeshes,recordGo1Map,runGo1Route}=await import('./go1-route');
+    const fixture=GO1_ROUTE.fixtures.find(f=>f.id===id);if(!fixture)throw Error('Choose a Go1 fixture route');
+    const scene=go1LabMeshes(),{replay}=await recordGo1Map(labRobot,this.home,this.infer,scene);
+    const views:Go1LabView[]=[];let step=0;
+    const outcome=await runGo1Route(labRobot,this.home,this.infer,scene,replay,fixture,(s,c)=>{if(step++%2===0)views.push(this.viewOf(s,c));});
+    const last=labRobot.snapshot();
+    if(views.at(-1)?.time!==last.time)views.push(this.viewOf(last,[0,0,0]));
+    this.reset();
+    return {outcome,views,boxes:GO1_LAB_BOXES};
   }
   view():Go1LabView{return this.viewOf(this.snapshot(),this.command);}
   private viewOf(s:MujocoRobotState,command:readonly number[]):Go1LabView{

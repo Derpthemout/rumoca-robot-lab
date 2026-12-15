@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "status": "passed",
   "runtime": "production Vite build, headless Microsoft Edge",
   "modelAgreement": {
@@ -30,7 +30,8 @@
     "Go1 hashes, geometry and policy walk",
     "robot selector: interactive Go1 and unchanged Microduck",
     "Go1 seeded push tests match the Node held-out record",
-    "chosen-pose routes with the body-planner fallback match the Node reference"
+    "chosen-pose routes with the body-planner fallback match the Node reference",
+    "Go1 follows a planned route in the Go1-scale lab exactly as in Node"
   ],
   "browserErrors": [],
   "scope": "Geometry consistency at three synthetic joint configurations; not hardware calibration or dynamics equivalence."
