@@ -221,6 +221,7 @@
 <label class="toggle"><input id="liveSensor" type="checkbox">Record sensor captures automatically</label>
 <label class="toggle"><input id="levelLidar" type="checkbox" disabled>Use a level virtual mount for coupled LiDAR</label>
 <label class="toggle" title="Rays that hit the robot's own body report no return. The link carrying the sensor is excluded."><input id="selfOcclusion" type="checkbox">Robot body blocks rays (self-occlusion)</label>
+<div class="row"><label class="toggle" title="Assumed model: edge pixels drop out half the time, 2% of returns drop out, and ranges get 1% Gaussian noise. Seeded by the seed and the capture's control step."><input id="depthNoise" type="checkbox">Depth camera noise</label><label>Seed <input id="depthNoiseSeed" type="number" min="0" max="4294967295" step="1" value="7"></label></div>
 <details id="virtualLidarSettings"><summary>Level LiDAR settings</summary>
 <label class="toggle"><input id="configuredLidar" type="checkbox" disabled>Apply settings to automatic recording</label>
 <div class="row"><label>Height (m)<input id="lidarHeight" type="number" step=".005" value=".135"></label><label>Range (m)<input id="lidarRange" type="number" step=".25" value="3"></label></div>

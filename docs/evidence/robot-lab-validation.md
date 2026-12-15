@@ -1720,3 +1720,41 @@ Peak tilt was at most 3.1°. The bar is met: all three routes passed, with goal 
 - The virtual LiDAR is noiseless and does not see Go1's own body.
 - Body contact is a geometric check on Playground's collision shapes, which are simpler than the meshes.
 - Three fixtures, no obstacles or pushes during the route.
+
+## Depth camera noise (roadmap B6) — met — 2026-12-14
+
+The criteria were declared in the roadmap before implementation.
+
+**Change.**
+- `src/robotics/depth-noise.ts` holds `DEPTH_NOISE`, an assumed model, applied in this order:
+  1. edge pixels (a 4-neighbour with no return or more than 5 cm away on the ideal image) drop out with probability 0.5;
+  2. every remaining return drops out with probability 0.02;
+  3. surviving ranges get Gaussian noise along the ray with σ = 1 % of range, and their points move with them.
+- Each capture is seeded by the noise seed and its control step. Dropped pixels are listed in `missingRays`.
+- The lab's sensor panel has **Depth camera noise** with a seed, applied after self-occlusion. It is off by default.
+
+**Flat-wall fixtures** (Node, seed 7, 200 captures each; `docs/evidence/depth-noise/flat-wall.json`, manifest `depth-noise-flat-wall`):
+
+| Fixture | Returns per capture | Edge pixels | Residual mean (bar ±0.05) | Residual std (bar 0.95–1.05) | Dropout (bar 0.02 ± 3 SE) | Edge missing (bar 0.51 ± 3 SE) |
+| --- | --- | --- | --- | --- | --- | --- |
+| wall at 0.5 m | 1536 | 0 | −0.0020 | 1.0011 | 0.0199 (± 0.0008) | — |
+| wall at 1.0 m | 1536 | 0 | −0.0020 | 1.0011 | 0.0199 | — |
+| wall at 2.0 m | 1536 | 0 | −0.0020 | 1.0011 | 0.0199 | — |
+| box edge at 1.0 m over a wall at 2.0 m | 1536 | 64 | −0.0019 | 1.0014 | 0.0199 | 0.5160 (± 0.0133) |
+
+- The residual is (noisy − ideal) / (0.01 × ideal).
+- The three walls give identical normalized statistics because they draw the same seeded numbers, pixel by pixel. The match confirms that the noise scales with range; the three are not independent samples.
+
+**Edge.**
+- On a trunk depth camera looking down at the legs, two noisy captures at one step were identical, with 39 pixels dropped (1,497 of 1,536 returns kept).
+- Turning the option off restored the ideal capture exactly: ranges, returns and status.
+- The browser agreement record lists the new check (24 checks).
+
+**Checks.**
+- `npm run test:robot:full`: 152 passed, 1 expected failure, 1 skipped, in 1,016 s. No earlier evidence file changed.
+- `npm run test:robot`: 118 passed, 1 expected failure, in **243 s, over the 240 s budget**. A game was using the CPU throughout: the full suite slowed from 746 s to 1,016 s, and the new test takes under 1 s. A quiet-machine timing is still to be done.
+- TypeScript and the production build passed. The manifest reproduces.
+
+**Limits.**
+- The model is assumed, not identified from a camera.
+- It is not applied to LiDAR, and no navigation suite uses depth.

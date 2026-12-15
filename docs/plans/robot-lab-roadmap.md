@@ -64,7 +64,7 @@ validation notes before that run.
 | B4 | **Loop closure and relocalization in the lab.** Done 2026-12-14 with B4a: Edge now equals Node exactly in every closure and relocalization number. Wired and drawn 2026-12-11, when the exact-match bar was first missed. Edge agrees with Node on every discrete result, but poses differ by up to 8.9e-15 because Edge's `Math.sin`, `cos` and `atan2` round differently. Needs B4a. New 2026-12-11. Wire `closeReplayLoops` and `relocalizeAfterLoss` into the lab's replay map, with the closures and the relocalized pose drawn on the map. | On the committed loop traces, the browser reproduces the Node results exactly (closures, corrected poses, relocalized poses), checked in Edge. Existing Edge checks are unchanged. |
 | B4a | **Engine-independent math for mapping.** Done 2026-12-14: fdlibm ports of sin, cos and atan2 equal Node's Math bit for bit, no Node record changed, and B4's Edge check passes exactly (0 differing numbers, down from 859 of 974). Criteria declared 2026-12-14 below. New 2026-12-11. Replace the `Math` transcendental functions used by LiDAR odometry, scan matching, loop closure and relocalization with deterministic JavaScript versions, so Node and every browser compute bit-identical results. | B4's Edge check then passes with exact equality. Every changed B1, B2 and navigation record is regenerated, and each change is explained; discrete outcomes (closures, relocalizations, route results) are unchanged, or each change is explained. |
 | B5 | **Combined sensor realism.** New 2026-12-14. Done 2026-12-14: with both on, route push went from 49 passed + 1 replan refused to 49 passed + 1 fallen; missions were unchanged. Both changes come from the IMU model. Criteria declared 2026-12-14 below. Run IMU noise and latency (B3a) and LiDAR self-occlusion (B3b) together, in one run. | The route-plus-push suite (C2) and the mission suite rerun with both on, on their frozen seeds, with each changed outcome recorded and explained. With both off, every record is unchanged. |
-| B6 | **Depth camera noise.** New 2026-12-14. A seeded depth noise model (range-proportional noise, dropout and edge flicker), off by default. | Declared noise parameters; with it off, every capture and record is unchanged; with it on, captures are seeded and reproducible, and the noise statistics on a flat-wall fixture match the declared model. |
+| B6 | **Depth camera noise.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14: flat-wall statistics match the declared model, and in Edge the lab option is seeded, repeatable and exactly off when off. A seeded depth noise model (range-proportional noise, dropout and edge flicker), off by default. | Declared noise parameters; with it off, every capture and record is unchanged; with it on, captures are seeded and reproducible, and the noise statistics on a flat-wall fixture match the declared model. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
 | B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
@@ -97,6 +97,25 @@ validation notes before that run.
 | E5 | **Go1 on terrain.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. Held-out pushes meet the bar on all five terrains (95–100/100, 0 limit steps), and walking meets its bar on all five. Standing misses only on the three slopes (5.8–6.0 cm downhill creep against a 5 cm limit). Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. In the Go1-scale lab, all three fixture routes passed (7.4–8.7 cm true goal error, no body contact), and Edge equals Node exactly. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**B6 thresholds (declared 2026-12-14, before implementation).**
+
+- *Model (`DEPTH_NOISE`, assumed, not identified from a camera).* It applies to the 48 × 32 depth image, after self-occlusion when that is on:
+  1. **Edge flicker:** an edge pixel is a return whose 4-neighbour has no return or a range more than 5 cm different, judged on the ideal image. Each edge pixel reports no return with probability 0.5.
+  2. **Dropout:** every remaining return reports no return with probability 0.02.
+  3. **Range noise:** every surviving return gets Gaussian noise along its ray with σ = 1 % of its range, clamped to the sensor's near and maximum range. Its point moves with it.
+- Pixels removed by flicker or dropout are listed in `missingRays`, as for the configured LiDAR.
+- *Seeding:* each capture draws from `seededRandom` keyed by the noise seed and the capture's control step (simulation time / 20 ms). The same seed and step give the same capture.
+- *Off by default:* with it off, every capture, trace and committed record is unchanged.
+- *Flat-wall fixture* (Node): a camera facing a large wall squarely at 0.5, 1.0 and 2.0 m, plus a half-view box edge at 1.0 m in front of a wall at 2.0 m. 200 seeded captures each.
+  - Normalized residual (noisy − ideal) / (0.01 × ideal) over non-dropped returns: mean within ±0.05 and standard deviation within 0.95–1.05 at each distance.
+  - Dropout rate over non-edge pixels within 3 binomial standard errors of 0.02.
+  - Missing rate over edge pixels within 3 binomial standard errors of 1 − 0.5 × 0.98 = 0.51.
+  - Two runs give identical captures.
+- *Lab:* a "Depth noise" option with a seed. Checked in Edge:
+  - two captures at the same step with the same seed are identical;
+  - turning the option off restores the ideal capture exactly;
+  - the status reports how many pixels were dropped.
 
 **E6 thresholds (declared 2026-12-14, before implementation and before any Go1 route run).**
 
@@ -471,7 +490,7 @@ Re-plan at the end of each objective if its measurements change the picture.
 3. **B5, combined sensor realism.** Done 2026-12-14.
 4. **E5, Go1 on terrain.** Done 2026-12-14; standing on slopes misses its drift bar.
 5. **E6, Go1 route following.** Done 2026-12-14.
-6. **B6, depth camera noise.** The last sensor gap.
+6. **B6, depth camera noise.** Done 2026-12-14. Every item of this re-plan is done.
 
 **Parked.**
 - **A2, A2a and A5's side-slope rerun** wait on a trained push-recovery gait. `npm run eval:gait` is how one gets evaluated.
