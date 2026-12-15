@@ -1,0 +1,48 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "go1-terrain-development",
+  "objective": "E5",
+  "description": "Go1 standing, walking and development-seed contract pushes on the E5 terrains under Playground's joystick policy.",
+  "seeds": [
+    {
+      "name": "development",
+      "first": 8000000,
+      "count": 100
+    }
+  ],
+  "policies": [
+    {
+      "path": "public/robots/go1/go1_policy.onnx",
+      "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-go1-terrain.test.ts",
+          "-t",
+          "development"
+        ],
+        "env": {
+          "UPDATE_GO1_TERRAIN_DEV": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/go1-terrain/development.json",
+      "contentSha256": "b31bd0a1788128a930fd809266248de3b9246c3f95280a107f04007de853f23f"
+    }
+  ]
+}

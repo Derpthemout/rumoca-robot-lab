@@ -94,9 +94,31 @@ validation notes before that run.
 | E1 | **Second-robot decision record.** Recorded 2026-12-10 in [second-robot-decision.md](second-robot-decision.md); Unitree Go1 with the Playground ONNX joystick policy, confirmed 2026-12-10. Compare quadruped candidates (a Spot-class model or an openly licensed alternative) on licence, meshes, MJCF quality and available controllers. | A written record in `docs/` with the licence, asset hashes and the chosen controller. No code yet. |
 | E2 | **Second robot on `RobotEpisode`.** Done 2026-12-10 with Go1 and the Playground policy, except the held-pose stand, which failed its declared drift limit (5.35 cm against 5 cm); see the validation notes. Load the chosen model through the generic MuJoCo backend and run its controller. | Standing and an episode reset/step test pass in Node, the Rumoca kinematics agree with MuJoCo, and the Edge check covers loading. Declared thresholds below. |
 | E4 | **Go1 push testing.** Done 2026-12-13: held-out contract pushes (0.5–2.5 m/s) 100/100 recovered with no limit violations; stress pushes (2.5–4.0 m/s) 92/100; Edge matches Node exactly on three seeds. Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
-| E5 | **Go1 on terrain.** New 2026-12-14. Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
+| E5 | **Go1 on terrain.** New 2026-12-14. Criteria declared 2026-12-14 below. Development record committed 2026-12-14; held-out pending. Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
+
+**E5 thresholds (declared 2026-12-14, before implementation and before any Go1 terrain run).**
+
+- *Terrains* (`GO1_TERRAINS`):
+  - The lab's three declared 5° slopes, unchanged: `slope-up-5`, `slope-down-5` and `slope-side-5`. In the Go1 scene the plane floor is tilted about the origin.
+  - Two Go1 steps, because Microduck's 1 cm steps with edges 4.3–6 cm from the origin would lie under Go1's feet:
+    - `step-up-3cm`: a 3 cm slab whose edge is 0.25 m ahead (+x) of the root at the start, about 4 cm past the front toes;
+    - `step-down-3cm`: Go1 starts on the slab, with the edge at the same place.
+    - 3 cm is the terrain validator's limit. Each slab extends 10 m, so walks never reach its far end.
+  - The slab copies the floor's contact settings.
+  - Go1 starts in the `home` pose. On a slope it is rotated to the surface. On each terrain it is placed with its lowest foot 1 mm above the surface, along the normal.
+- *Measures:* tilt is the angle between the trunk's up axis and the starting surface's normal. Height is the root's height above the ground directly beneath it. On flat ground both equal E2's and E4's definitions, and the flat path is unchanged.
+- *Standing:* E2's policy standing bar on every terrain: zero command for 10 s; tilt ≤ 5°; height change ≤ 3 cm from 0.5 s on; horizontal drift ≤ 5 cm.
+- *Walking:* E2's walking bar on every terrain: zero command for 1 s, then 0.5 m/s forward (+x, toward the step edge and up or down the slope) for 5 s.
+  - Forward travel 1.25–3.75 m; lateral drift ≤ 0.5 m; heading change ≤ 20°.
+  - Tilt ≤ 15° and height ≥ 0.18 m throughout.
+- *Pushes:* E4's episode, push definitions and contract range (0.5–2.5 m/s) on every terrain.
+  - Development seeds 8,000,000–8,000,099 are run and committed first; held-out seeds 9,000,000–9,000,099 follow.
+  - Bar per terrain on held-out seeds: at least 95/100 successes and 0 limit-violation steps, as E4 set on flat ground.
+  - The stress range is not run.
+- *Recording:* results are recorded whatever they are, with each terrain's outcome against its bars. Records reproduce exactly. Flat-ground records (E2, E4) are unchanged.
+- *Limits:* simulation only; Playground's policy was trained on flat ground. The lab does not get terrain for Go1 in this objective.
 
 **B5 thresholds (declared 2026-12-14, before implementation).**
 

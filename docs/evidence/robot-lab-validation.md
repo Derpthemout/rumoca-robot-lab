@@ -1606,3 +1606,30 @@ The replay trace was recorded walking with both models on (IMU seed 12,000,100);
 - The IMU model is assumed, not identified from hardware.
 - One seed per case, so the two changes are single samples, not rates.
 - Positions and velocities stay true.
+
+## Go1 on terrain (roadmap E5) — development record — 2026-12-14
+
+The criteria were declared in the roadmap before implementation and before any Go1 terrain run.
+
+**Change.**
+- The Go1 scene and `MujocoArticulatedRobot` take a terrain:
+  - a slope tilts Playground's plane floor;
+  - a step adds a slab with the floor's contact settings.
+- Placement rotates Go1 to a slope and puts its lowest foot 1 mm above the surface. A fast test checks this on all five terrains.
+- `runGo1Push` measures tilt from the surface normal and height above the ground beneath the root. The flat path is computed as before.
+- `src/robotics/go1-terrain.ts` holds `GO1_TERRAINS`, E2's standing and walking bars, and E4's push bar.
+- Evidence: `docs/evidence/go1-terrain/development.json`, manifest `go1-terrain-development`.
+
+**Development results.** Development pushes use seeds 8,000,000–8,000,099 in the contract range. The push bar is judged on held-out seeds.
+
+| Terrain | Stand (bar: drift ≤ 5 cm) | Walk 0.5 m/s, 5 s | Development pushes |
+| --- | --- | --- | --- |
+| `slope-up-5` | **misses**: 5.9 cm drift, 1.6° peak tilt | meets: 2.09 m forward | 100/100 |
+| `slope-down-5` | **misses**: 6.0 cm | meets: 2.64 m | 100/100 |
+| `slope-side-5` | **misses**: 5.8 cm | meets: 2.42 m, 6.1° peak tilt | 100/100 |
+| `step-up-3cm` | meets: 0 drift | meets: 2.41 m, crossing the edge | 94/100: 5 falls, 1 unsettled; slowest fall 1.78 m/s |
+| `step-down-3cm` | meets | meets: 2.46 m, stepping down | 99/100: 1 fall at 2.23 m/s |
+
+**Slope drift mechanism.** A probe of the standing run on `slope-up-5` and `slope-side-5` measured a steady downhill creep of about 6.4 mm/s from about 1 s onward (−x on the uphill slope, −y on the side slope). It is not a placement artifact: drift at 0.5 s was under 5 mm. Over 10 s the creep exceeds the bar, so standing on a 5° slope misses E2's drift limit. Tilt and height stay well within it. Playground's policy was trained on flat ground; a zero command does not hold position against the slope.
+
+No limit-violation steps occurred on any terrain.

@@ -3,6 +3,7 @@ import {RobotEpisode,type ControllerAdapter,type RobotDescription} from './episo
 import {MujocoArticulatedRobot,type MujocoRobotSpec,type MujocoRobotState} from './episode-robots';
 import {compareModelFrames,type ModelAgreement} from './model-agreement';
 import type {Frame,RobotProfile} from './model';
+import {FLAT,slopeQuaternion,validateTerrain,type Terrain} from './terrain';
 
 /** Roadmap E2: Unitree Go1 (MuJoCo Menagerie, BSD-3-Clause) with MuJoCo Playground's joystick policy (Apache-2.0).
  * Files are vendored unchanged under public/robots/go1 and pinned in hashes.json; see docs/plans/second-robot-decision.md. */
@@ -34,7 +35,7 @@ function inner(xml:string,file:string){
 /** Assemble the pinned scene into one MJCF string. The source files stay unchanged; only two things are rewritten here:
  * includes are inlined, and upstream's repository-relative mesh paths point at the vendored `assets/` copies.
  * The free joint is named so the generic backend can find the root. */
-export function go1SceneXml(files:Go1Xml){
+export function go1SceneXml(files:Go1Xml,terrain:Terrain=FLAT){
   let robot=inner(files['go1_mjx_feetonly.xml'],'go1_mjx_feetonly.xml');
   const meshdir=/meshdir="[^"]*"/;
   if(!meshdir.test(robot))throw Error('Go1 MJCF has no meshdir');
@@ -54,7 +55,23 @@ export function go1SceneXml(files:Go1Xml){
     scene=scene.replace(tag,()=>body);
   }
   if(scene.includes('<include'))throw Error('Go1 scene has an unexpected include');
-  return scene;
+  return terrain.kind==='flat'?scene:withGo1Terrain(scene,terrain);
+}
+
+/**
+ * Roadmap E5: a slope tilts Playground's plane floor about the origin; a step adds a slab with the floor's contact settings,
+ * 10 m long beyond (or before) its edge and 5 m to each side, so walks never reach its far end.
+ */
+function withGo1Terrain(scene:string,terrain:Terrain){
+  validateTerrain(terrain);
+  const floor='<geom name="floor" size="0 0 0.01" type="plane"';
+  if(scene.split(floor).length!==2)throw Error('Go1 scene floor changed');
+  if(terrain.kind==='slope')return scene.replace(floor,()=>floor+` quat="${slopeQuaternion(terrain).join(' ')}"`);
+  if(terrain.kind!=='step')throw Error('Unknown terrain');
+  const h=terrain.headingDeg*Math.PI/180,half=10,offset=terrain.robotOn==='lower'?terrain.edgeMetres+half:terrain.edgeMetres-half;
+  const slab=`<geom name="go1_step" type="box" size="${half} 5 ${terrain.heightMetres/2}" pos="${offset*Math.cos(h)} ${offset*Math.sin(h)} ${terrain.heightMetres/2}" `+
+    `euler="0 0 ${h}" material="groundplane" contype="1" conaffinity="0" priority="1" friction="0.6" condim="3"/>`;
+  return scene.replace('</worldbody>',()=>slab+'\n  </worldbody>');
 }
 
 /** The `home` keyframe's joint pose, which is also the policy's default pose. */
@@ -80,8 +97,8 @@ export function compileGo1Model(engine:MainModule,files:Go1Xml,meshes:ReadonlyMa
   finally {vfs.delete();}
 }
 
-export function createGo1(engine:MainModule,files:Go1Xml,meshes:ReadonlyMap<string,Uint8Array>){
-  return MujocoArticulatedRobot.create(engine,go1SceneXml(files),GO1_SPEC,go1Assets(meshes));
+export function createGo1(engine:MainModule,files:Go1Xml,meshes:ReadonlyMap<string,Uint8Array>,terrain:Terrain=FLAT){
+  return MujocoArticulatedRobot.create(engine,go1SceneXml(files,terrain),GO1_SPEC,go1Assets(meshes),terrain);
 }
 
 /** Sites compared between Rumoca and MuJoCo: the IMU, the four foot centres and the head marker. */

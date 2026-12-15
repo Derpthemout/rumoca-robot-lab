@@ -2,6 +2,7 @@ import type {MainModule,MjData,MjModel} from '@mujoco/mujoco';
 import {COUPLED_STEP,COUPLED_TIMESTEP,type CoupledMicroduck,type CoupledSnapshot} from './coupled';
 import type {ArticulatedRobot,ArticulatedState,ControllerAdapter,RobotDescription} from './episode';
 import {labBoxes} from './lab-scene';
+import {FLAT,groundHeight,groundNormal,multiplyQuaternion,slopeQuaternion,validateTerrain,type Terrain} from './terrain';
 import type {RobotProfile,Vec3} from './model';
 import {REFERENCE_POLICY_PATH,ReferenceGait,type GaitInference} from './walking';
 
@@ -77,7 +78,8 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
   private readonly extra:{name:string;address:number;size:number}[];
 
   /** `assets` are written into MuJoCo's virtual file system under their given paths, for meshes. */
-  static create(engine:MainModule,xml:string,spec:MujocoRobotSpec,assets?:ReadonlyMap<string,Uint8Array>){
+  static create(engine:MainModule,xml:string,spec:MujocoRobotSpec,assets?:ReadonlyMap<string,Uint8Array>,terrain:Terrain=FLAT){
+    validateTerrain(terrain);
     let model:MjModel;
     if(assets?.size){
       const vfs=new engine.MjVFS();
@@ -85,11 +87,13 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
       finally {vfs.delete();}
     } else model=engine.MjModel.from_xml_string(xml);
     let data:MjData|undefined;
-    try {data=new engine.MjData(model);return new MujocoArticulatedRobot(engine,model,data,spec);}
+    try {data=new engine.MjData(model);return new MujocoArticulatedRobot(engine,model,data,spec,terrain);}
     catch(error){data?.delete();model.delete();throw error;}
   }
 
-  private constructor(private readonly engine:MainModule,private readonly model:MjModel,private readonly data:MjData,spec:MujocoRobotSpec){
+  /** `terrain` must match the geometry in the scene XML; it only changes where resetSupported places the robot (roadmap E5). */
+  private constructor(private readonly engine:MainModule,private readonly model:MjModel,private readonly data:MjData,spec:MujocoRobotSpec,
+    readonly terrain:Terrain=FLAT){
     const {mjOBJ_JOINT,mjOBJ_ACTUATOR,mjOBJ_SENSOR}=engine.mjtObj;
     const lookup=(type:number,name:string)=>{const id=engine.mj_name2id(model,type,name);if(id<0)throw Error(`Missing ${spec.name} model element: ${name}`);return id;};
     const root=lookup(mjOBJ_JOINT.value,spec.rootJoint);
@@ -123,6 +127,7 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
     this.joints.forEach((joint,i)=>{data.qpos[joint.position]=q[i];});
     this.setCommand(q);
     engine.mj_forward(model,data);
+    if(this.terrain.kind!=='flat')return this.placeOnTerrain();
     let lowest=Infinity;
     const {mjGEOM_SPHERE,mjGEOM_CAPSULE,mjGEOM_BOX}=engine.mjtGeom;
     for(let g=0;g<model.ngeom;g++){
@@ -136,6 +141,30 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
     }
     if(!Number.isFinite(lowest))throw Error(`${this.description.name} has no collision geometry`);
     data.qpos[this.rootPosition+2]+=.001-lowest;
+    engine.mj_forward(model,data);
+    return this.snapshot();
+  }
+
+  /**
+   * Roadmap E5: on a slope, rotate the robot to the surface about its root; on any terrain, move it along the surface normal
+   * until its lowest collision sphere is 1 mm above the surface beneath that sphere's centre.
+   */
+  private placeOnTerrain(){
+    const {engine,model,data,terrain}=this,n=groundNormal(terrain),r=this.rootPosition+3;
+    if(terrain.kind==='slope'){
+      const q=multiplyQuaternion(slopeQuaternion(terrain),read(data.qpos,r,4));
+      q.forEach((v,i)=>{data.qpos[r+i]=v;});
+      engine.mj_forward(model,data);
+    }
+    let lowest=Infinity;
+    for(let g=0;g<model.ngeom;g++){
+      if(model.geom_bodyid[g]===0||(model.geom_contype[g]===0&&model.geom_conaffinity[g]===0))continue;
+      if(model.geom_type[g]!==engine.mjtGeom.mjGEOM_SPHERE.value)throw Error(`${this.description.name} terrain placement handles only sphere geometry`);
+      const c=read(data.geom_xpos,3*g,3),radius=model.geom_size[3*g];
+      lowest=Math.min(lowest,(terrain.kind==='slope'?n[0]*c[0]+n[1]*c[1]+n[2]*c[2]:c[2]-groundHeight(terrain,c[0],c[1]))-radius);
+    }
+    if(!Number.isFinite(lowest))throw Error(`${this.description.name} has no collision geometry`);
+    for(let k=0;k<3;k++)data.qpos[this.rootPosition+k]+=(.001-lowest)*n[k];
     engine.mj_forward(model,data);
     return this.snapshot();
   }
