@@ -23,16 +23,16 @@ These carry over from [AGENTS.md](../../AGENTS.md) and the work so far:
 
 ## Where the lab stands
 
-Updated 2026-12-14 at the re-plan; see "Re-plan 2026-12-14" at the end.
+Updated 2026-12-14 at the second re-plan; see "Re-plan 2026-12-14 (second)" at the end.
 
 | Area | Current verified capability | Main known gap |
 | --- | --- | --- |
-| Navigation | Replay maps, swept-body route gate, heading-aware body planning (C4), detours, multi-goal missions, push recovery mid-route (49/50), loop closure and relocalization in Node and in the lab, matching exactly | Body planning is not in the lab's route preview; C4's obstacle-watch fixture failed as declared |
+| Navigation | Replay maps, swept-body route gate, heading-aware body planning in Node and in the lab (C4, C5), body-shaped obstacle watch (C4b), detours, multi-goal missions, push recovery mid-route (49/50), loop closure and relocalization, all matching Node exactly in Edge | No late insertions close in front of a walking robot; C4's fixture 5 stays missed as declared |
 | Stance | Pose IK with feasibility preview; supported stances on soft servos; slope-compensated stance | No ankle roll, so lateral targets are unreachable |
 | Push recovery | Stepping plus hand-back: 100/100 held-out, two pushes, return to start, model variants, 4 of 5 terrains | Strong backward pushes (above 0.50 m/s at 180°) and the 5° side slope; no available gait steps backward fast enough |
-| Sensors | IMU noise and latency, LiDAR and depth self-occlusion, all off by default; mapping math engine-independent (B4a) | Not combined in one run; no camera noise |
-| Learning and evidence | ES trainer, parallel evaluation, external gait evaluation (`npm run eval:gait`), 21 manifests that reproduce every evidence file; fast suite 154 s | No trained push-recovery gait that steps backward fast enough |
-| Platform | `RobotEpisode`, Microduck and Go1 in the lab; Go1 seeded push tests (E4) | Go1 has no terrain or navigation features |
+| Sensors | IMU noise and latency, LiDAR and depth self-occlusion, depth camera noise, all off by default and run combined (B5); mapping math engine-independent (B4a) | Realism models are Microduck-only; all are assumed, not identified |
+| Learning and evidence | ES trainer, parallel evaluation, external gait evaluation (`npm run eval:gait`), manifests that reproduce every evidence file | No trained push-recovery gait that steps backward fast enough; fast suite near its 240 s budget under load |
+| Platform | `RobotEpisode`, Microduck and Go1 in the lab; Go1 seeded pushes (E4), terrain (E5) and route following in a Go1-scale lab (E6) | Go1 creeps downhill standing on slopes; no Go1 pushes during routes, terrain in the lab or sensor realism |
 
 ## Tracks and objectives
 
@@ -65,6 +65,7 @@ validation notes before that run.
 | B4a | **Engine-independent math for mapping.** Done 2026-12-14: fdlibm ports of sin, cos and atan2 equal Node's Math bit for bit, no Node record changed, and B4's Edge check passes exactly (0 differing numbers, down from 859 of 974). Criteria declared 2026-12-14 below. New 2026-12-11. Replace the `Math` transcendental functions used by LiDAR odometry, scan matching, loop closure and relocalization with deterministic JavaScript versions, so Node and every browser compute bit-identical results. | B4's Edge check then passes with exact equality. Every changed B1, B2 and navigation record is regenerated, and each change is explained; discrete outcomes (closures, relocalizations, route results) are unchanged, or each change is explained. |
 | B5 | **Combined sensor realism.** New 2026-12-14. Done 2026-12-14: with both on, route push went from 49 passed + 1 replan refused to 49 passed + 1 fallen; missions were unchanged. Both changes come from the IMU model. Criteria declared 2026-12-14 below. Run IMU noise and latency (B3a) and LiDAR self-occlusion (B3b) together, in one run. | The route-plus-push suite (C2) and the mission suite rerun with both on, on their frozen seeds, with each changed outcome recorded and explained. With both off, every record is unchanged. |
 | B6 | **Depth camera noise.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14: flat-wall statistics match the declared model, and in Edge the lab option is seeded, repeatable and exactly off when off. A seeded depth noise model (range-proportional noise, dropout and edge flicker), off by default. | Declared noise parameters; with it off, every capture and record is unchanged; with it on, captures are seeded and reproducible, and the noise statistics on a flat-wall fixture match the declared model. |
+| B7 | **IMU realism on Go1.** New 2026-12-14 (second re-plan). Apply B3a's assumed IMU model to what Go1's policy reads (gravity and gyro), not to scoring. | Declared before the run: the E4 held-out contract pushes and the E6 fixture routes rerun with it on; each changed outcome is listed with its mechanism. With it off, every record is unchanged. |
 | B3a | **IMU noise and latency.** Done 2026-12-10 (stance 27→21%, residual 50→46%, stepping 100→98, hand-back 100/100 unchanged; every change explained). Split from B3 2026-12-10; criteria declared below. A seeded IMU model in the coupled sim, applied to what controllers read. | The held-out recovery suites rerun with it on, with each changed outcome recorded and explained; with it off, every fixture is unchanged. |
 | B3b | **LiDAR and depth self-occlusion.** Done 2026-12-11 (no navigation outcome changed; the neck briefly hides the forward sector; lab option checked in Edge). Split from B3 2026-12-10. Rays that hit the robot's own body. Criteria declared 2026-12-11 below. | Navigation suites rerun with it on, with each changed outcome recorded and explained. |
 
@@ -77,6 +78,7 @@ validation notes before that run.
 | C4 | **Heading-aware body clearance.** Open: bar missed on one fixture, 2026-12-11. Fixtures 1–4 met: three routes the circle refuses were planned and walked with no scene contact, and the blocked turn was refused. Declared fixture 5 put the test block touching the robot, because the insertion guard uses root distance, so it failed; supplementary fixture 5b stopped cleanly. A body-aware insertion guard (2026-12-13) now refuses that insertion without contact; fixture 5's declared `blocked` bar stays missed. Criteria declared 2026-12-11 below. New 2026-12-11. C1 gates routes on the swept body but plans with a point radius. Plan in position and heading, so a route can turn the body to fit where the gate now refuses. | New fixtures where the current planner refuses but a heading-aware route exists are planned and executed without contact. Existing obstacle, detour, route-push and mission results are unchanged, or each change is explained. |
 | C4b | **Body-watch stops on accepted insertions.** Done 2026-12-14: 60/60 held-out insertions accepted and blocked, with no test-block or scene contact. All insertions came early, so no stop was closer than 12.5 cm. Criteria declared 2026-12-14 below. New 2026-12-14. C4's fixture 5 failed as declared and cannot be rerun to pass, because the guard now refuses that insertion. Test the body-shaped obstacle watch on a frozen set of seeded block insertions along body-planned routes. | Declared before the frozen run: a seed set of insertion times and positions on the C4 routes. Every insertion the body-aware guard accepts ends `blocked`, with no test-block contact and no scene contact; refused insertions are counted and reported. C4 stays recorded as missed on fixture 5. |
 | C5 | **Body planning in the lab.** Done 2026-12-14: chosen-pose starts; body-planner fallback when the circle refuses; Edge plans equal Node exactly and the run matches Node bit for bit. Criteria declared 2026-12-14 below. New 2026-12-14. When the circle planner refuses a replay route, the lab's route preview falls back to `planBodyRoute`, from the robot's current heading, and draws the swept body. | Circle-planned previews and every existing Edge check are unchanged; a C4 fixture start planned in the lab equals the Node plan exactly and executes without scene contact in Edge. |
+| C4c | **Late insertions ahead of a walking robot.** New 2026-12-14 (second re-plan). C4b's insertions all came early, so no stop was closer than 12.5 cm. Seed insertions while Microduck is walking, ahead of it along the body-planned route, at declared distances. | Declared before the frozen run: a development and a held-out seed set. Every insertion the body-aware guard accepts ends `blocked` with no test-block or scene contact; refused insertions are counted. Report the closest stop. |
 | C3 | **Multi-goal missions.** Done 2026-12-10 (`missionGoals`; blocked legs named). A sequence of goals with replanning between legs. | A declared three-goal mission on a replay map completes, or reports a blocked leg explicitly. |
 
 ### D. Learning infrastructure
@@ -96,6 +98,9 @@ validation notes before that run.
 | E4 | **Go1 push testing.** Done 2026-12-13: held-out contract pushes (0.5–2.5 m/s) 100/100 recovered with no limit violations; stress pushes (2.5–4.0 m/s) 92/100; Edge matches Node exactly on three seeds. Criteria declared 2026-12-13 below. New 2026-12-11. Run the Push Lab's seeded pushes on Go1 with its Playground policy, through `RobotEpisode`. | Declared before the frozen run: a held-out seed set and a push range for Go1, with success, fall and settle definitions. Results are recorded whatever they are, and the Edge check covers Go1 pushes. |
 | E5 | **Go1 on terrain.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. Held-out pushes meet the bar on all five terrains (95–100/100, 0 limit steps), and walking meets its bar on all five. Standing misses only on the three slopes (5.8–6.0 cm downhill creep against a 5 cm limit). Load the lab's declared terrains (slopes and near-edge steps from `terrain.ts`) into the Go1 scene, and run standing, walking and E4's pushes on them. | Declared before the frozen run: per-terrain bars for standing, a 0.5 m/s walk, and E4's held-out contract pushes. Results are recorded whatever they are; flat-ground records are unchanged. |
 | E6 | **Go1 route following.** New 2026-12-14. Criteria declared 2026-12-14 below. Done 2026-12-14. In the Go1-scale lab, all three fixture routes passed (7.4–8.7 cm true goal error, no body contact), and Edge equals Node exactly. Drive Go1's joystick command from the replay-route follower, so Go1 walks a planned route on a replay map. | Declared before the run: on fixture routes of the lab map, Go1 reaches each goal within a declared tolerance with no scene contact beyond its feet. Checked in Edge. |
+| E5a | **Go1 position hold on slopes.** New 2026-12-14 (second re-plan). E5 found Go1 creeping downhill at about 6.4 mm/s under a zero command. Add an outer loop that commands the joystick velocity against measured drift, from a declared sensor (trunk velocity or LiDAR odometry). | E5's standing bar (tilt ≤ 5°, height change ≤ 3 cm, drift ≤ 5 cm in 10 s) on all three slopes; E5's push and walk records unchanged with the loop off; pushes rerun with it on and reported. |
+| E7 | **Go1 route plus push.** New 2026-12-14 (second re-plan). C2 for Go1: an E4 contract-range push mid-route on the E6 fixture routes; Go1 recovers under its policy, relocalizes if needed and resumes. | Declared before the frozen run: development seeds, then held-out seeds. At least 95 % of held-out cases reach the goal within E6's tolerance with no body contact; every failure has a mechanism. |
+| E8 | **Go1 terrain in the lab.** New 2026-12-14 (second re-plan). A terrain selector on the lab's Go1 card, using E5's terrains, with the push test available on each. | Edge: switching terrain resets cleanly; one held-out push seed per terrain equals the E5 record exactly; flat behaviour unchanged. |
 | E3 | **Robot selector in the lab.** Done 2026-12-10 (interactive Go1 in the lab; Microduck restored exactly). Criteria declared 2026-12-10 below. | Switching robots resets cleanly. Existing Microduck checks are unchanged. |
 
 **B6 thresholds (declared 2026-12-14, before implementation).**
@@ -446,6 +451,7 @@ validation notes before that run.
 | F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Rebalanced 2026-12-10 after E2 and A5a: 227 s with a compiled-model cache. Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
 | F4 | **Fast-suite headroom.** Done 2026-12-11 (148 s with 4 workers, no test removed). New 2026-12-11. `npm run test:robot` took 240 s after A2a, at its budget. Slice or move to full mode the slowest fast tests, keeping every evidence file checked by some command. | Under 210 s on the development machine with no game running. Every manifest's evidence is still checked by `test:robot`, `test:robot:full` or `npm run reproduce`. |
+| F5 | **Fast-suite headroom, again.** New 2026-12-14 (second re-plan). `npm run test:robot` measured 247 s (C5) and 243 s (B6) while games used the CPU, and 158–210 s otherwise. Time it on a quiet machine; if it is above 210 s, move the slowest frozen-record checks to full mode. | Three quiet runs within 210 s, no test removed, and full mode still checks every record. |
 
 ### G. Hardware gate (not scheduled)
 
@@ -496,5 +502,31 @@ Re-plan at the end of each objective if its measurements change the picture.
 - **A2, A2a and A5's side-slope rerun** wait on a trained push-recovery gait. `npm run eval:gait` is how one gets evaluated.
 - **G (hardware)** stays a gate.
 - **Ankle-roll stance** is a hardware limit of the Microduck model.
+
+Each objective declares its criteria in this file before implementation or any frozen run. Re-plan at the end of each objective if its measurements change the picture.
+
+## Re-plan 2026-12-14 (second)
+
+**What changed.**
+- Every item of the first 2026-12-14 order is done.
+- Two measured gaps are now the most concrete next steps:
+  - E5 found Go1 creeping downhill on 5° slopes, missing its standing drift bar.
+  - C4b's insertions all came early, so the body watch has not been tested close in front of a walking robot.
+- Go1 now has pushes, terrain and route following, but not together, and not in the lab or under sensor realism.
+- The fast suite ran over its budget twice under machine load.
+
+**Order.**
+1. **F5, fast-suite headroom.** Small and blocks nothing, but every later objective adds fast tests.
+2. **E5a, Go1 position hold on slopes.** Closes E5's missed bar without changing E5's record.
+3. **E7, Go1 route plus push.** Combines E4 and E6, as C2 did for Microduck.
+4. **C4c, late insertions ahead of a walking robot.** The open half of C4b.
+5. **E8, Go1 terrain in the lab.** Brings E5 to the browser.
+6. **B7, IMU realism on Go1.** Carries B3a's model to the second robot.
+
+**Parked.**
+- **A2, A2a and A5's side-slope rerun** wait on a trained push-recovery gait. `npm run eval:gait` is how one gets evaluated.
+- **G (hardware)** stays a gate.
+- **Ankle-roll stance** is a hardware limit of the Microduck model.
+- **Depth in navigation** (obstacle detection from the depth camera) is a larger design question; it waits until the order above is done.
 
 Each objective declares its criteria in this file before implementation or any frozen run. Re-plan at the end of each objective if its measurements change the picture.
