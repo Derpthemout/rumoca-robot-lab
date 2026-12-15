@@ -1758,3 +1758,21 @@ The criteria were declared in the roadmap before implementation.
 **Limits.**
 - The model is assumed, not identified from a camera.
 - It is not applied to LiDAR, and no navigation suite uses depth.
+
+## Fast-suite headroom, again (roadmap F5) — met — 2026-12-15
+
+The bar was declared in the roadmap row: three quiet runs within 210 s, with no test removed.
+
+- Before the runs, the machine's CPU load was 9 %. No process was using more than 1 % of the CPU; a game client was open but idle.
+- `npm run test:robot`, three runs back to back, each 118 passed, 1 expected failure, 20 skipped:
+
+| Run | Duration |
+| --- | --- |
+| 1 | 122.9 s |
+| 2 | 120.9 s |
+| 3 | 122.4 s |
+
+- No test was moved or removed, and full mode is unchanged.
+- The earlier timings over budget (247 s at C5 and 243 s at B6) came from a heavily loaded machine; a running game used about 2 CPU-hours during B6's runs. The suite has about 85 s of headroom on a quiet machine.
+
+**Limits.** Timings depend on the machine: this one has 22 threads, and the suite runs with 4 workers.

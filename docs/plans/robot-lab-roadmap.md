@@ -451,7 +451,7 @@ validation notes before that run.
 | F2 | Done 2026-12-10 (194 s default run, 4-minute budget; `test:robot:full` for frozen sweeps). Rebalanced 2026-12-10 after E2 and A5a: 227 s with a compiled-model cache. Keep `npm run test:robot` fast enough to run every time. Measure it, and move long sweeps behind a separate script if needed. | Documented runtime budget, with every evidence fixture still checked by some command. |
 | F3 | Point `Handoff.md` at this roadmap and the next objective ID. | Done when this plan is committed. |
 | F4 | **Fast-suite headroom.** Done 2026-12-11 (148 s with 4 workers, no test removed). New 2026-12-11. `npm run test:robot` took 240 s after A2a, at its budget. Slice or move to full mode the slowest fast tests, keeping every evidence file checked by some command. | Under 210 s on the development machine with no game running. Every manifest's evidence is still checked by `test:robot`, `test:robot:full` or `npm run reproduce`. |
-| F5 | **Fast-suite headroom, again.** New 2026-12-14 (second re-plan). `npm run test:robot` measured 247 s (C5) and 243 s (B6) while games used the CPU, and 158–210 s otherwise. Time it on a quiet machine; if it is above 210 s, move the slowest frozen-record checks to full mode. | Three quiet runs within 210 s, no test removed, and full mode still checks every record. |
+| F5 | **Fast-suite headroom, again.** Done 2026-12-15: three quiet runs took 121–123 s; no rebalancing needed. New 2026-12-14 (second re-plan). `npm run test:robot` measured 247 s (C5) and 243 s (B6) while games used the CPU, and 158–210 s otherwise. Time it on a quiet machine; if it is above 210 s, move the slowest frozen-record checks to full mode. | Three quiet runs within 210 s, no test removed, and full mode still checks every record. |
 
 ### G. Hardware gate (not scheduled)
 
@@ -516,7 +516,7 @@ Each objective declares its criteria in this file before implementation or any f
 - The fast suite ran over its budget twice under machine load.
 
 **Order.**
-1. **F5, fast-suite headroom.** Small and blocks nothing, but every later objective adds fast tests.
+1. **F5, fast-suite headroom.** Done 2026-12-15 (121–123 s on a quiet machine).
 2. **E5a, Go1 position hold on slopes.** Closes E5's missed bar without changing E5's record.
 3. **E7, Go1 route plus push.** Combines E4 and E6, as C2 did for Microduck.
 4. **C4c, late insertions ahead of a walking robot.** The open half of C4b.
