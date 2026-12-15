@@ -1,0 +1,48 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "go1-terrain-held-out",
+  "objective": "E5",
+  "description": "Go1 held-out contract pushes on the E5 terrains under Playground's joystick policy.",
+  "seeds": [
+    {
+      "name": "held-out",
+      "first": 9000000,
+      "count": 100
+    }
+  ],
+  "policies": [
+    {
+      "path": "public/robots/go1/go1_policy.onnx",
+      "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-go1-terrain.test.ts",
+          "-t",
+          "held-out"
+        ],
+        "env": {
+          "UPDATE_GO1_TERRAIN_HELD_OUT": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/go1-terrain/held-out.json",
+      "contentSha256": "4c0299314b38fc8667acbfddff55dcf895936b7f3c6f1bdd6cbb04a6365ff37b"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import {RobotEpisode} from './episode';
 import type {MujocoArticulatedRobot,MujocoRobotState} from './episode-robots';
 import {Go1JoystickController,type Go1Inference} from './go1';
 import {seededRandom} from './seeded-random';
+import {groundHeight,groundNormal,type Terrain} from './terrain';
 
 /**
  * Roadmap E4: seeded pushes on Go1 under Playground's joystick policy with a zero command, run through RobotEpisode.
@@ -33,7 +34,19 @@ export interface Go1PushOutcome {
   steps:number;limitViolationSteps:number;peakTiltDeg:number;minHeightMetres:number;driftMetres:number;finalTiltDeg:number;finalSpeed:number;
 }
 
-const tiltOf=(s:MujocoRobotState)=>{const [,x,y]=s.root.quaternion;return Math.acos(Math.min(1,1-2*(x*x+y*y)))*180/Math.PI;};
+const flatTilt=(s:MujocoRobotState)=>{const [,x,y]=s.root.quaternion;return Math.acos(Math.min(1,1-2*(x*x+y*y)))*180/Math.PI;};
+/**
+ * Roadmap E5 measures: tilt from the starting surface's normal, and root height above the ground beneath it. On flat ground
+ * they are E2's and E4's measures, computed the same way.
+ */
+export function go1Measures(terrain:Terrain){
+  if(terrain.kind==='flat')return {tiltDeg:flatTilt,height:(s:MujocoRobotState)=>s.root.position[2]};
+  const n=groundNormal(terrain);
+  return {tiltDeg:(s:MujocoRobotState)=>{const [w,x,y,z]=s.root.quaternion;
+      const up=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+      return Math.acos(Math.max(-1,Math.min(1,up[0]*n[0]+up[1]*n[1]+up[2]*n[2])))*180/Math.PI;},
+    height:(s:MujocoRobotState)=>s.root.position[2]-groundHeight(terrain,s.root.position[0],s.root.position[1])};
+}
 const speedOf=(s:MujocoRobotState)=>Math.hypot(s.root.linearVelocity[0],s.root.linearVelocity[1]);
 
 /** One push episode on a fresh reset. `push` overrides the seed's push (the seed still names the episode). */
@@ -43,10 +56,10 @@ export async function runGo1Push(robot:MujocoArticulatedRobot,home:readonly numb
   const steps=Math.round(GO1_PUSH.episodeSeconds/.02),pushStep=Math.round(GO1_PUSH.pushAtSeconds/.02);
   const episode=new RobotEpisode(robot,new Go1JoystickController(home,infer,()=>GO1_PUSH.command),{seed,maxSteps:steps});
   episode.reset();
-  const limits=robot.description.jointLimits;
+  const limits=robot.description.jointLimits,{tiltDeg:tiltOf,height}=go1Measures(robot.terrain);
   let state=robot.snapshot();record?.(state);
   const start=state.root.position;
-  let limitViolationSteps=0,peakTiltDeg=tiltOf(state),minHeightMetres=state.root.position[2],fellAtSeconds:number|null=null,settledAtSeconds:number|null=null;
+  let limitViolationSteps=0,peakTiltDeg=tiltOf(state),minHeightMetres=height(state),fellAtSeconds:number|null=null,settledAtSeconds:number|null=null;
   for(let step=0;!episode.done;step++){
     // The push lands between control steps, after the state the policy saw at pushAtSeconds was recorded.
     if(step===pushStep)robot.pushRoot(push.speed*Math.cos(push.headingRad),push.speed*Math.sin(push.headingRad));
@@ -54,12 +67,12 @@ export async function runGo1Push(robot:MujocoArticulatedRobot,home:readonly numb
     state=robot.snapshot();record?.(state);
     if(state.q.some((q,i)=>q<limits[i][0]-.001||q>limits[i][1]+.001))limitViolationSteps++;
     const tilt=tiltOf(state);
-    peakTiltDeg=Math.max(peakTiltDeg,tilt);minHeightMetres=Math.min(minHeightMetres,state.root.position[2]);
+    peakTiltDeg=Math.max(peakTiltDeg,tilt);minHeightMetres=Math.min(minHeightMetres,height(state));
     if(state.time>GO1_PUSH.pushAtSeconds){
       const quiet=tilt<5&&speedOf(state)<.05;
       if(!quiet)settledAtSeconds=null;else if(settledAtSeconds===null)settledAtSeconds=state.time;
     }
-    if(tilt>=45||state.root.position[2]<.15){fellAtSeconds=state.time;break;}
+    if(tilt>=45||height(state)<.15){fellAtSeconds=state.time;break;}
   }
   const fallen=fellAtSeconds!==null,end=state.root.position;
   const success=!fallen&&settledAtSeconds!==null&&settledAtSeconds<=GO1_PUSH.episodeSeconds-.5+1e-9;
@@ -75,7 +88,7 @@ export async function go1PushRecord(robot:MujocoArticulatedRobot,home:readonly n
   const episodes:Go1PushOutcome[]=[];
   for(let seed=first;seed<first+count;seed++)episodes.push(await runGo1Push(robot,home,infer,seed,go1PushForSeed(seed,rangeOf(range))));
   const settled=episodes.filter(e=>e.success).map(e=>e.settledAtSeconds!-GO1_PUSH.pushAtSeconds).sort((a,b)=>a-b);
-  return {format:'go1-push-record',version:1,contract:GO1_PUSH,range,speedRange:rangeOf(range),seeds:{first,count},
+  return {format:'go1-push-record',version:1,contract:GO1_PUSH,...(robot.terrain.kind==='flat'?{}:{terrain:robot.terrain}),range,speedRange:rangeOf(range),seeds:{first,count},
     summary:{successes:episodes.filter(e=>e.success).length,falls:episodes.filter(e=>e.fallen).length,
       unsettled:episodes.filter(e=>!e.success&&!e.fallen).length,limitViolationSteps:episodes.reduce((n,e)=>n+e.limitViolationSteps,0),
       medianSettleSecondsAfterPush:settled.length?settled[Math.floor(settled.length/2)]:null,
