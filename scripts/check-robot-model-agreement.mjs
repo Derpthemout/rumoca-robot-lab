@@ -101,6 +101,18 @@ try {
   assert.ok(Number(occludedView.blocked) > 0);
   assert.ok(Number(occludedView.returns) < Number(openView.returns));
   assert.deepEqual(restoredView, openView);
+  // Roadmap B6: seeded depth noise is repeatable at one step, reports its dropped pixels and switches off exactly.
+  await ui('#depthNoise').check();
+  const noisyView = await captureStatus(), noisyAgain = await captureStatus();
+  await ui('#depthNoise').uncheck();
+  const noiseOffView = await captureStatus();
+  assert.deepEqual(noisyAgain, noisyView);
+  assert.ok(Number(noisyView.depthDropped) > 0);
+  assert.notEqual(noisyView.ranges, openView.ranges);
+  assert.equal(openView.depthDropped, '');
+  assert.deepEqual(noiseOffView, openView);
+  const depthNoise = {droppedPixels: Number(noisyView.depthDropped), returnsOff: Number(openView.returns), returnsOn: Number(noisyView.returns)};
+  console.log('depth noise', JSON.stringify(depthNoise));
   const selfOcclusion = {returnsOff: Number(openView.returns), returnsOn: Number(occludedView.returns), blockedRays: Number(occludedView.blocked)};
   await ui('#sp').fill('0');await ui('#sy').fill('0.03');await ui('#sw').fill('20');
   await ui('#sensor').selectOption('lidar');
@@ -531,7 +543,7 @@ try {
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward, pushes: go1Pushes};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record', 'chosen-pose routes with the body-planner fallback match the Node reference', 'Go1 follows a planned route in the Go1-scale lab exactly as in Node'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'depth camera noise option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record', 'chosen-pose routes with the body-planner fallback match the Node reference', 'Go1 follows a planned route in the Go1-scale lab exactly as in Node'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,

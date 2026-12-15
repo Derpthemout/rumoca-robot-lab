@@ -1,0 +1,103 @@
+{
+ "format": "depth-noise-fixture",
+ "version": 1,
+ "model": {
+  "edgeJumpMetres": 0.05,
+  "edgeFlickerProbability": 0.5,
+  "dropoutProbability": 0.02,
+  "rangeSigmaFraction": 0.01
+ },
+ "seed": 7,
+ "cameraHeightMetres": 0.5,
+ "results": [
+  {
+   "id": "wall-0.5m",
+   "captures": 200,
+   "returnsPerCapture": 1536,
+   "edgePixels": 0,
+   "idealRangeMetres": [
+    0.5000723319857732,
+    0.6038672620779652
+   ],
+   "residual": {
+    "samples": 301089,
+    "mean": -0.002025954822846212,
+    "std": 1.0010656341464859
+   },
+   "dropout": {
+    "samples": 307200,
+    "rate": 0.019892578125,
+    "allowed": 0.0007577722283113838
+   },
+   "edgeMissing": null
+  },
+  {
+   "id": "wall-1.0m",
+   "captures": 200,
+   "returnsPerCapture": 1536,
+   "edgePixels": 0,
+   "idealRangeMetres": [
+    1.000144664716712,
+    1.2077345250557623
+   ],
+   "residual": {
+    "samples": 301089,
+    "mean": -0.0020259548228462074,
+    "std": 1.0010656341464854
+   },
+   "dropout": {
+    "samples": 307200,
+    "rate": 0.019892578125,
+    "allowed": 0.0007577722283113838
+   },
+   "edgeMissing": null
+  },
+  {
+   "id": "wall-2.0m",
+   "captures": 200,
+   "returnsPerCapture": 1536,
+   "edgePixels": 0,
+   "idealRangeMetres": [
+    2.00028933017859,
+    2.415469051011357
+   ],
+   "residual": {
+    "samples": 301089,
+    "mean": -0.002025954822846219,
+    "std": 1.001065634146485
+   },
+   "dropout": {
+    "samples": 307200,
+    "rate": 0.019892578125,
+    "allowed": 0.0007577722283113838
+   },
+   "edgeMissing": null
+  },
+  {
+   "id": "edge-1.0m-over-2.0m",
+   "captures": 200,
+   "returnsPerCapture": 1536,
+   "edgePixels": 64,
+   "idealRangeMetres": [
+    1.000144664716712,
+    2.415469051011357
+   ],
+   "residual": {
+    "samples": 288541,
+    "mean": -0.0019115815582457485,
+    "std": 1.0014490113501677
+   },
+   "dropout": {
+    "samples": 294400,
+    "rate": 0.019901494565217392,
+    "allowed": 0.0007740702698132099
+   },
+   "edgeMissing": {
+    "samples": 12800,
+    "rate": 0.516015625,
+    "expected": 0.51,
+    "allowed": 0.013255600231600228
+   }
+  }
+ ]
+}

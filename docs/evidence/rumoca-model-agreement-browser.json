@@ -16,6 +16,7 @@
     "reset",
     "manual LiDAR mount transform",
     "depth self-occlusion option",
+    "depth camera noise option",
     "deterministic walking trace replay",
     "replay route preview, coupled execution and unknown goal rejection",
     "seeded LiDAR stress test",

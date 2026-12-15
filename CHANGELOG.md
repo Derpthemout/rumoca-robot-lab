@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- The lab's depth camera has an optional seeded noise model: edge flicker, 2 % dropout and range noise of 1 % of range (roadmap B6). Flat-wall statistics match the declared model, and with it off captures are unchanged.
 - Go1 follows planned routes (roadmap E6): in a ×3 copy of the lab, it maps with a LiDAR walk, plans with a 0.35 m footprint and walks three fixture routes to within 9 cm of each goal without body contact. The lab's Go1 card gains Follow route, which matches Node exactly in Edge.
 - Go1 can run on the lab's 5° slopes and on 3 cm steps (roadmap E5). Held-out pushes recover 95–100/100 on every terrain and walking meets its bar on all of them. Standing on slopes creeps downhill about 6 cm in 10 s, missing the 5 cm drift bar.
 - The route-push and mission suites were rerun with the assumed IMU model and LiDAR self-occlusion together (roadmap B5). One push seed now falls and one previously refused replan now passes; both changes come from the IMU model. Missions are unchanged.

@@ -1,0 +1,39 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "depth-noise-flat-wall",
+  "objective": "B6",
+  "description": "Seeded depth camera noise statistics on flat-wall and edge fixtures.",
+  "seeds": [
+    {
+      "name": "noise seed",
+      "first": 7,
+      "count": 1
+    }
+  ],
+  "packages": {
+    "three": "0.180.0",
+    "vitest": "4.1.11"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-depth-noise.test.ts"
+        ],
+        "env": {
+          "UPDATE_DEPTH_NOISE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/depth-noise/flat-wall.json",
+      "contentSha256": "2e25141cf00e391ad26067ade6840ba4cc388d0b6f29d26ea7ddb97f502c415f"
+    }
+  ]
+}
