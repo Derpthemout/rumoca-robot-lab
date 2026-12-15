@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Re-timed the fast robot suite on a quiet machine (roadmap F5): 121–123 s across three runs, within the 240 s budget, with no test moved. The earlier over-budget times came from machine load.
+
 ## 2026-12-14
 
 - The lab's depth camera has an optional seeded noise model: edge flicker, 2 % dropout and range noise of 1 % of range (roadmap B6). Flat-wall statistics match the declared model, and with it off captures are unchanged.
