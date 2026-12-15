@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Go1 can run on the lab's 5° slopes and on 3 cm steps (roadmap E5). Held-out pushes recover 95–100/100 on every terrain and walking meets its bar on all of them. Standing on slopes creeps downhill about 6 cm in 10 s, missing the 5 cm drift bar.
 - The route-push and mission suites were rerun with the assumed IMU model and LiDAR self-occlusion together (roadmap B5). One push seed now falls and one previously refused replan now passes; both changes come from the IMU model. Missions are unchanged.
 - The lab's route preview can start from a chosen pose (position and heading). When the circle planner refuses, it falls back to the body planner and draws the robot's outline along the route (roadmap C5). In Edge, plans and a run match Node exactly.
 - Tested the body-shaped obstacle watch on seeded test-block insertions along the body-planned routes (roadmap C4b). All 60 held-out insertions stopped the robot with no contact.

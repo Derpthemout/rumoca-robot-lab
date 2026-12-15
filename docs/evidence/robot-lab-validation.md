@@ -1633,3 +1633,45 @@ The criteria were declared in the roadmap before implementation and before any G
 **Slope drift mechanism.** A probe of the standing run on `slope-up-5` and `slope-side-5` measured a steady downhill creep of about 6.4 mm/s from about 1 s onward (−x on the uphill slope, −y on the side slope). It is not a placement artifact: drift at 0.5 s was under 5 mm. Over 10 s the creep exceeds the bar, so standing on a 5° slope misses E2's drift limit. Tilt and height stay well within it. Playground's policy was trained on flat ground; a zero command does not hold position against the slope.
 
 No limit-violation steps occurred on any terrain.
+
+## Go1 on terrain (roadmap E5) — held-out record and verdict — 2026-12-14
+
+Held-out pushes use seeds 9,000,000–9,000,099 in the contract range (0.5–2.5 m/s). They ran once, after the development record was committed. Evidence: `docs/evidence/go1-terrain/held-out.json`, manifest `go1-terrain-held-out`.
+
+| Terrain | Held-out pushes (bar ≥ 95/100, 0 limit steps) | Stand | Walk |
+| --- | --- | --- | --- |
+| `slope-up-5` | **met**, 99/100; 1 fall | missed (drift) | met |
+| `slope-down-5` | **met**, 100/100 | missed (drift) | met |
+| `slope-side-5` | **met**, 100/100 | missed (drift) | met |
+| `step-up-3cm` | **met**, 97/100; 3 falls | met | met |
+| `step-down-3cm` | **met**, 95/100, exactly at the bar; 1 fall, 4 unsettled | met | met |
+
+No limit-violation steps occurred on any terrain.
+
+**Failures and mechanisms.**
+- **`step-up-3cm`, 3 falls:**
+  - The pushes were 2.38 m/s at 304°, 1.81 m/s at 5° and 2.08 m/s at 8°: toward the edge, which lies 4 cm past the front toes.
+  - All three fell 0.26–0.30 s after the push, with peak tilt 46–52°.
+  - The five development falls were also pushes at headings within 20° of the edge.
+  - The fast falls suggest the front feet catch the riser. That is inferred from the headings and timing; the contacts were not inspected.
+- **`step-down-3cm`:**
+  - One fall: seed 9,000,014 (2.38 m/s at 304°), the same push that falls on the step-up.
+  - Four unsettled episodes, never above 6.2° tilt. Each was still moving or tilted past 5° after 3.5 s. Two ended at rest, tilted 5.9° and 6.2° from vertical, just past the 5° settle limit. Their cause was not diagnosed.
+- **`slope-up-5`, 1 fall:** a 0.87 m/s push at 72° (across the slope) fell 1.1 s after the push. It is the only fall among 600 slope push episodes (development and held-out). Its cause was not diagnosed.
+
+**Verdict against the declared bars.**
+- Pushes meet the bar on all five terrains.
+- Walking meets the bar on all five.
+- Standing meets the bar on both steps. It misses on all three slopes: a steady downhill creep of about 6.4 mm/s gives 5.8–6.0 cm drift in 10 s against a 5 cm limit.
+- The bars stay as declared. Holding position on a slope needs a policy that counters gravity along the ground; Playground's flat-trained joystick policy with a zero command does not.
+
+**Checks.**
+- `npm run test:robot:full`: 148 passed, 1 expected failure, 1 skipped, in 873 s. The flat Go1 records (E2, E4) and every other record are unchanged.
+- `npm run test:robot`: 115 passed, 1 expected failure, in 210 s.
+- TypeScript and the production build passed. The Edge check passed, including its Go1 held-out push seeds on flat ground.
+- Both `go1-terrain` manifests record their output hashes.
+
+**Limits.**
+- Simulation only; there is no Go1 hardware.
+- The lab does not offer Go1 terrain yet.
+- One terrain instance per kind: one slope angle and one step height and edge distance.
