@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Go1 follows planned routes (roadmap E6): in a ×3 copy of the lab, it maps with a LiDAR walk, plans with a 0.35 m footprint and walks three fixture routes to within 9 cm of each goal without body contact. The lab's Go1 card gains Follow route, which matches Node exactly in Edge.
 - Go1 can run on the lab's 5° slopes and on 3 cm steps (roadmap E5). Held-out pushes recover 95–100/100 on every terrain and walking meets its bar on all of them. Standing on slopes creeps downhill about 6 cm in 10 s, missing the 5 cm drift bar.
 - The route-push and mission suites were rerun with the assumed IMU model and LiDAR self-occlusion together (roadmap B5). One push seed now falls and one previously refused replan now passes; both changes come from the IMU model. Missions are unchanged.
 - The lab's route preview can start from a chosen pose (position and heading). When the circle planner refuses, it falls back to the body planner and draws the robot's outline along the route (roadmap C5). In Edge, plans and a run match Node exactly.

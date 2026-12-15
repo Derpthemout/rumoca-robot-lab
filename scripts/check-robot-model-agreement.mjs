@@ -504,6 +504,19 @@ try {
     assert.equal(await page.evaluate(() => document.querySelector('#go1LabState').dataset.state), go1Initial);
   }
   console.log('go1 pushes', JSON.stringify(go1Pushes));
+  // Roadmap E6: the north-west fixture route in the Go1-scale lab equals the Node record exactly.
+  const go1RouteReference = JSON.parse(await readFile('docs/evidence/go1-route/fixtures.json', 'utf8')).routes.find(r => r.id === 'north-west');
+  await ui('#go1RouteFixture').selectOption('north-west');
+  await ui('#go1RouteTest').click();
+  await page.waitForFunction(() => document.querySelector('#go1RouteStatus').dataset.outcome, {}, {timeout: 240000});
+  await page.waitForFunction(() => !document.querySelector('#go1RouteTest').disabled, {}, {timeout: 60000});
+  const go1Route = JSON.parse(await page.evaluate(() => document.querySelector('#go1RouteStatus').dataset.outcome));
+  assert.equal(go1Route.phase, 'passed', JSON.stringify(go1Route));
+  for (const key of ['phase', 'trueGoalErrorMetres', 'finalRoot', 'endSeconds', 'sceneContactSteps', 'minBodyClearanceMetres', 'waypoints'])
+    assert.deepEqual(go1Route[key], go1RouteReference[key], `Go1 route north-west: ${key}`);
+  assert.match(await ui('#go1RouteStatus').innerText(), /^north-west: Passed at /);
+  assert.equal(await page.evaluate(() => document.querySelector('#go1LabState').dataset.state), go1Initial);
+  console.log('go1 route', JSON.stringify({phase: go1Route.phase, trueGoalErrorMetres: go1Route.trueGoalErrorMetres, endSeconds: go1Route.endSeconds}));
   await ui('input[name=robot][value=microduck] + span').click();
   await page.waitForFunction(() => document.querySelector('#coupledState').textContent.startsWith('Microduck'));
   assert.equal(await ui('#coupledState').innerText(), 'Microduck restored exactly as it was before switching robots.');
@@ -518,7 +531,7 @@ try {
   const robotSelector = {go1Model, stand: go1Stand, forward: go1Forward, pushes: go1Pushes};
   assert.deepEqual(errors, []);
   const checks = ['startup geometry gate', 'step', 'automatic depth capture', 'trace timestamps', 'reset',
-      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record', 'chosen-pose routes with the body-planner fallback match the Node reference'];
+      'manual LiDAR mount transform', 'depth self-occlusion option', 'deterministic walking trace replay', 'replay route preview, coupled execution and unknown goal rejection', 'seeded LiDAR stress test', 'live obstacle clearance stop', 'repeatable isolated obstacle scenarios', 'coupled detours and blocked-goal refusal', 'configured LiDAR recording, replay and navigation', 'loop closure and relocalization match the Node reference exactly', 'push-recovery policy matches Node outcomes', 'Push Lab seeded replay and live push', 'return to Rumoca', 'Go1 hashes, geometry and policy walk', 'robot selector: interactive Go1 and unchanged Microduck', 'Go1 seeded push tests match the Node held-out record', 'chosen-pose routes with the body-planner fallback match the Node reference', 'Go1 follows a planned route in the Go1-scale lab exactly as in Node'];
   const agreementOut = process.argv.indexOf('--agreement-out');
   if (agreementOut > 0) await writeFile(process.argv[agreementOut + 1], JSON.stringify({date: new Date().toISOString().slice(0, 10), status: 'passed',
     runtime: 'production Vite build, headless Microsoft Edge', modelAgreement: trace.model.modelAgreement, checks, browserErrors: errors,

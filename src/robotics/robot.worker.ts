@@ -71,7 +71,7 @@ async function go1Check(){
   } finally {robot.free();kinematics.free();}
 }
 /** Roadmap E3: the lab's interactive Go1, separate from the Microduck runtime so switching back leaves the Microduck untouched. */
-let go1Lab:{session:import('./go1').Go1LabSession;kinematics:RobotRuntime}|undefined;
+let go1Lab:{session:import('./go1').Go1LabSession;kinematics:RobotRuntime;create:()=>import('./episode-robots').MujocoArticulatedRobot}|undefined;
 let go1Policy:{bytes:Uint8Array;infer:import('./go1').Go1Inference}|undefined;
 function closeGo1Lab(){if(go1Lab){go1Lab.session.robot.free();go1Lab.kinematics.free();go1Lab=undefined;}}
 async function go1Open(){
@@ -88,7 +88,7 @@ async function go1Open(){
     const modelAgreement=go1.verifyGo1Kinematics(q=>kinematics.framesFor(q),robot,assets.profile,home);
     const session=new go1.Go1LabSession(robot,assets.profile,home,go1Policy.infer,q=>kinematics.framesFor(q));
     const view=session.reset();
-    go1Lab={session,kinematics};
+    go1Lab={session,kinematics,create:()=>go1.createGo1(engine,assets.files,assets.meshes,undefined,true)};
     return {engine:engine.mj_versionString(),hashesChecked:assets.hashesChecked,modelAgreement,links:assets.profile.links.map(l=>l.name),
       shapes:robot.visualGeometry(),commandLimits:go1.GO1_POLICY.commandLimits,view};
   } catch(error) {robot.free();kinematics.free();throw error;}
@@ -113,6 +113,11 @@ async function execute(data:any){
   if(data.type==='go1Open')return go1Open();
   if(data.type==='go1Close'){closeGo1Lab();return {closed:true};}
   if(data.type==='go1PushTest'){if(!go1Lab)throw Error('Open Go1 first');return go1Lab.session.pushTest(data.seed);}
+  if(data.type==='go1RouteTest'){
+    if(!go1Lab)throw Error('Open Go1 first');
+    const labRobot=go1Lab.create();
+    try {return await go1Lab.session.routeTest(labRobot,data.fixture);} finally {labRobot.free();}
+  }
   if(data.type==='go1Reset'){if(!go1Lab)throw Error('Open Go1 first');return go1Lab.session.reset();}
   if(data.type==='go1Advance'){
     if(!go1Lab)throw Error('Open Go1 first');

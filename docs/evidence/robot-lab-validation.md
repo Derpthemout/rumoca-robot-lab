@@ -1675,3 +1675,48 @@ No limit-violation steps occurred on any terrain.
 - Simulation only; there is no Go1 hardware.
 - The lab does not offer Go1 terrain yet.
 - One terrain instance per kind: one slope angle and one step height and edge distance.
+
+## Go1 route following (roadmap E6) — met — 2026-12-14
+
+The criteria were declared in the roadmap before implementation and before any Go1 route run. One sensor parameter was amended before any route ran (see below).
+
+**Change.**
+- The Go1-scale lab: `GO1_LAB_BOXES` scales every lab box except the floor by ×3, and `createGo1(..., lab=true)` adds them to Playground's scene with the floor's contact settings.
+- `MujocoArticulatedRobot.clearanceTo` measures, with `mj_geomDistance`, the distance from Go1's own collision shapes (geom group 3, which Playground's model leaves non-colliding apart from the feet) to the scaled boxes.
+- `src/robotics/go1-route.ts`:
+  - The map walk scans with a configured noiseless `VirtualLidar`: 256 rays, 5 Hz, 0.30 m height, 6 m range. `replayLidarTrace` builds the map from these scans.
+  - `planReplayRoute` plans from the first pose with a 0.35 m footprint.
+  - `runGo1Route` drives the joystick command with `followWaypoint`'s turn-or-walk law. It localizes with LiDAR odometry every control step and audits body clearance every step.
+- The lab's Go1 card has **Follow route**. It maps, plans and plays the route back with the scaled boxes shown, then resets Go1.
+
+**Amendment before any route ran.**
+- With the declared 128-ray sensor, the planner refused every fixture: "Start or goal lacks observed clearance".
+- At 2 m, 128 rays are about 10 cm apart, wider than the 5 cm map cells, so distant cells stayed unknown.
+- The sensor was changed to 256 rays, the virtual LiDAR's maximum, which needs a configured trace. The pass bars are unchanged.
+
+**Results** (Node, `docs/evidence/go1-route/fixtures.json`, manifest `go1-route-fixtures`). The map tracked 21 scans with 0.05 mm final position error.
+
+| Route | Distance | Waypoints | Result | End | True goal error | Body contacts | Closest body clearance | Max localization error |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `around-block-a` | 2.90 m | 23 | **passed** | 11.66 s | 7.4 cm | 0 | 20.5 cm | 0.3 cm |
+| `north-west` | 2.70 m | 2 | **passed** | 14.60 s | 8.4 cm | 0 | 48.0 cm | 0.5 cm |
+| `south-west` | 2.15 m | 2 | **passed** | 13.88 s | 8.7 cm | 0 | 36.4 cm | 1.1 cm |
+
+Peak tilt was at most 3.1°. The bar is met: all three routes passed, with goal errors within 11.4 cm and no contact beyond the feet. `around-block-a`'s 23 waypoints are the grid planner's diagonal staircase around block A; the follower took them one by one.
+
+**Edge.**
+- The lab ran `north-west` (map walk, plan and route). Phase, true goal error, final root position, end time, waypoints, contact steps and closest clearance equal the Node record exactly.
+- In the browser pane the route played back with the scaled walls and blocks. The status read "north-west: Passed at 14.60 s · 2.70 m route · true goal error 8.4 cm · 0 body contacts · closest body clearance 48.0 cm".
+- The browser agreement record lists the new check (23 checks).
+
+**Checks.**
+- `npm run test:robot:full`: 150 passed, 1 expected failure, 1 skipped, in 746 s. No earlier evidence file changed.
+- `npm run test:robot`: 116 passed, 1 expected failure, in 207 s.
+- TypeScript and the production build passed. The `go1-route-fixtures` manifest reproduces.
+
+**Limits.**
+- Simulation only.
+- The lab is scaled for Go1, not Go1 in the Microduck-sized room.
+- The virtual LiDAR is noiseless and does not see Go1's own body.
+- Body contact is a geometric check on Playground's collision shapes, which are simpler than the meshes.
+- Three fixtures, no obstacles or pushes during the route.

@@ -169,6 +169,28 @@ export class MujocoArticulatedRobot implements ArticulatedRobot<MujocoRobotState
     return this.snapshot();
   }
 
+  /**
+   * Roadmap E6: the smallest distance from any of the robot's collision shapes (geom group 3, which includes shapes the
+   * model leaves non-colliding) to any world geom whose name starts with `prefix`, capped at `cap`. At or below 0 they touch.
+   */
+  clearanceTo(prefix:string,cap=1){
+    const {engine,model,data}=this;
+    if(!this.clearancePairs||this.clearancePairs.prefix!==prefix){
+      const world:number[]=[],own:number[]=[];
+      for(let g=0;g<model.ngeom;g++){
+        if(model.geom_bodyid[g]===0){if(engine.mj_id2name(model,engine.mjtObj.mjOBJ_GEOM.value,g)?.startsWith(prefix))world.push(g);}
+        else if(model.geom_group[g]===3)own.push(g);
+      }
+      if(!world.length||!own.length)throw Error(`No ${prefix} scene geoms or robot collision shapes`);
+      this.clearancePairs={prefix,world,own,fromto:new Float64Array(6)};
+    }
+    const {world,own,fromto}=this.clearancePairs;
+    let closest=cap;
+    for(const a of own)for(const b of world)closest=Math.min(closest,engine.mj_geomDistance(model,data,a,b,cap,fromto));
+    return closest;
+  }
+  private clearancePairs:{prefix:string;world:number[];own:number[];fromto:Float64Array}|undefined;
+
   private validate(q:number[]){
     const limits=this.description.jointLimits;
     if(!Array.isArray(q)||q.length!==limits.length||q.some((v,i)=>!Number.isFinite(v)||v<limits[i][0]-1e-9||v>limits[i][1]+1e-9)){

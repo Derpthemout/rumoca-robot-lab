@@ -184,7 +184,7 @@ function controls(){
   // Roadmap E3: robot selector and the Go1 card.
   document.querySelectorAll<HTMLInputElement>('input[name=robot]').forEach(radio=>{radio.disabled=busy||running||steppingPreview||!ready;});
   const go1Idle=activeRobot==='go1'&&go1Open&&!busy;
-  for(const id of ['go1Run','go1Step','go1Reset','go1PushTest','go1PushSeed'])$<HTMLButtonElement>(id).disabled=!go1Idle;
+  for(const id of ['go1Run','go1Step','go1Reset','go1PushTest','go1PushSeed','go1RouteTest','go1RouteFixture'])$<HTMLButtonElement>(id).disabled=!go1Idle;
   $<HTMLButtonElement>('go1Pause').disabled=!go1Running;
   for(const id of ['go1Forward','go1Lateral','go1Yaw','go1Stop'])$<HTMLInputElement>(id).disabled=!(go1Open&&(go1Idle||go1Running));
 }
@@ -1431,6 +1431,26 @@ $('go1PushTest').onclick=()=>action(async()=>{
   status.textContent=`Seed ${seed}: ${o.push.speed.toFixed(2)} m/s push toward ${(o.push.headingRad*180/Math.PI).toFixed(0)}° at ${pushAtSeconds} s. `+
     (o.fallen?`Fell at ${o.fellAtSeconds.toFixed(2)} s.`:o.success?`Recovered: settled ${(o.settledAtSeconds-pushAtSeconds).toFixed(2)} s after the push`:'Did not settle by 3.5 s')+
     (o.fallen?'':`, drift ${(o.driftMetres*100).toFixed(1)} cm, peak tilt ${o.peakTiltDeg.toFixed(1)}°.`)+' Go1 is reset; press Play to drive it again.';
+  go1View=await call('go1Reset');startGo1Segment();showGo1(go1View!);
+});
+// Roadmap E6: a fixture route in the Go1-scale lab, played back with the scaled boxes; the session is reset afterwards.
+const go1LabGroup=new THREE.Group();go1LabGroup.visible=false;scene.add(go1LabGroup);
+$('go1RouteTest').onclick=()=>action(async()=>{
+  const fixture=$<HTMLSelectElement>('go1RouteFixture').value,status=$('go1RouteStatus');
+  status.textContent='Mapping the Go1-scale lab and following the route…';delete status.dataset.outcome;
+  for(const id of ['go1Forward','go1Lateral','go1Yaw'])$<HTMLInputElement>(id).value='0';syncGo1Labels();
+  const {outcome,views,boxes}=await call('go1RouteTest',{fixture});
+  if(!go1LabGroup.children.length)for(const b of boxes as {size:[number,number,number];center:[number,number,number];color:number}[]){
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.size),new THREE.MeshStandardMaterial({color:b.color,transparent:true,opacity:.55}));
+    mesh.position.set(...b.center);go1LabGroup.add(mesh);
+  }
+  go1LabGroup.visible=true;go1Segment=undefined;
+  try {for(const view of views){const start=performance.now();showGo1(view);await new Promise(r=>setTimeout(r,Math.max(0,40-(performance.now()-start))));}}
+  finally {go1LabGroup.visible=false;}
+  const o=outcome;
+  status.dataset.outcome=JSON.stringify(o);
+  status.textContent=`${o.id}: ${o.phase==='passed'?'Passed':o.phase} at ${o.endSeconds.toFixed(2)} s · ${o.route.distanceMetres.toFixed(2)} m route · `+
+    `true goal error ${(o.trueGoalErrorMetres*100).toFixed(1)} cm · ${o.sceneContactSteps} body contacts · closest body clearance ${(o.minBodyClearanceMetres*100).toFixed(1)} cm. Go1 is reset.`;
   go1View=await call('go1Reset');startGo1Segment();showGo1(go1View!);
 });
 $('go1Pause').onclick=()=>{go1Running=false;controls();};

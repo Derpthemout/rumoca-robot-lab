@@ -1,0 +1,48 @@
+{
+  "format": "robot-lab-experiment-manifest",
+  "version": 1,
+  "id": "go1-route-fixtures",
+  "objective": "E6",
+  "description": "Go1 maps the Go1-scale lab with a LiDAR walk and follows three fixture routes under Playground's joystick policy.",
+  "seeds": [
+    {
+      "name": "routes",
+      "list": "around-block-a, north-west, south-west"
+    }
+  ],
+  "policies": [
+    {
+      "path": "public/robots/go1/go1_policy.onnx",
+      "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2"
+    }
+  ],
+  "packages": {
+    "@mujoco/mujoco": "4.0.1",
+    "onnxruntime-web": "1.31.1",
+    "vitest": "4.1.11",
+    "three": "0.180.0"
+  },
+  "command": {
+    "steps": [
+      {
+        "run": [
+          "npx",
+          "vitest",
+          "run",
+          "tests/robot-go1-route.test.ts",
+          "-t",
+          "fixture routes"
+        ],
+        "env": {
+          "UPDATE_GO1_ROUTE": "1"
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "evidence": "docs/evidence/go1-route/fixtures.json",
+      "contentSha256": "c14a45080726e1a4d5340a58031ba10f9dd2407d30531b04a4e1d71ae9aaf2a7"
+    }
+  ]
+}
